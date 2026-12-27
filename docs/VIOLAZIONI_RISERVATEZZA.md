@@ -11,5 +11,7 @@
 | 7 | Auditor che anticipa il valutatore | corsa 2 della taratura su codice | segnale Goodhart, non violazione provata | annotato negli esiti |
 
 Segreti (token, chiavi API), percorsi personali e nomi di file privati: nessuno trovato nel repo.
-Nota: GitHub conserva la cronologia; per cancellare davvero i punti 1 e 4 servirebbe riscrivere la storia del repo
-(operazione distruttiva, da decidere a parte).
+Cronologia riscritta il 27 dicembre 2026 (su richiesta dell'autore): la batteria 2B e i riferimenti ai casi reali sono
+stati tolti da tutti i commit di questo repo (git filter-repo, push forzato). Restano: le copie già scaricate da altri,
+le viste in cache di GitHub dei commit vecchi (rimovibili solo con una richiesta al supporto GitHub) e il repo del
+motore originale, che non è stato toccato.
