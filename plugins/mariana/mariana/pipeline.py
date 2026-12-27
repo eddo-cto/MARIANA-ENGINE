@@ -246,5 +246,19 @@ def discipline(payload: dict, *, attested_identity: str | None = None, _probe: b
                               governor_ran=result.meta is not None)
 
     # non-bypassable A+B refusal: records the manifest and forces INVALID_RUN if the rule fails.
+    # lotto 2A, V1: un valore fuori vocabolario non diventa un default silenzioso. Entra nel manifesto come
+    # lacuna, così la stessa porta non aggirabile (stato, segnale, codice d'uscita 3) vale anche qui.
+    from .vocabolario import errori_vocabolario as _ev, segnale as _seg
+    _verr = _ev(payload)
+    if _verr:
+        manifest.run_validity = "INVALID"
+        manifest.gaps = list(manifest.gaps) + [_seg(_verr)]
     enforce_run_validity(ledger, manifest)
+    if _verr:
+        ledger.run_manifest["vocabulary_errors"] = _verr
+        try:
+            result.completion.state = "INVALID_RUN"
+            result.completion.reason = _seg(_verr)
+        except Exception:
+            pass
     return result

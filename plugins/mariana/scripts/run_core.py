@@ -148,6 +148,9 @@ def emit_schema() -> str:
             "verdict_OUTPUT_ONLY": [e.value for e in Verdict],
         },
         "rules": [
+            "Every enum field (posta, defect_class, cost_to_fix, action_state, temporal_status, accusation.base, "
+            "taxonomy_cell, max_posta) must use a value from `vocabularies`: an unknown value is NOT defaulted, it makes "
+            "the run INVALID_RUN (VOCABOLARIO NON RICONOSCIUTO).",
             "Attempt the STRONGEST defense first for every accusation (defense.attempted=true); "
             "condemnation without a recorded defense is impossible.",
             "accusation.evidence must be VERBATIM from source_text (grounding gate) or an executed "
@@ -367,7 +370,7 @@ def main(argv: list[str] | None = None) -> int:
     print(result.summary())
     print(f"\nwritten to: {out_dir}")
     if result.ledger.run_manifest.get("run_validity") != "VALID":
-        print("\nINVALID_RUN: the run failed the A+B execution rule (see flags). "
+        print("\nINVALID_RUN: the run failed a non-bypassable validity rule (A+B execution or vocabulary; see flags). "
               "It is written for inspection but cannot be closed.", file=sys.stderr)
         return 3
     return 0

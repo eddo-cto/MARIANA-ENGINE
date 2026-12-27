@@ -1,6 +1,6 @@
 """Mariana — registro delle soglie del motore e del loro stato di taratura.
 
-Ogni voce: valore in uso, stato (TARATA, TARATA_CON_LIMITI, NON_TARATA, SOLO_REGISTRO), dove sta, metodo e riferimento.
+Ogni voce: valore in uso, stato (TARATA, TARATA_CON_LIMITI, NON_TARATA, SOLO_REGISTRO, FUORI_PERCORSO, POLITICA), dove sta, metodo e riferimento.
 Una soglia NON_TARATA resta in uso ma va citata come ipotesi. Aggiornare questo registro a ogni nuova calibrazione.
 """
 SOGLIE = {
@@ -23,10 +23,19 @@ SOGLIE = {
     "DEEP_CAUSAL_MIN_FINDINGS": dict(valore=5, stato="NON_TARATA", dove="layer_policy.py", metodo="lotto 2 (batterie con radici piantate)"),
     "_ALL_HELD_MIN": dict(valore=5, stato="NON_TARATA", dove="gates.py", metodo="lotto 2"),
     "coerenza_apparente": dict(valore=0.6, stato="NON_TARATA", dove="meta_epistemic.py", metodo="lotto 2"),
-    "revisore_discriminante": dict(valore="AUC >= 0,7 e FDR <= 0,2", stato="NON_TARATA", dove="meta_epistemic.py", metodo="lotto 2"),
-    "max_fdr_negazioni": dict(valore=0.2, stato="NON_TARATA", dove="negation_spectrometry.py", metodo="lotto 2"),
+    "revisore_discriminante": dict(valore="AUC >= 0,7 e FDR <= 0,2", stato="POLITICA", dove="meta_epistemic.py (falsification_type1, solo API)",
+        metodo="soglia di politica, fuori dal percorso dei verdetti; con la calibrazione attuale (0/48, limite sup. 95% 0,074) l'etichetta e' stabile per AUC 0,6-0,8 e FDR 0,1-0,3; con 0/6 e 0/24 non lo era",
+        rif="calibrazioni/ESITI_lotto2A.md V4"),
+    "max_fdr_negazioni": dict(valore=0.2, stato="POLITICA", dove="negation_spectrometry.py (admit, solo API)",
+        metodo="soglia di politica, fuori dal percorso dei verdetti (test_fuori_percorso)", rif="calibrazioni/ESITI_lotto2A.md V4"),
     "weak_threshold_supporto": dict(valore=0.6, stato="NON_TARATA", dove="support_geometry.py", metodo="lotto 2"),
-    "criterio_condanna": dict(valore="80 / 40", stato="NON_TARATA", dove="criterion.py", metodo="non usato nel percorso del core"),
+    "criterio_condanna": dict(valore="80 / 40", stato="FUORI_PERCORSO", dove="criterion.py",
+        metodo="nessun modulo del core lo importa e i verdetti non cambiano se lo si rende inutilizzabile; va tarato prima di collegarlo",
+        rif="calibrazioni/ESITI_lotto2A.md V2"),
+    "peso_contraddizione": dict(valore=1.6, stato="FUORI_PERCORSO", dove="evidence_pairing.py",
+        metodo="ordina i passaggi da mostrare; fuori dal percorso dei verdetti (test_fuori_percorso)", rif="calibrazioni/ESITI_lotto2A.md V3"),
+    "vocabolario_rigido": dict(valore="valore fuori vocabolario -> INVALID_RUN", stato="POLITICA", dove="vocabolario.py, pipeline.py",
+        metodo="regola, non soglia: 16 giri reali su 58 avevano valori sostituiti in silenzio", rif="calibrazioni/ESITI_lotto2A.md V1"),
 }
 def non_tarate():
     return [k for k,v in SOGLIE.items() if v["stato"]=="NON_TARATA"]
