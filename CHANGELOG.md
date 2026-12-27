@@ -29,3 +29,5 @@ Prima versione, derivata da Adversarial Audit Engine 1.20.0 (storico in docs/CHA
 - Lotto 2E-f: negativi contabili tra parentesi nelle celle di tabella (ricalcoli veri respinti 4/5 corse, ora accettati).
 - Confronto pre-registrato Mariana contro il solo prompt avversariale (calibrazioni/ab): a parità di chiamate Mariana non
   è migliore (Haiku 10,5 contro 11 difetti su 14; predefinito 13 contro 13). Criterio non raggiunto, dichiarato.
+- ab2: i mandati specializzati non battono il prompt generico (una chiamata: 8,6 contro 9,25 su 21; p = 0,89); tutti i
+  bracci si fermano a 14/21; 5 dei 7 difetti mai trovati sono di logica/deontica. Possibile costo della porta di difesa.

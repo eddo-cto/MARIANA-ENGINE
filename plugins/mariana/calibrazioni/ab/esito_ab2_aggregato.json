@@ -1,0 +1,72 @@
+{
+ "totale_difetti": 21,
+ "G1": [
+  9,
+  8,
+  9,
+  12,
+  9,
+  9,
+  10,
+  9
+ ],
+ "P1": [
+  10,
+  9,
+  6,
+  7,
+  10,
+  9,
+  10,
+  8
+ ],
+ "diff_medie_P1_G1": -0.75,
+ "p_permutazione_unilaterale": 0.8881,
+ "G4": [
+  13,
+  14
+ ],
+ "P4": [
+  11,
+  13
+ ],
+ "R4": [
+  13,
+  13
+ ],
+ "ruoli_singoli": {
+  "verificatore": [
+   3,
+   6
+  ],
+  "propagatore": [
+   13,
+   8
+  ],
+  "ragionatore": [
+   8,
+   9
+  ],
+  "specialista_normativo": [
+   6,
+   9
+  ]
+ },
+ "G8": 14,
+ "P8": 14,
+ "R8": 14,
+ "non_abbinati": {
+  "G": 1,
+  "P": 1,
+  "R": 0
+ },
+ "mai_trovati": [
+  "L2-1",
+  "L2-3",
+  "L3-3",
+  "L4-2",
+  "L5-2",
+  "L6-2",
+  "L9-2"
+ ]
+}
