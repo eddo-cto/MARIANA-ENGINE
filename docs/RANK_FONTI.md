@@ -148,5 +148,5 @@ Conseguenze per il nucleo:
    dato letto, qualsiasi A: circa 1% (IC sotto il 5%).
 3. L'unico errore vero delle fonti lette in rank3 è di VERSIONE (testo consolidato al posto dell'originale): l'asse V va
    tenuto, e per i testi normativi la domanda deve sempre dichiarare la versione.
-4. La confidenza dichiarata dal modello a memoria era bassa proprio dove sbagliava: un segnale da registrare, non da usare
-   come prova.
+4. Confidenza dichiarata a memoria in rank3: media 0,31 sulle risposte sbagliate (24) contro 0,46 sulle giuste (8). Segnale
+   debole e sovrapposto: da registrare, non da usare come filtro.
