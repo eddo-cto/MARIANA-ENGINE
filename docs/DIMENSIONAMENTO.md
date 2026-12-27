@@ -23,6 +23,12 @@ Risultati principali:
 - Documenti: gli auditor hanno superato le esche (affermazioni coerenti ma diverse dal ricalcolo ingenuo), ma la porta
   deterministica 2E-c no: accettava 101/150 accuse false. Corretta con 2E-d (tolleranza propagata dagli operandi), 0/150.
 
+Documenti reali (27/12, sera): 22 estratti da BCE e Banca Mondiale (tecnici, normativi, giurisprudenziali), 10 con
+un'incongruenza inserita. Auditor: 10/10 trovate e 0/12 condanne sugli originali in 3 corse identiche (ICC 1). La porta
+respingeva l'unico difetto aritmetico con migliaia all'inglese: corretta con 2E-e. Anche qui le corse ripetute non
+aggiungono informazione; serve una batteria più difficile (difetti multipli, testi lunghi, errori che richiedono il diritto
+esterno), non più corse.
+
 Limiti: auditor tutti dello stesso modello (livello 1); "corretto" nel gold di codice = supera i propri doctest;
 le note a modello fisso non sono documenti reali; il gold standard di documenti reali resta da costruire.
 Chiavi, file ciechi e risposte grezze sono privati; qui solo pre-registrazioni, prompt, script e aggregati

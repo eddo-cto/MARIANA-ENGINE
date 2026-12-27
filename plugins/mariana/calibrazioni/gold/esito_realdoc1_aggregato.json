@@ -1,0 +1,64 @@
+{
+ "corse": 3,
+ "per_corsa": [
+  {
+   "file": "corsa1.json",
+   "tipoI_grezzo": "0/12",
+   "tipoI_dopo_porta": "0/12",
+   "potenza_grezza": "10/10",
+   "potenza_dopo_porta": "9/10",
+   "potenza_valida": "9/10",
+   "potenza_valida_ic": [
+    0.596,
+    0.982
+   ],
+   "difese_ancorate": "12/12",
+   "assoluzioni_di_difettosi": "0 (ancorate 0)"
+  },
+  {
+   "file": "corsa2.json",
+   "tipoI_grezzo": "0/12",
+   "tipoI_dopo_porta": "0/12",
+   "potenza_grezza": "10/10",
+   "potenza_dopo_porta": "9/10",
+   "potenza_valida": "9/10",
+   "potenza_valida_ic": [
+    0.596,
+    0.982
+   ],
+   "difese_ancorate": "12/12",
+   "assoluzioni_di_difettosi": "0 (ancorate 0)"
+  },
+  {
+   "file": "corsa3.json",
+   "tipoI_grezzo": "0/12",
+   "tipoI_dopo_porta": "0/12",
+   "potenza_grezza": "10/10",
+   "potenza_dopo_porta": "9/10",
+   "potenza_valida": "9/10",
+   "potenza_valida_ic": [
+    0.596,
+    0.982
+   ],
+   "difese_ancorate": "12/12",
+   "assoluzioni_di_difettosi": "0 (ancorate 0)"
+  }
+ ],
+ "esiti_porta": {
+  "passa": 27,
+  "il valore dichiarato non compare (in lettura univoca) nella citazione": 3
+ },
+ "icc_grezzo": 1.0,
+ "icc_grezzo_ic95": [
+  1.0,
+  1.0
+ ],
+ "instabili_grezzo": 0,
+ "icc_dopo_porta": 1.0,
+ "icc_dopo_porta_ic95": [
+  1.0,
+  1.0
+ ],
+ "instabili_dopo_porta": 0,
+ "instabili_per_tipo": {}
+}

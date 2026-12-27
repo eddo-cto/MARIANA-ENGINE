@@ -142,22 +142,46 @@ _TOK_RE = re.compile(r"(?<![\w.,])-?\d+(?:[.,]\d+)*(?![\w])")
 _MAX_EXPR = 200
 
 
-def numeri_stretti(text: str) -> list:
-    """Una sola lettura per numero (convenzione italiana): '.' separa le migliaia solo davanti a gruppi di 3 cifre,
-    ',' è il decimale; il segno meno è conservato; le date (27/12/2026, 27.12.2026) sono escluse; un numero attaccato
-    a lettere (3e2, abc123) non è letto. In caso di forma ambigua non conforme il token è scartato."""
+_EN_IND = [re.compile(r"(?<![\d.,])\d{1,3}(?:,\d{3}){2,}(?![\d,])"), re.compile(r"(?<![\d.,])\d{1,3}(?:,\d{3})+\.\d+(?![\d.,])"),
+           re.compile(r"(?<![\d.,])\d+\.\d{1,2}(?![\d.,])")]
+_IT_IND = [re.compile(r"(?<![\d.,])\d{1,3}(?:\.\d{3}){2,}(?![\d.])"), re.compile(r"(?<![\d.,])\d{1,3}(?:\.\d{3})+,\d+(?![\d.,])"),
+           re.compile(r"(?<![\d.,])\d+,\d{1,2}(?![\d.,])")]
+
+
+def convenzione_numeri(source: str) -> str:
+    """'en' solo se il documento ha indizi esclusivamente inglesi; altrimenti 'it' (comportamento storico). Lotto 2E-e."""
+    t = _DATA_RE.sub(" ", source or "")
+    en = sum(len(r.findall(t)) for r in _EN_IND)
+    it = sum(len(r.findall(t)) for r in _IT_IND)
+    return "en" if en > 0 and it == 0 else "it"
+
+
+def _leggi_token(body: str, convenzione: str):
+    """(valore, decimali) o None, secondo la convenzione."""
+    if convenzione == "en":
+        if re.fullmatch(r"\d{1,3}(,\d{3})+(\.\d+)?", body) or re.fullmatch(r"\d+(\.\d+)?", body):
+            dec = len(body.split(".")[1]) if "." in body else 0
+            return float(body.replace(",", "")), dec
+        return None
+    if re.fullmatch(r"\d{1,3}(\.\d{3})+(,\d+)?", body) or re.fullmatch(r"\d+(,\d+)?", body):
+        return float(body.replace(".", "").replace(",", ".")), (len(body.split(",")[1]) if "," in body else 0)
+    if re.fullmatch(r"\d+\.\d+", body) and not re.fullmatch(r"\d{1,3}\.\d{3}", body):
+        return float(body), len(body.split(".")[1])
+    return None
+
+
+def numeri_stretti(text: str, convenzione: str = "it") -> list:
+    """Una sola lettura per numero. Convenzione italiana (predefinita): '.' separa le migliaia solo davanti a gruppi di
+    3 cifre, ',' è il decimale; convenzione inglese (2E-e, se il documento la usa in modo esclusivo): l'inverso.
+    Il segno meno è conservato; le date sono escluse; un numero attaccato a lettere non è letto; forme ambigue scartate."""
     t = _DATA_RE.sub(" ", text or "")
     out = []
     for tok in _TOK_RE.findall(t):
         neg = tok.startswith("-")
-        body = tok[1:] if neg else tok
-        if re.fullmatch(r"\d{1,3}(\.\d{3})+(,\d+)?", body) or re.fullmatch(r"\d+(,\d+)?", body):
-            v = float(body.replace(".", "").replace(",", "."))
-        elif re.fullmatch(r"\d+\.\d+", body) and not re.fullmatch(r"\d{1,3}\.\d{3}", body):
-            v = float(body)                      # 8.5 scritto all'inglese, non ambiguo
-        else:
-            continue                             # ambiguo (es. 1.200 con un solo gruppo è già sopra) o malformato
-        out.append(round(-v if neg else v, 9))
+        r = _leggi_token(tok[1:] if neg else tok, convenzione)
+        if r is None:
+            continue
+        out.append(round(-r[0] if neg else r[0], 9))
     return out
 
 
@@ -216,7 +240,8 @@ def verifica_strutturata(ex: dict, source: str):
         return False, f"ricalcolo {got:g} diverso dal risultato dichiarato {ex.get('result')}"
     if not is_grounded(quote, source):                                           # (2)
         return False, "citazione del passo contestato non letterale"
-    qn = set(numeri_stretti(quote))
+    _conv = convenzione_numeri(source)                                            # 2E-e
+    qn = set(numeri_stretti(quote, _conv))
     if round(stated, 9) not in qn:                                               # (3)
         return False, "il valore dichiarato non compare (in lettura univoca) nella citazione"
     ops_r = [round(o, 9) for o in ops]
@@ -225,7 +250,7 @@ def verifica_strutturata(ex: dict, source: str):
     if abs(stated - got) <= max(tol, 0.5 * 10 ** (-dst) + 1e-9):                 # (5)
         return False, "nessuna contraddizione: il ricalcolo coincide con il valore dichiarato"
     try:                                                                          # (6) 2E-d
-        _prec = _precisioni_citazione(quote)
+        _prec = _precisioni_citazione(quote, _conv)
         lo, hi = _intervallo(tree, _prec)
     except (ValueError, ZeroDivisionError, OverflowError):
         return False, "intervallo del ricalcolo non determinabile (divisore che può essere zero)"
@@ -237,22 +262,16 @@ def verifica_strutturata(ex: dict, source: str):
 
 
 # ---------------- lotto 2E-d: tolleranza propagata dagli operandi ----------------
-def _precisioni_citazione(text: str) -> dict:
-    """valore -> mezza unità dell'ultima cifra scritta (stessa lettura univoca di numeri_stretti);
-    se un valore compare con precisioni diverse vale la più grossolana."""
+def _precisioni_citazione(text: str, convenzione: str = "it") -> dict:
+    """valore -> mezza unità dell'ultima cifra scritta (stessa lettura di numeri_stretti); vale la più grossolana."""
     t = _DATA_RE.sub(" ", text or "")
     out = {}
     for tok in _TOK_RE.findall(t):
         neg = tok.startswith("-")
-        body = tok[1:] if neg else tok
-        if re.fullmatch(r"\d{1,3}(\.\d{3})+(,\d+)?", body) or re.fullmatch(r"\d+(,\d+)?", body):
-            dec = len(body.split(",")[1]) if "," in body else 0
-            v = float(body.replace(".", "").replace(",", "."))
-        elif re.fullmatch(r"\d+\.\d+", body) and not re.fullmatch(r"\d{1,3}\.\d{3}", body):
-            dec = len(body.split(".")[1]); v = float(body)
-        else:
+        r = _leggi_token(tok[1:] if neg else tok, convenzione)
+        if r is None:
             continue
-        v = round(-v if neg else v, 9); h = 0.5 * 10 ** (-dec)
+        v = round(-r[0] if neg else r[0], 9); h = 0.5 * 10 ** (-r[1])
         out[v] = max(out.get(v, 0.0), h)
     return out
 

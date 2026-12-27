@@ -19,3 +19,7 @@ Prima versione, derivata da Adversarial Audit Engine 1.20.0 (storico in docs/CHA
   `calibrazioni/gold/`): codice da TheAlgorithms con mutanti uccisi dai doctest, note da dati World Bank con esche.
 - Lotto 2E-d: la prova eseguita strutturata propaga l'arrotondamento degli operandi (aritmetica degli intervalli);
   accuse false su affermazioni coerenti accettate dalla porta da 101/150 a 0/150, difetti veri 18/18.
+- Batteria su documenti reali BCE e Banca Mondiale (comunicato sui conti 2024, parere CON/2024/29, sentenza C-579/22 P,
+  rapporto annuale FY2024 del Tribunale della Banca Mondiale), 22 estratti di cui 10 modificati: auditor 10/10 e 0/12.
+- Lotto 2E-e: i numeri si leggono con la convenzione del documento; sui testi inglesi la prova eseguita era cieca
+  (difetti accettati 0/21 e 5/18, ora 21/21 e 18/18; accuse false 0). Prima prereg fallita e dichiarata, test nuovo.
