@@ -80,6 +80,10 @@ def discipline(payload: dict, *, attested_identity: str | None = None, _probe: b
     # is downgraded to NEEDS_READING. The operator may declare no primary via source_primary_reachable.
     primary_reachable = bool(payload.get("source_primary_reachable", True))
     ledger.flags.extend(enforce_source_grade_gate(ledger, primary_reachable=primary_reachable))
+    # rank ancorato (lotto R1): condanna su dato non letto (H9) o su versione superata (Vx) -> NEEDS_READING;
+    # riserva VERSIONE sulle norme citate senza versione; base d'errore misurata stampata su ogni rilievo con codice.
+    from .rank_fonti import enforce_rank_gate, rank_coverage
+    ledger.flags.extend(enforce_rank_gate(ledger))
     # verified-at-source gate (dual): a reputation/credential claim asserted "verified" but resting on a
     # non-primary source is downgraded to self-declared and flagged (record-only; never touches verdicts).
     ledger.flags.extend(enforce_verified_at_source_gate(ledger))
@@ -199,6 +203,7 @@ def discipline(payload: dict, *, attested_identity: str | None = None, _probe: b
                                      attested_identity=attested_identity)
     ledger.completion_state = completion.state
     ledger.source_grade_coverage = source_grade_coverage(ledger)
+    ledger.rank_coverage = rank_coverage(ledger)
     ledger.verified_at_source_coverage = verified_at_source_coverage(ledger)
     ledger.belnap_coverage = belnap_coverage(ledger)
     # Record-only (round 21): persist the identities the completion was computed from, so the

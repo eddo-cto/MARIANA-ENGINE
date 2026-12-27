@@ -45,3 +45,6 @@ Prima versione, derivata da Adversarial Audit Engine 1.20.0 (storico in docs/CHA
   dipende dal tipo di fatto: proposto un asse R (recenza e diffusione). Deviazione dichiarata nel confronto numerico.
 - rank3: 5 settori verticali, fatti tecnici poco ripresi. Fonti lette 1/107 (errore di versione); memoria del modello 23/31
   sbagliata. Sintesi rank1-3 in docs/RANK_FONTI.md §10: l'errore dipende da lettura e tipo di fatto, poco dalla classe A.
+- Lotto R1 (nucleo): rank_fonti.py. Nuovi campi source_code {A,H,V,R}, norm_version, base_errore. Porta deterministica:
+  condanna su dato non letto (H9) o su versione superata (Vx) -> NEEDS_READING; riserva VERSIONE sulle norme citate senza
+  versione; base d'errore misurata (rank1-3) stampata su ogni rilievo con codice; rank_coverage nel registro. 7 test.

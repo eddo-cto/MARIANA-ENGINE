@@ -128,6 +128,8 @@ def parse_finding(raw: dict, *, role_key: str) -> Finding | None:
         pivot_valid_until=raw.get("pivot_valid_until"),
         claim_key=raw.get("claim_key"),
         superseded_by=raw.get("superseded_by"),
+        source_code=(dict(raw["source_code"]) if isinstance(raw.get("source_code"), dict) else None),
+        norm_version=(str(raw["norm_version"]).strip() if raw.get("norm_version") else None),
     )
 
 

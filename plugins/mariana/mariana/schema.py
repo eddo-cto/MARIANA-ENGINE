@@ -249,6 +249,10 @@ class Finding:
     pivot_valid_until: Optional[str] = None   # optional: date by which the perishable pivot must be re-verified
     claim_key: Optional[str] = None           # stable cross-run identity of the CLAIM; auto-filled on serialize if unset
     superseded_by: Optional[str] = None       # claim_key of the later-turn finding that resolved/replaced this one
+    # ---- rank ancorato delle fonti (lotto R1, rank_fonti.py) -----------------
+    source_code: Optional[dict] = None   # {"A":"A1..A9","H":"H0..H9","V":"Vok|V?|Vx","R":"R1..R9"} del dato portante
+    norm_version: Optional[str] = None   # versione della norma citata (originale / consolidata al ... / data)
+    base_errore: str = ""                # assegnata dal nucleo: errore atteso della classe e sua base misurata
 
     # ---- state machine -------------------------------------------------
 
@@ -425,6 +429,7 @@ class Ledger:
     run_manifest: dict = field(default_factory=dict)   # execution manifest (round 13):
                                  # which layers RAN / NOT_APPLICABLE / MISSING
     source_grade_coverage: dict = field(default_factory=dict)  # per-grade finding count (round 14)
+    rank_coverage: dict = field(default_factory=dict)  # lotto R1: rilievi per codice A·H·V·R
     verified_at_source_coverage: dict = field(default_factory=dict)  # credential claims by badge state
                                              # (verified/declared/unearned) — round 20 / #88, record-only
     belnap_coverage: dict = field(default_factory=dict)  # 4-valued cell state N/T/F/B (round 19, record-only)
@@ -486,6 +491,7 @@ class Ledger:
             "content_digest": self.content_digest,
             "run_manifest": self.run_manifest,
             "source_grade_coverage": self.source_grade_coverage,
+            "rank_coverage": self.rank_coverage,
             "verified_at_source_coverage": self.verified_at_source_coverage,
             "belnap_coverage": self.belnap_coverage,
             "internal_identity": self.internal_identity,

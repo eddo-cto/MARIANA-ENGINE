@@ -44,7 +44,10 @@ Full spec in `reference/commands/audit.md`; role prompts in `reference/agents/`.
    `evidence_base` = manifest ids, `artifact_id` stable across passes.
 1. **Triage** on `premises, inputs, mechanisms, outputs, boundary, interface`; justify every
    exclusion. Regulated domain → `domain_regulated: true` and `authority_cited` on normative findings.
-2. **Oracle**: facts with graded sources (1 primary … 9 undeclared), never verdicts.
+2. **Oracle**: facts with graded sources (1 primary … 9 undeclared), never verdicts. Code each load-bearing datum with
+   `source_code` {A,H,V,R} (docs/RANK_FONTI.md): H9 = not read in a document (model memory) → a condemnation on it goes
+   to NEEDS_READING; Vx = superseded version → same. Give `norm_version` for every cited norm. The core stamps the
+   measured error base of the class (`base_errore`): memory on technical, rarely reported facts was wrong 74% of the time.
 3. **Hostile roles, blind to each other**: verifier (recompute, execute), propagator (≥2
    sections), specialists. Every finding: `defense.attempted` and `attack.attempted` + vector; a defense that makes a finding hold needs a verbatim `defense.evidence`, or the core routes it to human reading.
 3b. **Verbalized sampling (record-only).** Up to 8 alternative hypotheses (design errors,

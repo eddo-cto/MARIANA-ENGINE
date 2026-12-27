@@ -72,6 +72,7 @@ def run(payload: dict, out_dir: str) -> AuditResult:
                              "by_class": rec.by_class,
                              "run_manifest": ledger.run_manifest,
                              "source_grade_coverage": ledger.source_grade_coverage,
+                             "rank_coverage": ledger.rank_coverage,
                              "verified_at_source_coverage": ledger.verified_at_source_coverage,
                              "flags": ledger.flags}, ensure_ascii=False) + "\n")
 
@@ -156,6 +157,8 @@ def emit_schema() -> str:
             "sources": ["<primary source refs>"],
             "severity": "alta|media|bassa|nessuna",
             "source_grade": 1,
+            "source_code": {"A": "A1..A5|A9", "H": "H0|H1|H2|H9", "V": "Vok|V?|Vx", "R": "R1|R2|R3|R9"},
+            "norm_version": "<for a cited norm: originale | consolidata al <data> | <data>>",
             "credential_claim": False,
             "verified_at_source": None,
             "requires_docs": ["<document this finding NEEDS to be closable but that may be absent, "
@@ -196,6 +199,11 @@ def emit_schema() -> str:
             "source_grade: 1=primary filed/executed, 2=institutional/secondary, 3=generalist, "
             "9=undeclared. A condemnation resting on grade>1 is downgraded to NEEDS_READING when a "
             "primary is reachable.",
+            "source_code (rank ancorato, docs/RANK_FONTI.md): code of the load-bearing datum. H9 = the datum was NOT read "
+            "in a document (model answer or unknown origin): a condemnation on H9 or on a superseded version (Vx) is "
+            "downgraded to NEEDS_READING. R = type of fact (R1 known and widely reported before the model cut-off, R2 "
+            "before but rarely reported, R3 after the cut-off). Each coded finding gets base_errore, the measured error "
+            "rate of its class. A cited norm without norm_version carries the VERSIONE reservation.",
             "credential_claim/verified_at_source (reputation & credential claims — partner status, "
             "rating, review count, award): set credential_claim=true and verified_at_source=true ONLY "
             "if the claim was read on the PRIMARY authoritative source (the official directory / the "
