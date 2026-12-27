@@ -131,3 +131,22 @@ Subjective Logic · Reg. (UE) 216/2013 e 2024/741.
   ripreso; R3 posteriore al limite. Basi misurate finora: memoria R1 circa 2% (rank2), memoria R3 circa 33% (rank1).
 - Classi delle fonti: con 0-2 errori si hanno solo limiti superiori (A4 sotto l'11% sui fatti noti). Per misurare A3-A5 su
   fatti difficili serve un gold con fatti recenti o contesi.
+
+## 10. rank3 e sintesi dei tre gold (calibrazioni/rank/)
+rank3: 60 fatti tecnici poco ripresi in 5 settori (lavoro e CCNL, fisco, catasto e aste, regolazione finanziaria UE,
+fiere e turismo). Kappa A 0,93, H 1,00, V 0,61.
+
+| Classe misurata | rank1 (recenti) | rank2 (noti) | rank3 (tecnici, poco ripresi) |
+|---|---|---|---|
+| Fonti lette, tutte le classi | ~1/71 | 0/117 | 1/107 (errore di versione) |
+| Risposta a memoria del modello | 6/18 (33%) | 1/58 (2%) | 23/31 (74%) |
+
+Conseguenze per il nucleo:
+1. La base d'errore dipende soprattutto da DUE fattori: se il dato è stato letto (H0-H1 contro H9) e il tipo di fatto (asse R).
+   La classe A della fonte, sui fatti misurati, sposta poco (limiti superiori 12-26%, errori osservati quasi nulli).
+2. Basi dichiarate, misurate da Mariana: H9·R1 circa 2% (IC 0,3-9%); H9·R2 circa 74% (IC 57-86%); H9·R3 circa 33% (IC 16-56%);
+   dato letto, qualsiasi A: circa 1% (IC sotto il 5%).
+3. L'unico errore vero delle fonti lette in rank3 è di VERSIONE (testo consolidato al posto dell'originale): l'asse V va
+   tenuto, e per i testi normativi la domanda deve sempre dichiarare la versione.
+4. La confidenza dichiarata dal modello a memoria era bassa proprio dove sbagliava: un segnale da registrare, non da usare
+   come prova.

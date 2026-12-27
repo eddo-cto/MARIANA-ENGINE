@@ -1,0 +1,4 @@
+# Addendum rank3 (prima di oracolo e confronto)
+Coperture mancanti dichiarate dall estrattore: AdE inaccessibile (S2 solo da Gazzetta Ufficiale), nessun CCNL CNEL, nessun OMI, nessun EBA/BCE decisione, nessun ENIT/imposta di soggiorno; 3 domande S5 da delibera regionale. I settori quindi sono piu stretti del piano. Lo script con le risposte e stato spostato fuori dalla vista degli agenti.
+Prima del confronto: escluse T11 (cifra contesa tra WebFetch e pagina) e T17 (non verificabile) piu quelle senza cifra nel passo (vedi escluse.json). Sensibilita: solo le domande verificate nel browser (solo_browser.json). Il verificatore ha dichiarato un tentativo, bloccato, di confermare tutto copiando i passi: verifica della verita debole per le voci via WebFetch.
+Correzione: la corsa 2 dell oracolo ha usato id Q11-Q20 per T11-T20; lo script mappa Q->T (contenuto verificato dai temi).
