@@ -34,3 +34,6 @@ Prima versione, derivata da Adversarial Audit Engine 1.20.0 (storico in docs/CHA
 - ab3: la porta di difesa negli auditor costa circa 1,6 difetti su 18 (p = 0,011, replicato), falsi +0,38 a chiamata;
   soglia pre-registrata di 2 non raggiunta. Il metodo condensato in un prompt batte il prompt ingenuo di +1 (p = 0,08,
   non dimostrato). Braccio ingenuo aggiunto su osservazione dell'utente (il prompt 'generico' conteneva già Mariana).
+- ab4: difensore separato a valle. H5 raggiunta su realdoc4 (+1,25 su G, p = 0,035), replica su realdoc3 fallita (−0,25).
+  Il difensore cita note generiche di arrotondamento o il passo accusato stesso. Due regole deterministiche proposte, solo
+  esplorative. docs/RANK_FONTI.md: proposta di rank delle fonti a quattro assi con calibrazione dichiarata.
