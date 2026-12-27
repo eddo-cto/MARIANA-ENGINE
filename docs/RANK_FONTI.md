@@ -150,3 +150,8 @@ Conseguenze per il nucleo:
    tenuto, e per i testi normativi la domanda deve sempre dichiarare la versione.
 4. Confidenza dichiarata a memoria in rank3: media 0,31 sulle risposte sbagliate (24) contro 0,46 sulle giuste (8). Segnale
    debole e sovrapposto: da registrare, non da usare come filtro.
+
+## 11. Nel nucleo (lotto R1) e limiti
+Implementato in mariana/rank_fonti.py. Limiti: le basi di memoria sono misurate su Haiku come oracolo e valgono per quel
+modello; un altro modello va rimisurato. La porta agisce sulle condanne: un rilievo che REGGE grazie a un dato H9 non è
+ancora toccato (resta da coprire con la leva di difesa). L'asse I (corroborazione indipendente) non è ancora nel codice.

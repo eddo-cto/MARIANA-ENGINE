@@ -45,9 +45,9 @@ def _wilson(e: int, n: int) -> tuple[float, float, float]:
 # (errori, n, provenienza). Chiave: ("letto", None) oppure ("H9", R).
 BASI: dict = {
     ("letto", None): (2, 295, "fonti lette, tutte le classi A: rank1 1/71 + rank2 0/117 + rank3 1/107"),
-    ("H9", "R1"): (1, 58, "memoria del modello su fatti noti 2015-2023: rank2"),
-    ("H9", "R2"): (23, 31, "memoria del modello su fatti tecnici poco ripresi: rank3"),
-    ("H9", "R3"): (6, 18, "memoria del modello su fatti 2025-2026: rank1"),
+    ("H9", "R1"): (1, 58, "memoria di Haiku su fatti noti 2015-2023: rank2"),
+    ("H9", "R2"): (23, 31, "memoria di Haiku su fatti tecnici poco ripresi: rank3"),
+    ("H9", "R3"): (6, 18, "memoria di Haiku su fatti 2025-2026: rank1"),
 }
 
 
