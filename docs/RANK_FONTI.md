@@ -121,3 +121,13 @@ Subjective Logic · Reg. (UE) 216/2013 e 2024/741.
 - Risposte del modello a memoria (H9): 6 sbagliate su 18 (33%, IC 16-56%). È la classe più rischiosa misurata finora:
   conferma la regola 2 della sezione 4 (un dato da modello non letto è sempre NEEDS_READING).
 - Le classi A3, A5, H2 hanno troppo pochi casi: il prossimo gold deve scegliere domande per cui esistono fonti deboli.
+
+## 9. rank2 (esiti, calibrazioni/rank/)
+- Asse V riscritto come procedura: kappa da −0,02 a 0,82 (con la riserva che la procedura non è stata applicata per intero).
+  Kappa A 0,86, H 0,63: i tre assi superano la soglia di 0,6.
+- Su 60 fatti noti 2015-2023: 0 errori veri su 117 fonti lette (stampa e aggregatori compresi), 1 su 58 a memoria.
+- Conseguenza per il disegno: la base d'errore va condizionata al TIPO DI FATTO oltre che alla fonte. Proposta di un quinto
+  asse, R (recenza e diffusione): R1 fatto anteriore al limite di conoscenza del modello e molto ripreso; R2 anteriore e poco
+  ripreso; R3 posteriore al limite. Basi misurate finora: memoria R1 circa 2% (rank2), memoria R3 circa 33% (rank1).
+- Classi delle fonti: con 0-2 errori si hanno solo limiti superiori (A4 sotto l'11% sui fatti noti). Per misurare A3-A5 su
+  fatti difficili serve un gold con fatti recenti o contesi.

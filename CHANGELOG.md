@@ -41,3 +41,5 @@ Prima versione, derivata da Adversarial Audit Engine 1.20.0 (storico in docs/CHA
   dannosa. difesa_valle.py resta sperimentale e scollegato dal nucleo.
 - rank1: pilota del rank fonti. Kappa A 0,72, H 0,96, V −0,02 (asse V da riscrivere). Errore fonti lette 1-2/71;
   risposte a memoria del modello 6/18 sbagliate.
+- rank2: asse V riscritto (kappa 0,82); su 60 fatti noti 0/117 errori delle fonti lette e 1/58 a memoria. La base d'errore
+  dipende dal tipo di fatto: proposto un asse R (recenza e diffusione). Deviazione dichiarata nel confronto numerico.

@@ -1,0 +1,188 @@
+{
+ "kappa": {
+  "A": [
+   0.908,
+   0.857
+  ],
+  "H": [
+   0.867,
+   0.631
+  ],
+  "V": [
+   0.908,
+   0.817
+  ]
+ },
+ "errore_cod1_A": {
+  "A1": {
+   "n": 11,
+   "errori": 0,
+   "tasso_IC95": [
+    0.0,
+    0.0,
+    0.259
+   ],
+   "stimata": false
+  },
+  "A2": {
+   "n": 29,
+   "errori": 0,
+   "tasso_IC95": [
+    0.0,
+    0.0,
+    0.117
+   ],
+   "stimata": false
+  },
+  "A3": {
+   "n": 16,
+   "errori": 0,
+   "tasso_IC95": [
+    0.0,
+    0.0,
+    0.194
+   ],
+   "stimata": false
+  },
+  "A4": {
+   "n": 61,
+   "errori": 2,
+   "tasso_IC95": [
+    0.033,
+    0.009,
+    0.112
+   ],
+   "stimata": true
+  }
+ },
+ "errore_cod1_H": {
+  "H0": {
+   "n": 33,
+   "errori": 0,
+   "tasso_IC95": [
+    0.0,
+    0.0,
+    0.104
+   ],
+   "stimata": true
+  },
+  "H1": {
+   "n": 83,
+   "errori": 2,
+   "tasso_IC95": [
+    0.024,
+    0.007,
+    0.084
+   ],
+   "stimata": true
+  },
+  "H2": {
+   "n": 1,
+   "errori": 0,
+   "tasso_IC95": [
+    0.0,
+    0.0,
+    0.793
+   ],
+   "stimata": false
+  }
+ },
+ "errore_cod2_A": {
+  "A1": {
+   "n": 11,
+   "errori": 0,
+   "tasso_IC95": [
+    0.0,
+    0.0,
+    0.259
+   ],
+   "stimata": false
+  },
+  "A2": {
+   "n": 18,
+   "errori": 0,
+   "tasso_IC95": [
+    0.0,
+    0.0,
+    0.176
+   ],
+   "stimata": false
+  },
+  "A3": {
+   "n": 25,
+   "errori": 0,
+   "tasso_IC95": [
+    0.0,
+    0.0,
+    0.133
+   ],
+   "stimata": false
+  },
+  "A4": {
+   "n": 63,
+   "errori": 2,
+   "tasso_IC95": [
+    0.032,
+    0.009,
+    0.109
+   ],
+   "stimata": true
+  }
+ },
+ "errore_cod2_H": {
+  "H0": {
+   "n": 18,
+   "errori": 0,
+   "tasso_IC95": [
+    0.0,
+    0.0,
+    0.176
+   ],
+   "stimata": false
+  },
+  "H1": {
+   "n": 97,
+   "errori": 1,
+   "tasso_IC95": [
+    0.01,
+    0.002,
+    0.056
+   ],
+   "stimata": true
+  },
+  "H2": {
+   "n": 1,
+   "errori": 0,
+   "tasso_IC95": [
+    0.0,
+    0.0,
+    0.793
+   ],
+   "stimata": false
+  },
+  "H9": {
+   "n": 1,
+   "errori": 1,
+   "tasso_IC95": [
+    1.0,
+    0.207,
+    1.0
+   ],
+   "stimata": false
+  }
+ },
+ "memoria_H9": {
+  "n": 58,
+  "errori": 1,
+  "tasso_IC95": [
+   0.017,
+   0.003,
+   0.091
+  ]
+ },
+ "coppie_valide": 117,
+ "errori_totali": 2,
+ "incompleti": 2,
+ "sensibilita_incompleto_come_sbagliato": 4,
+ "kappa_V_soglia_0_6": true
+}
