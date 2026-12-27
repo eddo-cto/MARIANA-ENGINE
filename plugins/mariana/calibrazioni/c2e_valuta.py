@@ -19,8 +19,8 @@ VERE = [
 ]
 STRETTA = "--stretta" in sys.argv
 _V = V
-V = lambda ex, src: _V(ex, src, operandi_dalla_citazione=STRETTA)
-rng = random.Random(5 if not STRETTA else 6); out = {"vere_accettate": 0, "vere": len(VERE), "dettaglio_vere": []}
+V = lambda ex, src: _V(ex, src)
+rng = random.Random(5 if not STRETTA else 7); out = {"vere_accettate": 0, "vere": len(VERE), "dettaglio_vere": []}
 for n, e, r, q, s in VERE:
     ok, det = V(dict(expression=e, result=r, contested_quote=q, stated_value=s), doc(n))
     out["vere_accettate"] += ok; out["dettaglio_vere"].append((n, e, ok, det))
@@ -44,7 +44,7 @@ for _ in range(600 if not STRETTA else 3000):
         n2, _, _, q2, s2 = rng.choice([v for v in VERE if v[0] != n]); ex["contested_quote"] = q2; ex["stated_value"] = s2
     tot[k] += 1; alt[k] += V(ex, src)[0]
 out["alterate"] = tot; out["falsi_accettati"] = alt; out["falsi_totali"] = sum(alt.values())
-json.dump(out, open(os.path.join(H, "c2e_esito_stretta.json" if STRETTA else "c2e_esito.json"), "w"), indent=1, ensure_ascii=False)
+json.dump(out, open(os.path.join(H, "c2e_esito_2Ec.json" if STRETTA else "c2e_esito.json"), "w"), indent=1, ensure_ascii=False)
 print(json.dumps({k: v for k, v in out.items() if k != "dettaglio_vere"}, indent=1, ensure_ascii=False))
 for d in out["dettaglio_vere"]:
     if not d[2]: print("vera respinta:", d)

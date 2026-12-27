@@ -66,8 +66,9 @@ def is_grounded(quote: str, source: str) -> bool:
     if len(q) < _MIN_QUOTE_CHARS_UNICA:
         return False
     s = normalize(source)
-    if len(q) < _MIN_QUOTE_CHARS:      # citazione breve: vale solo se compare una sola volta (S2')
-        return s.count(q) == 1
+    if len(q) < _MIN_QUOTE_CHARS:      # citazione breve: vale solo se compare una sola volta (S2'), sovrapposte comprese
+        from .prove import conta_sovrapposte
+        return conta_sovrapposte(s, q) == 1
     return q in s
 
 
@@ -211,7 +212,10 @@ def enforce_grounding(findings: list, source_text: str,
         if base_val == "execution" and getattr(f.accusation, "execution", None):
             # Mariana 2E: un ricalcolo strutturato che contraddice un valore citato letteralmente vale come aderente
             from .prove import verifica_strutturata
-            ok, det = verifica_strutturata(f.accusation.execution, source_text)
+            try:
+                ok, det = verifica_strutturata(f.accusation.execution, source_text)
+            except Exception as _e:   # un rilievo malformato non deve far cadere il core (audit del codice, F05)
+                ok, det = False, f"verifica non eseguibile: {type(_e).__name__}"
             f.accusation.execution = dict(f.accusation.execution, verifica=det, verificata=ok)
             if ok and not ocr_source:
                 continue

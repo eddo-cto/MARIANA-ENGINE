@@ -134,38 +134,112 @@ def citazione_breve_unica(quote: str, source: str, *, minimo: int = 16, massimo:
     return minimo <= len(q) < massimo and s.count(q) == 1
 
 
-# ---------------- lotto 2E: prova eseguita strutturata ----------------
-def verifica_strutturata(ex: dict, source: str, *, operandi_dalla_citazione: bool = True):
-    """(esito, dettaglio). `ex` = {"expression", "result", "contested_quote", "stated_value"} (PREREG_lotto2E.md)."""
+# ---------------- lotto 2E: prova eseguita strutturata (rafforzata dopo l'audit del codice, 2E-c) ----------------
+import math as _math
+
+_DATA_RE = re.compile(r"\b\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}\b")
+_TOK_RE = re.compile(r"(?<![\w.,])-?\d+(?:[.,]\d+)*(?![\w])")
+_MAX_EXPR = 200
+
+
+def numeri_stretti(text: str) -> list:
+    """Una sola lettura per numero (convenzione italiana): '.' separa le migliaia solo davanti a gruppi di 3 cifre,
+    ',' è il decimale; il segno meno è conservato; le date (27/12/2026, 27.12.2026) sono escluse; un numero attaccato
+    a lettere (3e2, abc123) non è letto. In caso di forma ambigua non conforme il token è scartato."""
+    t = _DATA_RE.sub(" ", text or "")
+    out = []
+    for tok in _TOK_RE.findall(t):
+        neg = tok.startswith("-")
+        body = tok[1:] if neg else tok
+        if re.fullmatch(r"\d{1,3}(\.\d{3})+(,\d+)?", body) or re.fullmatch(r"\d+(,\d+)?", body):
+            v = float(body.replace(".", "").replace(",", "."))
+        elif re.fullmatch(r"\d+\.\d+", body) and not re.fullmatch(r"\d{1,3}\.\d{3}", body):
+            v = float(body)                      # 8.5 scritto all'inglese, non ambiguo
+        else:
+            continue                             # ambiguo (es. 1.200 con un solo gruppo è già sopra) o malformato
+        out.append(round(-v if neg else v, 9))
+    return out
+
+
+def _operandi_ast(node) -> list:
+    if isinstance(node, ast.Expression):
+        return _operandi_ast(node.body)
+    if isinstance(node, ast.Constant):
+        if isinstance(node.value, bool) or not isinstance(node.value, (int, float)) or not _math.isfinite(node.value):
+            raise ValueError("letterale non ammesso")
+        return [float(node.value)]
+    if isinstance(node, ast.BinOp) and type(node.op) in _OPS:
+        return _operandi_ast(node.left) + _operandi_ast(node.right)
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.USub, ast.UAdd)):
+        vals = _operandi_ast(node.operand)
+        return [-v for v in vals] if isinstance(node.op, ast.USub) and len(vals) == 1 else vals
+    raise ValueError("non aritmetica")
+
+
+def _valore(v):
+    """Numero finito da un campo dichiarato; niente bool, nan, inf, notazione esponenziale."""
+    if isinstance(v, bool) or v is None:
+        raise ValueError
+    s = str(v).strip()
+    if not re.fullmatch(r"-?\d+(\.\d+)?", s):
+        raise ValueError
+    f = float(s)
+    if not _math.isfinite(f):
+        raise ValueError
+    return f, (len(s.split(".")[1]) if "." in s else 0)
+
+
+def verifica_strutturata(ex: dict, source: str):
+    """(esito, dettaglio). `ex` = {"expression", "result", "contested_quote", "stated_value"}.
+    Vero solo se: espressione aritmetica pura (letterali numerici semplici, + - * /, <= 200 caratteri) che si ricalcola
+    uguale a `result`; citazione letterale; `stated_value` letto (una sola lettura) nella citazione; ogni operando
+    nella citazione o tra le costanti, e ALMENO UNO dalla citazione; `stated_value` diverso dal ricalcolo."""
     from .grounding import is_grounded
     if not isinstance(ex, dict):
         return False, "campo execution assente o non valido"
-    expr, res, quote, stated = (ex.get("expression"), ex.get("result"), ex.get("contested_quote"), ex.get("stated_value"))
+    expr = str(ex.get("expression") or "")
+    quote = str(ex.get("contested_quote") or "")
+    if not expr or len(expr) > _MAX_EXPR or not re.fullmatch(r"[0-9.+\-*/() ]+", expr):
+        return False, "espressione assente, troppo lunga o con caratteri non ammessi"
     try:
-        got = _calc(ast.parse(str(expr), mode="eval"))
-        res_f, stated_f = float(res), float(stated)
-    except (ValueError, SyntaxError, ZeroDivisionError, TypeError):
-        return False, "espressione non aritmetica o valori non numerici"
-    sres = str(res)
-    dec = len(sres.split(".")[1]) if "." in sres else 0
-    tol = 0.5 * 10 ** (-dec) + 1e-9
-    if abs(got - res_f) > tol:                                     # (1)
-        return False, f"ricalcolo {got:g} diverso dal risultato dichiarato {res}"
-    if not is_grounded(str(quote or ""), source):                  # (2)
+        tree = ast.parse(expr, mode="eval")
+        ops = _operandi_ast(tree)
+        got = _calc(tree)
+        res, dres = _valore(ex.get("result"))
+        stated, dst = _valore(ex.get("stated_value"))
+    except (ValueError, SyntaxError, ZeroDivisionError, TypeError, RecursionError, MemoryError, OverflowError):
+        return False, "espressione o valori non validi"
+    if not _math.isfinite(got):
+        return False, "ricalcolo non finito"
+    tol = 0.5 * 10 ** (-dres) + 1e-9
+    if abs(got - res) > tol:                                                     # (1)
+        return False, f"ricalcolo {got:g} diverso dal risultato dichiarato {ex.get('result')}"
+    if not is_grounded(quote, source):                                           # (2)
         return False, "citazione del passo contestato non letterale"
-    qn = numeri_testo(str(quote))
-    if round(stated_f, 9) not in qn:                               # (3)
-        return False, "il valore dichiarato non compare nella citazione"
-    src = numeri_testo(source)
-    ops = [round(float(x), 9) for x in re.findall(r"\d+(?:\.\d+)?", str(expr))]
-    ammessi = (lambda o: o in qn or o in COSTANTI) if operandi_dalla_citazione else (lambda o: o in qn or o in src or o in COSTANTI)
-    if not ops or not all(ammessi(o) for o in ops):   # (4) variante 2E-b: operandi dalla citazione o costanti
-        return False, "operandi non ancorati al testo"
-    if abs(stated_f - got) <= max(tol, 0.5 * 10 ** (-_decimali(stated)) + 1e-9):  # (5)
+    qn = set(numeri_stretti(quote))
+    if round(stated, 9) not in qn:                                               # (3)
+        return False, "il valore dichiarato non compare (in lettura univoca) nella citazione"
+    ops_r = [round(o, 9) for o in ops]
+    if not all(o in qn or o in COSTANTI for o in ops_r) or not any(o in qn for o in ops_r):   # (4)
+        return False, "operandi non ancorati alla citazione (almeno uno deve venirne)"
+    if abs(stated - got) <= max(tol, 0.5 * 10 ** (-dst) + 1e-9):                 # (5)
         return False, "nessuna contraddizione: il ricalcolo coincide con il valore dichiarato"
-    return True, f"il testo dichiara {stated_f:g}, il ricalcolo {expr} = {res}"
+    return True, f"il testo dichiara {stated:g}, il ricalcolo {expr} = {ex.get('result')}"
 
 
-def _decimali(v) -> int:
-    s = str(v)
-    return len(s.split(".")[1]) if "." in s else 0
+def conta_sovrapposte(s: str, q: str) -> int:
+    if not q:
+        return 0
+    n = i = 0
+    while True:
+        i = s.find(q, i)
+        if i < 0:
+            return n
+        n += 1
+        i += 1
+
+
+def citazione_breve_unica(quote: str, source: str, *, minimo: int = 16, massimo: int = 30) -> bool:
+    """S2': 16 <= L < 30 e una sola occorrenza nel testo (occorrenze sovrapposte comprese)."""
+    q, s = normalize(quote), normalize(source)
+    return minimo <= len(q) < massimo and conta_sovrapposte(s, q) == 1
