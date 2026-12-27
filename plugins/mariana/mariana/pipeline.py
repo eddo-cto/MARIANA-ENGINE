@@ -137,7 +137,7 @@ def discipline(payload: dict, *, attested_identity: str | None = None, _probe: b
                                 "; ".join(f"{k}={_S[k]['valore']}" for k in _nt))
     if payload.get("verbalized_sampling") and not _probe:
         from .verbalized_sampling import run as _vs
-        _v = _vs(payload["verbalized_sampling"]).to_dict()
+        _v = _vs(payload["verbalized_sampling"], impronta_registrata=payload.get("verbalized_sampling_prereg")).to_dict()
         ledger.verbalized_sampling = _v
         ledger.flags.append(f"VERBALIZED SAMPLING (record-only): {_v['n']} ipotesi, {_v['n_checked']} controllate, "
                             f"{_v['n_holding']} reggono e vanno portate come rilievi veri"

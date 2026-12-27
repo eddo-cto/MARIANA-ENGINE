@@ -89,3 +89,29 @@ class TestSoloRegistro(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class VSPreregistrazione(unittest.TestCase):
+    H = [dict(id="H1", statement="s", p=0.3, check="c", status="controllata_regge", evidence="e")]
+    def test_senza_impronta_segnala(self):
+        self.assertTrue(any("PRIORI NON REGISTRATE" in f for f in VS.run(self.H).flags))
+    def test_impronta_giusta_nessun_segnale(self):
+        imp = VS.impronta([dict(id="H1", statement="s", p=0.3, check="c")])
+        self.assertFalse(any("PRIORI" in f or "IMPRONTA" in f for f in VS.run(self.H, impronta_registrata=imp).flags))
+    def test_probabilita_ritoccata_segnalata(self):
+        imp = VS.impronta([dict(id="H1", statement="s", p=0.1, check="c")])
+        self.assertTrue(any("IMPRONTA DIVERSA" in f for f in VS.run(self.H, impronta_registrata=imp).flags))
+
+
+class CorseRipetute(unittest.TestCase):
+    def test_seconda_corsa_segnalata(self):
+        import os, subprocess, sys, tempfile
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        d = tempfile.mkdtemp(); p = os.path.join(d, "f.json")
+        json.dump(TestSoloRegistro()._payload(), open(p, "w"))
+        env = dict(os.environ, MARIANA_OUT=os.path.join(d, "out"), MARIANA_REGISTRY=os.path.join(d, "reg.jsonl"),
+                   PYTHONPATH=root)
+        for _ in range(2):
+            subprocess.run([sys.executable, os.path.join(root, "scripts", "run_core.py"), p], capture_output=True, env=env)
+        s = open(os.path.join(d, "out", "t.summary.txt"), encoding="utf-8").read()
+        self.assertIn("CORE GIÀ ESEGUITO 1 VOLTA", s)

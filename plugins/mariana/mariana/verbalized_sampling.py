@@ -43,8 +43,22 @@ class VSReport:
         return asdict(self)
 
 
-def run(hypotheses: list[dict], *, max_ipotesi: int = MAX_IPOTESI) -> VSReport:
+def impronta(hypotheses: list[dict]) -> str:
+    """Impronta delle ipotesi PRIMA dei controlli: id, statement, p, check (non status né evidence)."""
+    import hashlib, json
+    base = sorted(([str(h.get("id")), str(h.get("statement")), round(float(h.get("p", 0) or 0), 6), str(h.get("check", ""))]
+                   for h in hypotheses if isinstance(h, dict)), key=lambda x: x[0])
+    return hashlib.sha256(json.dumps(base, ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
+
+
+def run(hypotheses: list[dict], *, max_ipotesi: int = MAX_IPOTESI, impronta_registrata: str | None = None) -> VSReport:
     flags = []
+    if impronta_registrata is None:
+        flags.append("PRIORI NON REGISTRATE: ipotesi e probabilità non sono state registrate prima dei controlli "
+                     "(run_core.py --vs-prereg); la resa non dice nulla sulla calibrazione.")
+    elif impronta_registrata != impronta(hypotheses):
+        flags.append("IMPRONTA DIVERSA: ipotesi, probabilità o controlli sono cambiati dopo la registrazione; "
+                     "le probabilità non valgono come a priori.")
     hs = []
     for h in hypotheses:
         h = dict(h)

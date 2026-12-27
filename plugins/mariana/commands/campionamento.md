@@ -8,6 +8,7 @@ Scopo: far emergere ipotesi scartate troppo presto o mai considerate, senza aggi
 
 1. Scrivi fino a 8 ipotesi alternative (errori di disegno, spiegazioni rivali, difetti), ciascuna con: probabilità
    dichiarata PRIMA del controllo (somma ≤ 1), il controllo economico che la deciderebbe.
+1b. **Prima di qualsiasi controllo** registra l'impronta: `python3 "$CLAUDE_PLUGIN_ROOT/scripts/run_core.py" --vs-prereg ipotesi.json` e mettila nel payload come `verbalized_sampling_prereg`. Senza impronta la routine segnala PRIORI NON REGISTRATE; se cambi ipotesi o probabilità dopo, segnala IMPRONTA DIVERSA.
 2. Esegui i controlli più informativi (meglio 3 controllate che 8 elencate) e annota l'esito.
 3. Passa la lista alla routine:
    ```bash

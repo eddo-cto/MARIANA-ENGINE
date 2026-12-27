@@ -43,6 +43,17 @@ def run(payload: dict, out_dir: str) -> AuditResult:
     (`MARIANA_EXTERNAL_ATTESTED_IDENTITY`) — the agent exports it after actually calling the eye."""
     result = discipline(payload)
     ledger = result.ledger
+    # Mariana: corse ripetute sullo stesso artefatto (batteria e consulenza: auditor che usavano il core come banco di
+    # prova e ritoccavano le dichiarazioni). Record-only: non impedisce nulla, lo rende visibile.
+    try:
+        _aid = ledger.artifact_id
+        _prev = [r for r in reg.load() if _aid and r.get("artifact_id") == _aid]
+        if _prev:
+            ledger.flags.append(f"CORE GIÀ ESEGUITO {len(_prev)} VOLTA/E SU QUESTO ARTEFATTO (stesso artifact_id nel "
+                                f"registro): se rilievi o dichiarazioni sono cambiati tra le corse, il referto deve dire "
+                                f"cosa e perché. Una corsa di prova seguita da ritocchi è il ciclo 'corri, correggi, ricorri'.")
+    except Exception:
+        pass
 
     os.makedirs(out_dir, exist_ok=True)
     stem = "".join(c if c.isalnum() else "_" for c in ledger.artifact_name)
@@ -105,6 +116,7 @@ def emit_schema() -> str:
             "root_judgments": ["<RAW answers of the blind judge to run_core.py --root-probe; never written by you>"],
             "eye_corroborations": 0,
             "verbalized_sampling": ["OPTIONAL, record-only: see verbalized_sampling_template (max 8)"],
+            "verbalized_sampling_prereg": "<fingerprint from run_core.py --vs-prereg, computed BEFORE the checks>",
             "goodhart_probe": "OPTIONAL, record-only: see goodhart_probe_template",
         },
         "verbalized_sampling_template": {
@@ -176,6 +188,8 @@ def emit_schema() -> str:
             "accusation.evidence must be VERBATIM from source_text (grounding gate) or an executed "
             "result; a paraphrase is downgraded to 'must be read by a human'.",
             "A non_local_* / conceptual finding needs >= 2 cited sections in accusation.sections.",
+            "source_grade 1 ONLY for the official publisher's own text (Normattiva, Gazzetta Ufficiale, EUR-Lex, the "
+            "issuer's own site, the filed document itself); a private reproduction of a code or a database is 2. "
             "source_grade: 1=primary filed/executed, 2=institutional/secondary, 3=generalist, "
             "9=undeclared. A condemnation resting on grade>1 is downgraded to NEEDS_READING when a "
             "primary is reachable.",
@@ -242,6 +256,7 @@ Usage:
   run_core.py --help               this message
   run_core.py --version            print the engine version
   run_core.py --root-probe <findings.json>  print the BLIND probe for the declared common causes (1.19)
+  run_core.py --vs-prereg <ipotesi.json>  print the fingerprint to put in verbalized_sampling_prereg (before checks)
   run_core.py --referto <ledger.json> <manifest.json>  referto consistency gate (exit 4 on overstatements)
 
 Environment:
@@ -353,6 +368,13 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         with open(argv[1], encoding="utf-8") as fh:
             print(json.dumps(build_probe(json.load(fh)), ensure_ascii=False, indent=1))
+        return 0
+
+    # verbalized sampling pre-registration:  run_core.py --vs-prereg ipotesi.json  (BEFORE running the checks)
+    if argv and argv[0] == "--vs-prereg":
+        from mariana.verbalized_sampling import impronta
+        with open(argv[1], encoding="utf-8") as fh:
+            print(impronta(json.load(fh)))
         return 0
 
     # referto consistency gate:  run_core.py --referto ledger.json manifest.json   (exit 4 if overstatements)
