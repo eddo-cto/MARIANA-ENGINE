@@ -37,3 +37,7 @@ Prima versione, derivata da Adversarial Audit Engine 1.20.0 (storico in docs/CHA
 - ab4: difensore separato a valle. H5 raggiunta su realdoc4 (+1,25 su G, p = 0,035), replica su realdoc3 fallita (−0,25).
   Il difensore cita note generiche di arrotondamento o il passo accusato stesso. Due regole deterministiche proposte, solo
   esplorative. docs/RANK_FONTI.md: proposta di rank delle fonti a quattro assi con calibrazione dichiarata.
+- ab5 (batteria nuova, progettista cieco): le due regole di ab4 NON confermate (H7, H9 non raggiunte); la regola (a) è
+  dannosa. difesa_valle.py resta sperimentale e scollegato dal nucleo.
+- rank1: pilota del rank fonti. Kappa A 0,72, H 0,96, V −0,02 (asse V da riscrivere). Errore fonti lette 1-2/71;
+  risposte a memoria del modello 6/18 sbagliate.

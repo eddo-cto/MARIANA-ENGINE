@@ -113,3 +113,11 @@ Mastrandrea et al. (2011), Climatic Change 108:675–691 · ODNI, ICD 203 · Don
 PVLDB 2(1) · Schuster, Gautam, Markert (2026), arXiv 2601.03746 · Magesh et al. (2025), J. Empirical Legal Studies
 22:216 · Jergas e Baethge (2015), PeerJ 3:e1364 · Wineburg e McGrew (2019), Teachers College Record · Jøsang,
 Subjective Logic · Reg. (UE) 216/2013 e 2024/741.
+
+## 8. Pilota rank1 (esiti, calibrazioni/rank/)
+- Accordo tra due codificatori: A kappa 0,72; H kappa 0,96; V kappa −0,02. L'asse V va riscritto con un criterio operativo
+  (data della pagina contro data dell'ultima revisione pubblicata dall'emittente), poi rimisurato.
+- Fonti trovate e lette: 1 errore vero su 71 coppie (forse 2); A4 (stampa, aggregatori) 2/34, A1-A2 0/35.
+- Risposte del modello a memoria (H9): 6 sbagliate su 18 (33%, IC 16-56%). È la classe più rischiosa misurata finora:
+  conferma la regola 2 della sezione 4 (un dato da modello non letto è sempre NEEDS_READING).
+- Le classi A3, A5, H2 hanno troppo pochi casi: il prossimo gold deve scegliere domande per cui esistono fonti deboli.
