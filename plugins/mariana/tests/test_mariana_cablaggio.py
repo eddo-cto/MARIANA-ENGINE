@@ -8,6 +8,8 @@ class Cablaggio(unittest.TestCase):
     def test_schema_espone_le_routine(self):
         import tempfile
         tmp = tempfile.mkdtemp()
+        marker = os.path.join(ROOT, "mariana_out", ".audit_pending")
+        before = os.path.exists(marker)
         env = dict(os.environ, MARIANA_OUT=tmp)   # il marcatore .audit_pending resta nella cartella temporanea
         out = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "run_core.py"), "--schema"],
                              capture_output=True, text=True, cwd=ROOT, check=True, env=env).stdout
@@ -15,7 +17,8 @@ class Cablaggio(unittest.TestCase):
         self.assertIn("verbalized_sampling", d["payload_template"])
         self.assertIn("goodhart_probe", d["payload_template"])
         self.assertIn("verbalized_sampling_template", d)
-        self.assertFalse(os.path.exists(os.path.join(ROOT, "mariana_out", ".audit_pending")))
+        self.assertTrue(os.path.exists(os.path.join(tmp, ".audit_pending")))   # il marcatore va nella cartella indicata
+        self.assertEqual(os.path.exists(marker), before)                        # e non nel plugin
 
     def test_orchestratore_chiama_il_campionamento(self):
         with open(os.path.join(ROOT, "commands", "audit.md"), encoding="utf-8") as fh:

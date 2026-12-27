@@ -46,8 +46,12 @@ def _seed(payload) -> int:
     return int(hashlib.sha256((ident + "#" + ids).encode("utf-8")).hexdigest()[:12], 16)
 
 
+_WHY: dict = {}   # motivo per cui una radice non è verificabile (riempito da _plan)
+
+
 def _plan(payload):
     """Deterministic probe + hidden key. Returns (items, key, unverifiable_root_ids)."""
+    _WHY.clear()
     q = _quotes(payload)
     all_ids = sorted(q)
     rng = random.Random(_seed(payload))
@@ -57,10 +61,13 @@ def _plan(payload):
         mem = [str(x) for x in (r.get("finding_ids") or [])]
         if len(mem) < 2 or any(m not in q for m in mem):
             bad.append(rid)
+            _WHY[rid] = "membri mancanti o sconosciuti (servono almeno 2 finding_ids esistenti)"
             continue
         out = [i for i in all_ids if i not in mem]
         if len(out) < len(mem) + 2:
             bad.append(rid)
+            _WHY[rid] = (f"sonda cieca impossibile: {len(mem)} membri richiedono almeno {len(mem) + 2} rilievi fuori "
+                         f"dalla radice (intruso + gruppo di controllo), ce ne sono {len(out)}")
             continue
         stmt = str(r.get("statement") or "")
         intr = rng.choice(out)
@@ -100,6 +107,7 @@ def score_roots(payload) -> tuple[list, dict, list]:
         recs[rid] = {"id": rid, "statement": str(r.get("statement") or ""),
                      "finding_ids": [str(x) for x in (r.get("finding_ids") or [])],
                      "label": "non_verificabile" if rid in bad else "non_verificato",
+                     **({"why_unverifiable": _WHY.get(rid, "")} if rid in bad else {}),
                      "support": None, "intruder_ok": None}
     lenient = 0
     controls = 0
@@ -131,8 +139,9 @@ def score_roots(payload) -> tuple[list, dict, list]:
                "non_verificato": sum(r["label"] == "non_verificato" for r in out),
                "controls_scored": controls, "controls_sustained": lenient}
     if summary["non_verificabile"]:
-        notes.append(f"ROOT SUPPORT: {summary['non_verificabile']} root(s) without verifiable members "
-                     f"(finding_ids missing/unknown) — not checkable, present as hypothesis.")
+        _det = "; ".join(f"{r['id']}: {r.get('why_unverifiable', '')}" for r in out if r["label"] == "non_verificabile")
+        notes.append(f"ROOT SUPPORT: {summary['non_verificabile']} root(s) not checkable by the blind probe — "
+                     f"present as hypothesis. Why: {_det}")
     if summary["non_verificato"]:
         notes.append(f"ROOT SUPPORT: {summary['non_verificato']} root(s) not yet judged — present as hypothesis "
                      f"(build the probe with run_core.py --root-probe and pass the judge's answers as root_judgments).")

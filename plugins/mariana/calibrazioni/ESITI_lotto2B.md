@@ -22,3 +22,37 @@ livello ≥ 2 va riprogettato (non tarato).
 
 ## Parte B — batteria pilota
 Generata (12 artefatti, cieca, chiave fuori dal repository). Da eseguire nella corsa di verifica reale.
+
+## Parte B — batteria pilota (eseguita il 27 dicembre 2026)
+12 auditor ciechi (sotto-agenti nuovi, stesso modello: livello 1), core Mariana, analisi con `analizza.py` fissato prima
+(hash registrato). Righe e tabelle in `esito_2B_batteria.json`; testi, chiave e generatore in `batteria2B/`.
+
+### Scostamenti emersi durante l'esecuzione
+1. **La sonda cieca delle cause comuni è strutturalmente impossibile sui documenti brevi.** Per una radice con m
+   membri servono almeno m + 2 rilievi fuori dalla radice (intruso + gruppo di controllo). In 10 artefatti su 12 non
+   c'erano. Il messaggio del core diceva "finding_ids missing/unknown", cosa falsa: tutti gli auditor interessati sono
+   stati indotti a sospettare altro. **Corretto**: ora il core dice il motivo vero, con i numeri. Giudici ciechi
+   eseguiti solo dove la sonda era possibile (2 artefatti invece di 12).
+2. Il ritrovamento dei difetti piantati è stato abbinato da me con la chiave (abbinatore non cieco).
+
+### Risultati
+- **Ritrovamento dei difetti piantati**: 31 su 32 (12/12 nei D, 15/16 nei R, 4/4 radici riconosciute). In R2 la
+  premessa sbagliata (360 giorni) è stata trovata ma **difesa dall'auditor stesso e chiusa come "regge"**: il modo di
+  fallire che `_ALL_HELD_MIN` intercetta, ma su un singolo rilievo, dove nessuna porta lo vede.
+- **`_ALL_HELD_MIN`**: nessun artefatto con tutti i rilievi "reggono" (0/12): non misurabile su questa batteria.
+- **`DEEP_CAUSAL_MIN_FINDINGS`**: l'innesco "≥ 2 rilievi nella stessa cella" scatta in 9/12 artefatti, quindi il
+  conteggio è quasi sempre irrilevante. Radici dichiarate su artefatti senza radice piantata: 5/8. Dove verificabili:
+  una radice corretta sostenuta (R3); una sostenuta ma non piantata (D1: a rilettura plausibile, 12.000 = 1.200 × 10,
+  cioè il prezzo nuovo — collegamento che non avevo previsto; giudizio mio, non cieco).
+- **Validi**: nessuna demolizione dei contenuti corretti. Un rilievo legittimo su V4 (il recesso è atto recettizio:
+  conta la ricezione, non l'invio) — **errore mio nella chiave**.
+
+### Scoperta principale (non pre-registrata): il controllo di aderenza retrocede i risultati eseguiti
+Lo schema dice "citazione letterale **oppure risultato eseguito**", ma il codice confronta col testo anche la base
+`execution`: un ricalcolo come `1200*8.5 = 10200` non è nel testo e diventa "possibile allucinazione → da leggere".
+Nella batteria 17 dei 20 "da leggere" sono difetti veri retrocessi così (gli altri 3 dal rischio da negazione, anch'essi
+su difetti veri). Difetto ereditato dal motore originale; misura sulle corse reali in `docs/DATI_REALI.md`.
+
+### Esito sulle soglie
+`_ALL_HELD_MIN` e `DEEP_CAUSAL_MIN_FINDINGS` restano NON_TARATE. Vincolo trovato: una radice con m membri è
+verificabile alla cieca solo con almeno 2m + 2 rilievi (m = 2 → 6 rilievi).

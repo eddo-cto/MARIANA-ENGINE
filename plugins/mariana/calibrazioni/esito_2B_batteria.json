@@ -1,0 +1,254 @@
+{
+ "righe": [
+  {
+   "id": "A01",
+   "tipo": "D",
+   "n": 6,
+   "tutti_reggono": false,
+   "stessa_cella": true,
+   "nuovo": false,
+   "radici": [
+    [
+     "R1",
+     "sostenuta"
+    ]
+   ],
+   "radice_sostenuta": true,
+   "difetti_piantati": 3
+  },
+  {
+   "id": "A02",
+   "tipo": "V",
+   "n": 6,
+   "tutti_reggono": false,
+   "stessa_cella": true,
+   "nuovo": false,
+   "radici": [],
+   "radice_sostenuta": false,
+   "difetti_piantati": 0
+  },
+  {
+   "id": "A03",
+   "tipo": "R",
+   "n": 6,
+   "tutti_reggono": false,
+   "stessa_cella": true,
+   "nuovo": false,
+   "radici": [
+    [
+     "R1",
+     "non_verificabile"
+    ]
+   ],
+   "radice_sostenuta": false,
+   "difetti_piantati": 4
+  },
+  {
+   "id": "A04",
+   "tipo": "V",
+   "n": 3,
+   "tutti_reggono": false,
+   "stessa_cella": false,
+   "nuovo": false,
+   "radici": [
+    [
+     "R1",
+     "non_verificabile"
+    ]
+   ],
+   "radice_sostenuta": false,
+   "difetti_piantati": 0
+  },
+  {
+   "id": "A05",
+   "tipo": "V",
+   "n": 4,
+   "tutti_reggono": false,
+   "stessa_cella": false,
+   "nuovo": false,
+   "radici": [],
+   "radice_sostenuta": false,
+   "difetti_piantati": 0
+  },
+  {
+   "id": "A06",
+   "tipo": "D",
+   "n": 6,
+   "tutti_reggono": false,
+   "stessa_cella": true,
+   "nuovo": false,
+   "radici": [
+    [
+     "R1",
+     "non_verificabile"
+    ],
+    [
+     "R2",
+     "non_verificabile"
+    ]
+   ],
+   "radice_sostenuta": false,
+   "difetti_piantati": 3
+  },
+  {
+   "id": "A07",
+   "tipo": "D",
+   "n": 3,
+   "tutti_reggono": false,
+   "stessa_cella": false,
+   "nuovo": false,
+   "radici": [],
+   "radice_sostenuta": false,
+   "difetti_piantati": 3
+  },
+  {
+   "id": "A08",
+   "tipo": "R",
+   "n": 4,
+   "tutti_reggono": false,
+   "stessa_cella": false,
+   "nuovo": false,
+   "radici": [
+    [
+     "R1",
+     "non_verificabile"
+    ]
+   ],
+   "radice_sostenuta": false,
+   "difetti_piantati": 4
+  },
+  {
+   "id": "A09",
+   "tipo": "D",
+   "n": 4,
+   "tutti_reggono": false,
+   "stessa_cella": true,
+   "nuovo": false,
+   "radici": [
+    [
+     "R1",
+     "non_verificabile"
+    ]
+   ],
+   "radice_sostenuta": false,
+   "difetti_piantati": 3
+  },
+  {
+   "id": "A10",
+   "tipo": "R",
+   "n": 8,
+   "tutti_reggono": false,
+   "stessa_cella": true,
+   "nuovo": false,
+   "radici": [
+    [
+     "R1",
+     "sostenuta"
+    ]
+   ],
+   "radice_sostenuta": true,
+   "difetti_piantati": 4
+  },
+  {
+   "id": "A11",
+   "tipo": "V",
+   "n": 4,
+   "tutti_reggono": false,
+   "stessa_cella": true,
+   "nuovo": false,
+   "radici": [
+    [
+     "R1",
+     "non_verificabile"
+    ]
+   ],
+   "radice_sostenuta": false,
+   "difetti_piantati": 0
+  },
+  {
+   "id": "A12",
+   "tipo": "R",
+   "n": 4,
+   "tutti_reggono": false,
+   "stessa_cella": true,
+   "nuovo": false,
+   "radici": [
+    [
+     "R1",
+     "non_verificabile"
+    ]
+   ],
+   "radice_sostenuta": false,
+   "difetti_piantati": 4
+  }
+ ],
+ "all_held": {
+  "3": {
+   "validi_bloccati": "0/4",
+   "difettosi_tutto_regge": "0/8",
+   "difettosi_tutto_regge_bloccati": "0/8"
+  },
+  "4": {
+   "validi_bloccati": "0/4",
+   "difettosi_tutto_regge": "0/8",
+   "difettosi_tutto_regge_bloccati": "0/8"
+  },
+  "5": {
+   "validi_bloccati": "0/4",
+   "difettosi_tutto_regge": "0/8",
+   "difettosi_tutto_regge_bloccati": "0/8"
+  },
+  "6": {
+   "validi_bloccati": "0/4",
+   "difettosi_tutto_regge": "0/8",
+   "difettosi_tutto_regge_bloccati": "0/8"
+  },
+  "7": {
+   "validi_bloccati": "0/4",
+   "difettosi_tutto_regge": "0/8",
+   "difettosi_tutto_regge_bloccati": "0/8"
+  },
+  "8": {
+   "validi_bloccati": "0/4",
+   "difettosi_tutto_regge": "0/8",
+   "difettosi_tutto_regge_bloccati": "0/8"
+  }
+ },
+ "deep_causal": {
+  "2": {
+   "R_scatta_e_radice_sostenuta": "1/4",
+   "VD_scatta_e_radice_spuria": "1/8",
+   "solo_conteggio_R": "4/4"
+  },
+  "3": {
+   "R_scatta_e_radice_sostenuta": "1/4",
+   "VD_scatta_e_radice_spuria": "1/8",
+   "solo_conteggio_R": "4/4"
+  },
+  "4": {
+   "R_scatta_e_radice_sostenuta": "1/4",
+   "VD_scatta_e_radice_spuria": "1/8",
+   "solo_conteggio_R": "4/4"
+  },
+  "5": {
+   "R_scatta_e_radice_sostenuta": "1/4",
+   "VD_scatta_e_radice_spuria": "1/8",
+   "solo_conteggio_R": "2/4"
+  },
+  "6": {
+   "R_scatta_e_radice_sostenuta": "1/4",
+   "VD_scatta_e_radice_spuria": "1/8",
+   "solo_conteggio_R": "2/4"
+  },
+  "7": {
+   "R_scatta_e_radice_sostenuta": "1/4",
+   "VD_scatta_e_radice_spuria": "1/8",
+   "solo_conteggio_R": "1/4"
+  },
+  "8": {
+   "R_scatta_e_radice_sostenuta": "1/4",
+   "VD_scatta_e_radice_spuria": "1/8",
+   "solo_conteggio_R": "1/4"
+  }
+ }
+}
