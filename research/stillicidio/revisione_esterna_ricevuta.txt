@@ -1,0 +1,146 @@
+================================================================================
+REVISIONE AVVERSARIALE ESTERNA E PROTOCOLLO DI VERIFICA - "STILLICIDIO CAUSALE"
+================================================================================
+
+Il documento di partenza e' onesto nel dichiarare i propri limiti (nessuna verifica
+indipendente, ipotesi formata ex post, controlli mancanti). Il rischio principale
+non e' una frode, ma una lettura causale/filosofica troppo ambiziosa di un
+artefatto di accoppiamento in reti stocastiche senza memoria.
+
+--------------------------------------------------------------------------------
+PARTE 1: VALUTAZIONE CRITICA
+--------------------------------------------------------------------------------
+
+1. PRECEDENTI E COLLOCAZIONE NELLA LETTERATURA
+Non risulta una formulazione identica a quella del paragrafo 1 (concrezione
+additiva su canali trasmessi + confronto con rimescolamento degli stessi pesi +
+conteggio esatto delle reti di cogenza su finestre congelate), ma il problema si
+incrocia con filoni gia' consolidati:
+- Insiemi minimi sufficienti / cause attuali: la nozione di sufficienza minimale
+  su una realizzazione ha parentela stretta con le actual causes / minimal
+  sufficient sets (Halpern-Pearl; Mackie; MultEX).
+- Ridondanza, degenerazione e routing: in reti a soglia o flussi, la
+  moltiplicazione di percorsi alternativi e' studiata come path redundancy /
+  routing degeneracy.
+- Plasticita' dipendente dall'uso / co-occorrenza: il rinforzo di archi
+  effettivamente attraversati e' un caso particolare di apprendimento correlato
+  all'attivita', distinto dalla pura omeostasi o dal weight decay.
+Nota: eventuali citazioni puntuali non presenti nel documento originale vanno
+verificate prima della pubblicazione.
+
+2. BANALITA' (E' UN EFFETTO OVVIO DEL MODELLO?)
+In parte si': l'effetto ha una forte componente meccanica/combinatoria.
+- p_e = min(1, k * w_e) e la concrezione alza w_e proprio sui canali che hanno
+  gia' partecipato a trasmissioni riuscite verso eventi scaricanti.
+- Con k* >= 2 e finestra H = 3, una catena a piu' salti ha molte piu'
+  combinazioni di sottoinsiemi (i, tau) potenzialmente sufficienti rispetto a un
+  singolo ingresso diretto (che pesa solo il 12-14% dei casi sovradeterminati).
+- Nel confronto F (pesi concreti) contro X (pesi rimescolati), il rimescolamento
+  rompe l'allineamento tra archi ad alta probabilita' di trasmissione e catene
+  gia' topologicamente connesse.
+- La concrezione additiva non e' conservativa: il peso totale della rete non e'
+  invariante rispetto al controllo uniforme se la calibrazione del tasso h non
+  eguaglia anche la distribuzione dei fan-in/fan-out effettivi.
+L'affermazione puo' essere vera nel modello, ma non dimostra ancora un principio
+generale di "profondita' causale" diverso dall'allineamento statistico tra pesi
+e percorsi gia' attivi.
+
+3. CRITICA ALLA DEFINIZIONE DI SUFFICIENZA E "SOVRADETERMINAZIONE DI PROFONDITA'"
+- Risimulazione a esiti congelati: fissare gli esiti di trasmissione 1[U_e < p_e]
+  trasforma il problema in un test di raggiungibilita'/soglia su un grafo
+  temporale deterministico estratto dal campione. Non e' un intervento
+  controfattuale completo sul meccanismo stocastico.
+- Minimalita' cross-livello: permettere che un insieme minimale mescoli antenati
+  a distanza diversa (es. genitore e nonno) puo' moltiplicare artificialmente le
+  antichaine minimali al crescere di H.
+- Alternative piu' pulite:
+  * Intervento reale sul generatore (rigenerando U_e o misurando
+    P(s_n(t) = 1 | do(S))).
+  * Controllo di sottografo / permutazione vincolata (rimescolare i pesi solo
+    all'interno dello stesso strato o stessa classe di traffico).
+  * Confronto con Halpern-Pearl o Albantakis et al. se si accetta il costo
+    computazionale.
+
+4. CONTROLLI MANCANTI
+Oltre a coattivita' hebbiana e tasso presinaptico (gia' segnalati nel par. 6):
+- Controllo di traffico/centralita' condizionata (riassegnare i pesi di F
+  preservando grado, frequenza empirica di attivazione e distanza media).
+- Controllo di non-conservazione (rinforzo additivo non legato all'esito).
+- Ablazione della finestra H e del taglio |C_H| <= 14.
+- Controllo di indipendenza dal codice (riesecuzione indipendente su un
+  sottoinsieme di grafi per escludere off-by-one o leak di impulsi esterni).
+
+5. STATISTICA E POTENZIALI CONFONDIMENTI
+- La stratificazione per |C_H| non controlla la forma interna di C_H (densita'
+  degli archi, profondita' media, quota di impulsi esterni residui).
+- La parita' di tasso tramite h non garantisce la stessa composizione degli
+  eventi ne' la stessa varianza temporale.
+- In k* = 2, H = 2 il risultato (+0,003) e' gia' dentro il nullo/placebo,
+  confermando forte dipendenza da orizzonte e soglia.
+
+6. PORTATA REALE
+Il crollo con la memoria del potenziale riduce drasticamente la trasposizione
+ai neuroni biologici integrate-and-fire. Restano candidati plausibili solo
+sistemi discreti a soglia e senza memoria lunga (es. reti logistiche,
+packet-switching, workflow con quorum, catene di approvazione).
+
+VERDETTO SINTETICO
+Non ancora pronto per un'affermazione forte sulla "sovradeterminazione di
+profondita'". E' un risultato computazionale condizionato che richiede prima:
+(1) ri-calcolo indipendente del par. 3, (2) controllo coattivita'/tasso,
+(3) rimescolamento vincolato per strato/traffico.
+
+--------------------------------------------------------------------------------
+PARTE 2: PROTOCOLLO MINIMO DI VERIFICA
+--------------------------------------------------------------------------------
+
+Obiettivo: verificare se il +0,009 / +0,019 e' un effetto di concrezione o un
+artefatto di traffico, memoria residua o codice.
+
+1. GATE ZERO: VERIFICA INDIPENDENTE DEL PAR. 3
+Riscrittura ex novo di un solo modulo (sufficienza e reti minimali) su 3-5 grafi
+piccoli con seed fisso:
+- Verificare assenza di leak dell'impulso esterno sui nodi in C_H \ S.
+- Controllare off-by-one su (t - ell_e) e sul taglio |C_H| <= 14.
+- Verificare identita' dei pesi congelati in F con quelli finali di concrezione.
+- Criterio di arresto: discrepanza > 0 su eventi singoli -> fermare l'analisi.
+
+2. I 4 CONTROLLI MINIMI (stesso grafo, parita' di tasso h)
+- F (riferimento): pesi finali della concrezione congelati.
+- X (globale): permutazione casuale globale dei pesi di F.
+- X_traffic: permutazione vincolata per bucket di (traffico empirico canale,
+  out-degree presinaptico, distanza media dal sink).
+- C_coatt: rinforzo su coppie (pre, post) attive insieme senza richiedere
+  trasmissione riuscita (stessa massa media di w).
+- C_rate: pesi come funzione monotona del tasso presinaptico (stessa media w).
+
+3. TEST CONTROFATTUALE ANTI-CONGELAMENTO
+Confrontare esiti congelati (U_e fissi) vs rigenerazione parziale (U_e
+ricampionati sugli archi non in S). Se il delta si dimezza o si azzera,
+l'effetto dipende dal campione congelato.
+
+4. PSEUDO-CODICE DI RIFERIMENTO (X_traffic)
+# 1. Calcolo invarianti per arco e = (i -> j, ell) nel braccio F
+traffic[e]   = count_t( s_i(t - ell) == 1 AND U_e(t) < p_e(t) )
+out_deg[e]   = out_degree(i)
+depth_bin[e] = quantil_bucket( shortest_path_to_sink_or_proxy(i), q=3 )
+
+# 2. Costruzione di X_traffic (ripetere su M permutazioni, es. M = 20)
+buckets = group_edges_by( (quantil_bucket(traffic, q=4), out_deg, depth_bin) )
+w_X_traffic = copy(w_F)
+for b in buckets:
+    if len(b) > 1:
+        perm = random_permutation([w_F[e] for e in b])
+        for e, val in zip(b, perm):
+            w_X_traffic[e] = val
+
+# 3. Confronto stratificato (stessi pesi strato del riferimento)
+delta_traffic = stratified_overdet_rate(F) - median_m(stratified_overdet_rate(X_traffic_m))
+
+5. REGOLA DI DECISIONE PRE-DEFINITA
+- L'ipotesi regge il primo giro avversariale se:
+  delta_traffic > 0 e fuori dall'intervallo nullo/placebo in almeno 4/6
+  condizioni (incluso k* = 2, H = 3), E F - C_coatt > 0.
+- Ridimensionamento obbligatorio se delta_traffic scende verso zero pur
+  restando F - X > 0: riformulare come allineamento statistico dei pesi ai
+  percorsi ad alto traffico/profondita'.

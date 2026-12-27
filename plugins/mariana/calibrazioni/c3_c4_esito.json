@@ -1,0 +1,204 @@
+{
+ "C3": {
+  "n5_q0.2_s0.0": {
+   "fisso": 0.26175,
+   "permutazione": 0.0
+  },
+  "n5_q0.2_s0.5": {
+   "fisso": 0.285,
+   "permutazione": 0.0
+  },
+  "n5_q0.2_s1.0": {
+   "fisso": 0.378,
+   "permutazione": 0.0
+  },
+  "n5_q0.5_s0.0": {
+   "fisso": 0.34975,
+   "permutazione": 0.0
+  },
+  "n5_q0.5_s0.5": {
+   "fisso": 0.357,
+   "permutazione": 0.0
+  },
+  "n5_q0.5_s1.0": {
+   "fisso": 0.511,
+   "permutazione": 0.0
+  },
+  "n8_q0.2_s0.0": {
+   "fisso": 0.155,
+   "permutazione": 0.01775
+  },
+  "n8_q0.2_s0.5": {
+   "fisso": 0.263,
+   "permutazione": 0.045
+  },
+  "n8_q0.2_s1.0": {
+   "fisso": 0.412,
+   "permutazione": 0.109
+  },
+  "n8_q0.5_s0.0": {
+   "fisso": 0.178,
+   "permutazione": 0.03275
+  },
+  "n8_q0.5_s0.5": {
+   "fisso": 0.277,
+   "permutazione": 0.062
+  },
+  "n8_q0.5_s1.0": {
+   "fisso": 0.439,
+   "permutazione": 0.135
+  },
+  "n12_q0.2_s0.0": {
+   "fisso": 0.08475,
+   "permutazione": 0.03
+  },
+  "n12_q0.2_s0.5": {
+   "fisso": 0.196,
+   "permutazione": 0.104
+  },
+  "n12_q0.2_s1.0": {
+   "fisso": 0.37,
+   "permutazione": 0.252
+  },
+  "n12_q0.5_s0.0": {
+   "fisso": 0.08075,
+   "permutazione": 0.0465
+  },
+  "n12_q0.5_s0.5": {
+   "fisso": 0.18,
+   "permutazione": 0.105
+  },
+  "n12_q0.5_s1.0": {
+   "fisso": 0.353,
+   "permutazione": 0.252
+  },
+  "n20_q0.2_s0.0": {
+   "fisso": 0.0305,
+   "permutazione": 0.04975
+  },
+  "n20_q0.2_s0.5": {
+   "fisso": 0.11,
+   "permutazione": 0.164
+  },
+  "n20_q0.2_s1.0": {
+   "fisso": 0.322,
+   "permutazione": 0.428
+  },
+  "n20_q0.5_s0.0": {
+   "fisso": 0.02275,
+   "permutazione": 0.0515
+  },
+  "n20_q0.5_s0.5": {
+   "fisso": 0.079,
+   "permutazione": 0.152
+  },
+  "n20_q0.5_s1.0": {
+   "fisso": 0.289,
+   "permutazione": 0.437
+  },
+  "n40_q0.2_s0.0": {
+   "fisso": 0.00175,
+   "permutazione": 0.05475
+  },
+  "n40_q0.2_s0.5": {
+   "fisso": 0.042,
+   "permutazione": 0.241
+  },
+  "n40_q0.2_s1.0": {
+   "fisso": 0.196,
+   "permutazione": 0.661
+  },
+  "n40_q0.5_s0.0": {
+   "fisso": 0.001,
+   "permutazione": 0.05225
+  },
+  "n40_q0.5_s0.5": {
+   "fisso": 0.01,
+   "permutazione": 0.282
+  },
+  "n40_q0.5_s1.0": {
+   "fisso": 0.168,
+   "permutazione": 0.72
+  },
+  "n100_q0.2_s0.0": {
+   "fisso": 0.0,
+   "permutazione": 0.05275
+  },
+  "n100_q0.2_s0.5": {
+   "fisso": 0.001,
+   "permutazione": 0.487
+  },
+  "n100_q0.2_s1.0": {
+   "fisso": 0.09,
+   "permutazione": 0.949
+  },
+  "n100_q0.5_s0.0": {
+   "fisso": 0.0,
+   "permutazione": 0.04825
+  },
+  "n100_q0.5_s0.5": {
+   "fisso": 0.0,
+   "permutazione": 0.594
+  },
+  "n100_q0.5_s1.0": {
+   "fisso": 0.047,
+   "permutazione": 0.98
+  }
+ },
+ "C4": {
+  "n10_normale": {
+   "per_elemento_35": 0.015225000000000103,
+   "per_elemento_20": 0.08422500000000013,
+   "per_insieme_35": 0.11725,
+   "per_insieme_20": 0.51475
+  },
+  "n10_t3": {
+   "per_elemento_35": 0.04387499999999911,
+   "per_elemento_20": 0.12657500000000196,
+   "per_insieme_35": 0.341,
+   "per_insieme_20": 0.73375
+  },
+  "n10_lognormale": {
+   "per_elemento_35": 0.08907500000000051,
+   "per_elemento_20": 0.1564500000000038,
+   "per_insieme_35": 0.6215,
+   "per_insieme_20": 0.85275
+  },
+  "n30_normale": {
+   "per_elemento_35": 0.0036249999999999915,
+   "per_elemento_20": 0.061349999999998184,
+   "per_insieme_35": 0.087,
+   "per_insieme_20": 0.745
+  },
+  "n30_t3": {
+   "per_elemento_35": 0.03279999999999926,
+   "per_elemento_20": 0.1154083333333352,
+   "per_insieme_35": 0.605,
+   "per_insieme_20": 0.97225
+  },
+  "n30_lognormale": {
+   "per_elemento_35": 0.0816249999999999,
+   "per_elemento_20": 0.15482500000000202,
+   "per_insieme_35": 0.923,
+   "per_insieme_20": 0.996
+  },
+  "n100_normale": {
+   "per_elemento_35": 0.0010924999999999904,
+   "per_elemento_20": 0.0513775000000007,
+   "per_insieme_35": 0.09575,
+   "per_insieme_20": 0.97575
+  },
+  "n100_t3": {
+   "per_elemento_35": 0.029897500000000517,
+   "per_elemento_20": 0.1098799999999999,
+   "per_insieme_35": 0.9435,
+   "per_insieme_20": 1.0
+  },
+  "n100_lognormale": {
+   "per_elemento_35": 0.08034000000000037,
+   "per_elemento_20": 0.1544999999999991,
+   "per_insieme_35": 0.99975,
+   "per_insieme_20": 1.0
+  }
+ }
+}

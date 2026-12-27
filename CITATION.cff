@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: "Mariana: adversarial audit engine with calibrated thresholds, anti-Goodhart probe and causal-net measurement"
+message: "If you use this software, please cite it as below."
+type: software
+version: "0.1.0"
+authors:
+  - family-names: Gazzoni
+    given-names: Edoardo
+    affiliation: "Independent researcher"
+repository-code: "https://github.com/eddo-cto/MARIANA-ENGINE"
+license: MIT
+references:
+  - type: software
+    title: "Adversarial Audit Engine"
+    version: "1.20.0"
+    authors:
+      - family-names: Gazzoni
+        given-names: Edoardo
+    doi: 10.5281/zenodo.21288401

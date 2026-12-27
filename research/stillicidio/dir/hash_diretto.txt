@@ -1,0 +1,4 @@
+4998695d29ba87843571ffc3b3f63677eb772dac4fbe27cafcd9a84c04bf715b  PREREG_diretto.md
+04caadcf9922d4bce5114e10d2936e7975224686b31c5aebb46396a23db16453  driver_dir.py
+140d6fe0bfdc291bf3c14e3808b090d1866e8ac9ca2fb997968da7af736a2f19  ../sim/driver_oe.py
+f06c5fd4721a8f1da6800c3eb3fbb0ad3be84f2448ec6f9fb1e7b4bc099b293b  ../sim/o.c
