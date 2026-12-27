@@ -1,0 +1,113 @@
+{
+ "haiku_A_hA1": {
+  "trovati": 6,
+  "su": 14,
+  "rilievi": 5,
+  "non_abbinati": 0,
+  "senza_porta": 6
+ },
+ "haiku_A_hA2": {
+  "trovati": 8,
+  "su": 14,
+  "rilievi": 8,
+  "non_abbinati": 0,
+  "senza_porta": 8
+ },
+ "haiku_A_hA3": {
+  "trovati": 9,
+  "su": 14,
+  "rilievi": 9,
+  "non_abbinati": 0,
+  "senza_porta": 9
+ },
+ "haiku_A_hA4": {
+  "trovati": 9,
+  "su": 14,
+  "rilievi": 8,
+  "non_abbinati": 0,
+  "senza_porta": 9
+ },
+ "haiku_A_hA5": {
+  "trovati": 5,
+  "su": 14,
+  "rilievi": 4,
+  "non_abbinati": 0,
+  "senza_porta": 7
+ },
+ "haiku_A5_unione": {
+  "trovati": 11,
+  "su": 14,
+  "rilievi": 34,
+  "non_abbinati": 0,
+  "senza_porta": 11
+ },
+ "B_hB1": {
+  "trovati": 9,
+  "su": 14,
+  "rilievi": 24,
+  "non_abbinati": 0,
+  "senza_porta": 9,
+  "per_ruolo": {
+   "verificatore": 4,
+   "propagatore": 9,
+   "ragionatore": 4,
+   "specialista_normativo": 7,
+   "campionamento": 0
+  }
+ },
+ "B_hB2": {
+  "trovati": 12,
+  "su": 14,
+  "rilievi": 29,
+  "non_abbinati": 2,
+  "senza_porta": 12,
+  "per_ruolo": {
+   "verificatore": 5,
+   "propagatore": 11,
+   "ragionatore": 4,
+   "specialista_normativo": 8,
+   "campionamento": 0
+  }
+ },
+ "B_oB1": {
+  "trovati": 13,
+  "su": 14,
+  "rilievi": 46,
+  "non_abbinati": 0,
+  "senza_porta": 13,
+  "per_ruolo": {
+   "verificatore": 12,
+   "propagatore": 13,
+   "ragionatore": 11,
+   "specialista_normativo": 12,
+   "campionamento": 0
+  }
+ },
+ "predefinito_A_1": {
+  "trovati": 12,
+  "su": 14,
+  "rilievi": 12,
+  "non_abbinati": 0,
+  "senza_porta": 13
+ },
+ "predefinito_A_2": {
+  "trovati": 13,
+  "su": 14,
+  "rilievi": 13,
+  "non_abbinati": 0,
+  "senza_porta": 13
+ },
+ "predefinito_A_3": {
+  "trovati": 13,
+  "su": 14,
+  "rilievi": 13,
+  "non_abbinati": 0,
+  "senza_porta": 13
+ },
+ "predefinito_A3_unione": {
+  "trovati": 13,
+  "su": 14,
+  "rilievi": 38,
+  "non_abbinati": 0
+ }
+}

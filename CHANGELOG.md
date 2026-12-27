@@ -27,3 +27,5 @@ Prima versione, derivata da Adversarial Audit Engine 1.20.0 (storico in docs/CHA
   richiamo 13/14 per il modello predefinito, 12/14 Sonnet, 8/14 Haiku, 0 rilievi falsi; il progettista indipendente
   ha riprodotto difetti scelti da me (bias di stesso fornitore, aperto).
 - Lotto 2E-f: negativi contabili tra parentesi nelle celle di tabella (ricalcoli veri respinti 4/5 corse, ora accettati).
+- Confronto pre-registrato Mariana contro il solo prompt avversariale (calibrazioni/ab): a parità di chiamate Mariana non
+  è migliore (Haiku 10,5 contro 11 difetti su 14; predefinito 13 contro 13). Criterio non raggiunto, dichiarato.
