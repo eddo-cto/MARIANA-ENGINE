@@ -141,3 +141,17 @@ class EnforcementOnFindings(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CitazioniBreviUniche(unittest.TestCase):
+    """Lotto 2D, S2': 16-29 caratteri valgono solo se compaiono una sola volta nel testo."""
+    SRC = "Oneri di sanatoria: euro 9.900 complessivi. Il prezzo base e' di euro 347.000. Oneri di sanatoria: vedi sopra."
+    def test_unica_accettata(self):
+        from mariana.grounding import is_grounded
+        self.assertTrue(is_grounded("prezzo base e' di euro", self.SRC))
+    def test_ripetuta_rifiutata(self):
+        from mariana.grounding import is_grounded
+        self.assertFalse(is_grounded("Oneri di sanatoria:", self.SRC))
+    def test_troppo_corta(self):
+        from mariana.grounding import is_grounded
+        self.assertFalse(is_grounded("euro 9.900", self.SRC))

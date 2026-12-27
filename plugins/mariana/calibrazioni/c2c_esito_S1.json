@@ -1,0 +1,15 @@
+{
+ "casi_esecuzione_retrocessi": 35,
+ "S1_preregistrata_almeno_un_operando": {
+  "accettate": 22,
+  "su": 35,
+  "alterate": 180,
+  "falsi_accettati": 72
+ },
+ "S1_variante_tutti_gli_operandi": {
+  "accettate": 14,
+  "su": 35,
+  "alterate": 174,
+  "falsi_accettati": 14
+ }
+}

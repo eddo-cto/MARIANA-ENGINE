@@ -10,8 +10,11 @@ SOGLIE = {
     "_MIN_QUOTE_CHARS": dict(valore=30, stato="TARATA_CON_LIMITI", dove="grounding.py",
         metodo="frequenza di corrispondenze casuali di frammenti da documenti diversi; minimo L con limite superiore 95% <= 1%",
         rif="calibrazioni/ESITI_lotto1.md C2", limiti="corpus piccolo (3 documenti inglesi, 2 italiani dello stesso autore)"),
+    "_MIN_QUOTE_CHARS_UNICA": dict(valore=16, stato="TARATA_CON_LIMITI", dove="grounding.py",
+        metodo="citazioni 16-29 caratteri accettate se uniche nel testo: falsi ancoraggi (metodo C2) limite sup. 95% <= 0,77% per L 16-29; recupera 4/4 citazioni vere brevi delle corse reali",
+        rif="calibrazioni/ESITI_lotto2D.md", limiti="corpus piccolo (5 documenti dello stesso autore)"),
     "_MIN_CONTEXT_CHARS": dict(valore=12, stato="INERTE", dove="grounding.py (rischio da negazione)",
-        metodo="dominata da _MIN_QUOTE_CHARS (30): il core la raggiunge solo con citazioni >= 30 caratteri; sorvegliata da test",
+        metodo="dominata dalla lunghezza minima delle citazioni accettate (16 da lotto 2D, prima 30): mai raggiunta sotto 16; sorvegliata da test",
         rif="calibrazioni/ESITI_lotto2B.md D1"),
     "length_bias_threshold": dict(valore=0.5, stato="NON_TARATA", dove="adjudication_guard.py (solo API: fuori dal percorso dei verdetti)",
         metodo="la calibrazione C3 mostra falsi allarmi fuori controllo; la permutazione e' disponibile come registro",
@@ -49,7 +52,7 @@ def non_tarate():
 
 # Modulo che contiene ciascuna soglia, e se la soglia agisce nel percorso dei verdetti (pipeline -> import relativi).
 # Verificato da tests/test_soglie_registro.py: un modulo fuori dal grafo del core non può dichiararsi NEL_PERCORSO.
-MODULO = {'type1_calibrazione_default': 'pipeline', '_MIN_QUOTE_CHARS': 'grounding', '_MIN_CONTEXT_CHARS': 'grounding', 'length_bias_threshold': 'adjudication_guard', 'repr_z_forte': 'repr_validator', 'repr_z_debole': 'repr_validator', 'DEEP_CAUSAL_MIN_FINDINGS': 'layer_policy', '_ALL_HELD_MIN': 'gates', 'coerenza_apparente': 'meta_epistemic', 'revisore_discriminante': 'meta_epistemic', 'max_fdr_negazioni': 'negation_spectrometry', 'weak_threshold_supporto': 'support_geometry', 'criterio_condanna': 'criterion', 'peso_contraddizione': 'evidence_pairing', 'vocabolario_rigido': 'vocabolario'}
+MODULO = {'type1_calibrazione_default': 'pipeline', '_MIN_QUOTE_CHARS': 'grounding', '_MIN_QUOTE_CHARS_UNICA': 'grounding', '_MIN_CONTEXT_CHARS': 'grounding', 'length_bias_threshold': 'adjudication_guard', 'repr_z_forte': 'repr_validator', 'repr_z_debole': 'repr_validator', 'DEEP_CAUSAL_MIN_FINDINGS': 'layer_policy', '_ALL_HELD_MIN': 'gates', 'coerenza_apparente': 'meta_epistemic', 'revisore_discriminante': 'meta_epistemic', 'max_fdr_negazioni': 'negation_spectrometry', 'weak_threshold_supporto': 'support_geometry', 'criterio_condanna': 'criterion', 'peso_contraddizione': 'evidence_pairing', 'vocabolario_rigido': 'vocabolario'}
 FUORI_PER_FUNZIONE = ['max_fdr_negazioni', 'revisore_discriminante']   # modulo raggiungibile, ma la funzione che usa la soglia è solo API (test_fuori_percorso)
 
 

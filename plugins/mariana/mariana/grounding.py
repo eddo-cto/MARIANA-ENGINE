@@ -26,6 +26,7 @@ import unicodedata
 
 _GROUNDED_BASES = {"reading", "execution", "domain_knowledge"}
 _MIN_QUOTE_CHARS = 30   # Mariana C2: tarata (calibrazioni/ESITI_lotto1.md); era 12
+_MIN_QUOTE_CHARS_UNICA = 16   # Mariana lotto 2D, S2': citazione 16-29 accettata se compare una sola volta (calibrazioni/ESITI_lotto2D.md)
 _MIN_CONTEXT_CHARS = 12  # solo per il segnale di rischio da negazione (non accetta prove): non tarata, valore originale
 
 _NEG_MARKERS = (
@@ -62,9 +63,12 @@ def normalize(s: str) -> str:
 
 def is_grounded(quote: str, source: str) -> bool:
     q = normalize(quote)
-    if len(q) < _MIN_QUOTE_CHARS:
+    if len(q) < _MIN_QUOTE_CHARS_UNICA:
         return False
-    return q in normalize(source)
+    s = normalize(source)
+    if len(q) < _MIN_QUOTE_CHARS:      # citazione breve: vale solo se compare una sola volta (S2')
+        return s.count(q) == 1
+    return q in s
 
 
 _FOOTNOTE_RE = re.compile(r"\b\d{1,3}\b")

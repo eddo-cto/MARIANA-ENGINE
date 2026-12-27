@@ -8,7 +8,7 @@ from mariana.schema import IndependenceLevel
 class D1Dominanza(unittest.TestCase):
     def test_contesto_dominato_dalla_citazione(self):
         # negation_context_risk è raggiunto dal core solo con citazioni gia' >= _MIN_QUOTE_CHARS
-        self.assertLessEqual(G._MIN_CONTEXT_CHARS, G._MIN_QUOTE_CHARS)
+        self.assertLessEqual(G._MIN_CONTEXT_CHARS, min(G._MIN_QUOTE_CHARS, G._MIN_QUOTE_CHARS_UNICA))
 
     def test_nessuna_chiamata_sotto_la_soglia(self):
         seen = []
@@ -23,7 +23,7 @@ class D1Dominanza(unittest.TestCase):
         finally:
             G.negation_context_risk = orig
         self.assertTrue(seen)
-        self.assertGreaterEqual(min(seen), G._MIN_QUOTE_CHARS)
+        self.assertGreaterEqual(min(seen), min(G._MIN_QUOTE_CHARS, G._MIN_QUOTE_CHARS_UNICA))
 
 
 class D2Coerenza(unittest.TestCase):

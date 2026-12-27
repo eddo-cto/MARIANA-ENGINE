@@ -1,0 +1,41 @@
+{
+ "prove_execution": 41,
+ "accettate": 2,
+ "accettate_su_validi": [],
+ "accettate_dettaglio": [
+  [
+   "A01",
+   "F01",
+   "il testo dichiara 12000, il ricalcolo 1200*8.5 = 10200.0"
+  ],
+  [
+   "A01",
+   "F04",
+   "il testo dichiara 8.5, il ricalcolo 1200*10 = 12000"
+  ]
+ ],
+ "alterate": 265,
+ "falsi_accettati": 13,
+ "per_tipo": {
+  "X_altra_frase": [
+   3,
+   48
+  ],
+  "X_uguale_Y": [
+   1,
+   49
+  ],
+  "valore": [
+   0,
+   59
+  ],
+  "X_operando": [
+   9,
+   57
+  ],
+  "operando": [
+   0,
+   52
+  ]
+ }
+}
