@@ -208,6 +208,13 @@ def enforce_grounding(findings: list, source_text: str,
         if base_val not in _GROUNDED_BASES:
             continue
         quote = getattr(f, "quote", None) or getattr(f.accusation, "evidence", "") or ""
+        if base_val == "execution" and getattr(f.accusation, "execution", None):
+            # Mariana 2E: un ricalcolo strutturato che contraddice un valore citato letteralmente vale come aderente
+            from .prove import verifica_strutturata
+            ok, det = verifica_strutturata(f.accusation.execution, source_text)
+            f.accusation.execution = dict(f.accusation.execution, verifica=det, verificata=ok)
+            if ok and not ocr_source:
+                continue
         label = classify(quote, source_text)
         if label == "strict" and not ocr_source:
             continue

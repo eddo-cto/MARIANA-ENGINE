@@ -92,7 +92,11 @@ def routing_sentinel(ledger, *, primary_reachable: bool = True, source_text: str
         cf.defense.present = False
         cf.requires_docs = []
         v = _counterfactual(cf, primary_reachable=primary_reachable, source_text=source_text)
-        if v in _CONDEMN:
+        # Mariana 2E: conta anche "senza difesa andrebbe letto" quando la prova è un ricalcolo (base execution): una
+        # prova eseguita retrocessa a "da leggere" nascondeva la leva (batteria 2B, A08 F02). Una citazione inventata no:
+        # lì è l'accusa a non reggere, non la difesa.
+        _exec = getattr(getattr(f.accusation, "base", None), "value", "") == "execution"
+        if v in _CONDEMN or (_exec and v == Verdict.NEEDS_READING):
             fid = str(f.id or "")
             dh.append(fid if fid and not fid.endswith("-?") else (str(f.element or fid)[:40] or "?"))
     ledger.defense_holds = dh

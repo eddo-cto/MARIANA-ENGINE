@@ -129,6 +129,7 @@ class Accusation:
     sections: list[str] = field(default_factory=list)  # ≥2 for non-local findings
     evidence_span: Optional[list] = None   # [start,end] byte offsets of the verbatim quote in source_text
                                            # (1.13, record-only): makes citations clickable; never a verdict
+    execution: Optional[dict] = None       # Mariana 2E: {expression, result, contested_quote, stated_value}
 
 
 @dataclass

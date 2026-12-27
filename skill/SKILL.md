@@ -63,8 +63,8 @@ Full spec in `reference/commands/audit.md`; role prompts in `reference/agents/`.
    declare `external_auditor` as `not_applicable` with justification. Never fake an identity.
    Confidential client documents never go to third-party endpoints.
 6. **findings.json**: `python3 $SK/scripts/run_core.py --schema` for the exact template.
-   `source_text` byte-for-byte; `accusation.evidence` one atomic verbatim quote (≥30 chars, the
-   calibrated minimum); explicit unique `id`s; `requires_docs` declared honestly; HIGH posta →
+   `source_text` byte-for-byte; `accusation.evidence` one atomic verbatim quote (≥30 chars, or 16–29 if it
+   occurs once); for a recomputation fill `accusation.execution` {expression, result, contested_quote, stated_value}; explicit unique `id`s; `requires_docs` declared honestly; HIGH posta →
    ≥1 `deliberately_discarded` hypothesis with its `discard_justification`; ≥1 internal limit;
    every required layer emitted or declared in `execution.layers`.
    Optional, record-only: `goodhart_probe` (see 9) and `verbalized_sampling`.

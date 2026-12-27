@@ -132,3 +132,40 @@ def citazione_breve_unica(quote: str, source: str, *, minimo: int = 16, massimo:
     """S2': 16 <= L < 30 e una sola occorrenza nel testo."""
     q, s = normalize(quote), normalize(source)
     return minimo <= len(q) < massimo and s.count(q) == 1
+
+
+# ---------------- lotto 2E: prova eseguita strutturata ----------------
+def verifica_strutturata(ex: dict, source: str, *, operandi_dalla_citazione: bool = True):
+    """(esito, dettaglio). `ex` = {"expression", "result", "contested_quote", "stated_value"} (PREREG_lotto2E.md)."""
+    from .grounding import is_grounded
+    if not isinstance(ex, dict):
+        return False, "campo execution assente o non valido"
+    expr, res, quote, stated = (ex.get("expression"), ex.get("result"), ex.get("contested_quote"), ex.get("stated_value"))
+    try:
+        got = _calc(ast.parse(str(expr), mode="eval"))
+        res_f, stated_f = float(res), float(stated)
+    except (ValueError, SyntaxError, ZeroDivisionError, TypeError):
+        return False, "espressione non aritmetica o valori non numerici"
+    sres = str(res)
+    dec = len(sres.split(".")[1]) if "." in sres else 0
+    tol = 0.5 * 10 ** (-dec) + 1e-9
+    if abs(got - res_f) > tol:                                     # (1)
+        return False, f"ricalcolo {got:g} diverso dal risultato dichiarato {res}"
+    if not is_grounded(str(quote or ""), source):                  # (2)
+        return False, "citazione del passo contestato non letterale"
+    qn = numeri_testo(str(quote))
+    if round(stated_f, 9) not in qn:                               # (3)
+        return False, "il valore dichiarato non compare nella citazione"
+    src = numeri_testo(source)
+    ops = [round(float(x), 9) for x in re.findall(r"\d+(?:\.\d+)?", str(expr))]
+    ammessi = (lambda o: o in qn or o in COSTANTI) if operandi_dalla_citazione else (lambda o: o in qn or o in src or o in COSTANTI)
+    if not ops or not all(ammessi(o) for o in ops):   # (4) variante 2E-b: operandi dalla citazione o costanti
+        return False, "operandi non ancorati al testo"
+    if abs(stated_f - got) <= max(tol, 0.5 * 10 ** (-_decimali(stated)) + 1e-9):  # (5)
+        return False, "nessuna contraddizione: il ricalcolo coincide con il valore dichiarato"
+    return True, f"il testo dichiara {stated_f:g}, il ricalcolo {expr} = {res}"
+
+
+def _decimali(v) -> int:
+    s = str(v)
+    return len(s.split(".")[1]) if "." in s else 0

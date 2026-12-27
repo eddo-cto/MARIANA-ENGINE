@@ -71,6 +71,7 @@ def parse_finding(raw: dict, *, role_key: str) -> Finding | None:
         sections=list(acc_raw.get("sections", []) or []),
         evidence_span=([int(_span[0]), int(_span[1])]
                        if isinstance(_span, (list, tuple)) and len(_span) == 2 else None),
+        execution=(acc_raw.get("execution") if isinstance(acc_raw.get("execution"), dict) else None),
     )
     estimates = [
         Estimate(subclaim_id=str(e.get("subclaim_id", "")), text=str(e.get("text", "")),

@@ -1,0 +1,83 @@
+{
+ "vere_accettate": 6,
+ "vere": 10,
+ "dettaglio_vere": [
+  [
+   "A01",
+   "1200*8.5",
+   true,
+   "il testo dichiara 12000, il ricalcolo 1200*8.5 = 10200"
+  ],
+  [
+   "A01",
+   "(10-8)/8*100",
+   true,
+   "il testo dichiara 20, il ricalcolo (10-8)/8*100 = 25"
+  ],
+  [
+   "A03",
+   "50000*1.22",
+   false,
+   "operandi non ancorati al testo"
+  ],
+  [
+   "A03",
+   "50000*0.22",
+   false,
+   "operandi non ancorati al testo"
+  ],
+  [
+   "A03",
+   "12000+21000+15000",
+   true,
+   "il testo dichiara 50000, il ricalcolo 12000+21000+15000 = 48000"
+  ],
+  [
+   "A06",
+   "26/5",
+   true,
+   "il testo dichiara 4, il ricalcolo 26/5 = 5.2"
+  ],
+  [
+   "A07",
+   "100*8/1",
+   true,
+   "il testo dichiara 100, il ricalcolo 100*8/1 = 800"
+  ],
+  [
+   "A08",
+   "2000*365",
+   true,
+   "il testo dichiara 720000, il ricalcolo 2000*365 = 730000"
+  ],
+  [
+   "A10",
+   "(34+41+29+38+33)/5",
+   false,
+   "operandi non ancorati al testo"
+  ],
+  [
+   "A12",
+   "50*1.609",
+   false,
+   "operandi non ancorati al testo"
+  ]
+ ],
+ "alterate": {
+  "risultato_spostato": 111,
+  "operando_cambiato": 95,
+  "citazione_alterata": 103,
+  "valore_non_in_citazione": 107,
+  "valore_uguale_ricalcolo": 87,
+  "citazione_da_altro_documento": 97
+ },
+ "falsi_accettati": {
+  "risultato_spostato": 0,
+  "operando_cambiato": 2,
+  "citazione_alterata": 0,
+  "valore_non_in_citazione": 0,
+  "valore_uguale_ricalcolo": 0,
+  "citazione_da_altro_documento": 0
+ },
+ "falsi_totali": 2
+}

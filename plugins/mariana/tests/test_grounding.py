@@ -155,3 +155,27 @@ class CitazioniBreviUniche(unittest.TestCase):
     def test_troppo_corta(self):
         from mariana.grounding import is_grounded
         self.assertFalse(is_grounded("euro 9.900", self.SRC))
+
+
+class ProvaEseguitaStrutturata(unittest.TestCase):
+    """Lotto 2E-b: un ricalcolo strutturato che contraddice un valore citato non viene retrocesso."""
+    SRC = "Volumi previsti per il cliente principale: 1.200 pezzi al prezzo unitario di 8,50 euro, per un fatturato di 12.000 euro. Le stime sono indicative."
+    Q = "1.200 pezzi al prezzo unitario di 8,50 euro, per un fatturato di 12.000 euro"
+    def _f(self, ex):
+        from mariana.pipeline import discipline
+        f = {"id": "F01", "element": "fatturato", "taxonomy_cell": "outputs", "defect_class": "numeric", "posta": "high",
+             "cost_to_fix": "trivial", "source_grade": 1,
+             "accusation": {"text": "fatturato sbagliato", "base": "execution", "evidence": "1200*8.5 = 10200", "execution": ex},
+             "defense": {"attempted": True, "present": False}, "attack": {"attempted": True, "vector": "recompute"},
+             "action": "correggere", "declared_limit": "l"}
+        L = discipline({"artifact_name": "t", "source_text": self.SRC, "max_posta": "high", "findings": [f]}).ledger
+        return L.findings[0]
+    def test_contraddizione_ancorata_regge_la_condanna(self):
+        f = self._f(dict(expression="1200*8.5", result=10200, contested_quote=self.Q, stated_value=12000))
+        self.assertNotEqual(f.verdict.value, "da_leggere")
+        self.assertTrue(f.accusation.execution["verificata"])
+    def test_senza_struttura_resta_da_leggere(self):
+        self.assertEqual(self._f(None).verdict.value, "da_leggere")
+    def test_conto_che_conferma_non_condanna(self):
+        f = self._f(dict(expression="1200*10", result=12000, contested_quote=self.Q, stated_value=12000))
+        self.assertEqual(f.verdict.value, "da_leggere")

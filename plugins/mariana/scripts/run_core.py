@@ -130,6 +130,9 @@ def emit_schema() -> str:
             "accusation": {"text": "<the accusation>",
                            "base": "<one of vocabularies.evidence_base>",
                            "evidence": "<VERBATIM quote from source_text, or executed result>",
+                           "execution": {"expression": "<pure arithmetic, e.g. 1200*8.5>", "result": 10200,
+                                         "contested_quote": "<VERBATIM passage containing the stated value AND the operands>",
+                                         "stated_value": 12000},
                            "sections": ["§..", "§.."]},
             "defense": {"attempted": True, "present": False, "fact": None},
             "attack": {"attempted": True, "vector": "<the attack move used — from the "
@@ -160,6 +163,11 @@ def emit_schema() -> str:
             "verdict_OUTPUT_ONLY": [e.value for e in Verdict],
         },
         "rules": [
+            "base=execution: an executed result is NOT a quote. To make it ground a condemnation, fill accusation.execution: "
+            "the core recomputes the expression, requires the contested passage verbatim, the stated value and every operand "
+            "inside that passage (or a declared constant 7/8/12/24/60/100/365/366/1000/1024), and the recomputed value to "
+            "contradict the stated one. External constants (tax rates, unit conversions) do not anchor: such findings stay "
+            "NEEDS_READING for a human.",
             "Every enum field (posta, defect_class, cost_to_fix, action_state, temporal_status, accusation.base, "
             "taxonomy_cell, max_posta) must use a value from `vocabularies`: an unknown value is NOT defaulted, it makes "
             "the run INVALID_RUN (VOCABOLARIO NON RICONOSCIUTO).",

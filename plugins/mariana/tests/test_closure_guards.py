@@ -87,3 +87,19 @@ class TestClosureGuards(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PremessaDifesaConRicalcolo(unittest.TestCase):
+    """Mariana 2E: un rilievo ad alta posta con prova eseguita che regge solo per la difesa dell'auditor va segnalato."""
+    def test_ricalcolo_difeso_segnalato(self):
+        from mariana.pipeline import discipline
+        src = "Premessa di calcolo: l'anno produttivo e' considerato di 360 giorni, con la linea attiva ogni giorno."
+        f = {"id": "F02", "element": "anno di 360 giorni", "taxonomy_cell": "premises", "defect_class": "numeric",
+             "posta": "high", "cost_to_fix": "trivial", "source_grade": 1,
+             "accusation": {"text": "con la linea attiva ogni giorno l'anno ha 365 giorni", "base": "execution",
+                            "evidence": "python: 365*2000 = 730000"},
+             "defense": {"attempted": True, "present": True, "fact": "convenzione prudenziale dichiarata"},
+             "attack": {"attempted": True, "vector": "recompute"}, "action": "a", "declared_limit": "l"}
+        L = discipline({"artifact_name": "t", "source_text": src, "max_posta": "high", "findings": [f]}).ledger
+        self.assertEqual(L.findings[0].verdict.value, "artefatto_regge")
+        self.assertIn("F02", L.defense_holds)
