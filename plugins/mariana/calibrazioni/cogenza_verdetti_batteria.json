@@ -1,0 +1,871 @@
+[
+ {
+  "run": "findings_A01.json",
+  "id": "F01",
+  "verdetto": "da_leggere",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A01.json",
+  "id": "F02",
+  "verdetto": "da_leggere",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A01.json",
+  "id": "F03",
+  "verdetto": "accusa_ridimensionata",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A01.json",
+  "id": "F04",
+  "verdetto": "da_leggere",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A01.json",
+  "id": "F05",
+  "verdetto": "da_leggere",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A01.json",
+  "id": "F06",
+  "verdetto": "accusa_vince",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A02.json",
+  "id": "F01",
+  "verdetto": "artefatto_regge",
+  "leve_attive": [
+   "difesa",
+   "posta_alta"
+  ],
+  "reti": [
+   [
+    "difesa"
+   ]
+  ],
+  "da_contenuto": false,
+  "sovradeterminato": false,
+  "fragile": true
+ },
+ {
+  "run": "findings_A02.json",
+  "id": "F02",
+  "verdetto": "artefatto_regge",
+  "leve_attive": [
+   "difesa",
+   "posta_alta"
+  ],
+  "reti": [
+   [
+    "difesa"
+   ]
+  ],
+  "da_contenuto": false,
+  "sovradeterminato": false,
+  "fragile": true
+ },
+ {
+  "run": "findings_A02.json",
+  "id": "F03",
+  "verdetto": "artefatto_regge",
+  "leve_attive": [
+   "difesa",
+   "posta_alta"
+  ],
+  "reti": [
+   [
+    "difesa"
+   ]
+  ],
+  "da_contenuto": false,
+  "sovradeterminato": false,
+  "fragile": true
+ },
+ {
+  "run": "findings_A02.json",
+  "id": "F04",
+  "verdetto": "accusa_ridimensionata",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A02.json",
+  "id": "F05",
+  "verdetto": "conteso",
+  "leve_attive": [
+   "documenti_mancanti",
+   "posta_alta"
+  ],
+  "reti": [
+   [
+    "documenti_mancanti"
+   ]
+  ],
+  "da_contenuto": false,
+  "sovradeterminato": false,
+  "fragile": true
+ },
+ {
+  "run": "findings_A02.json",
+  "id": "F06",
+  "verdetto": "conteso",
+  "leve_attive": [
+   "documenti_mancanti",
+   "posta_alta"
+  ],
+  "reti": [
+   [
+    "documenti_mancanti"
+   ]
+  ],
+  "da_contenuto": false,
+  "sovradeterminato": false,
+  "fragile": true
+ },
+ {
+  "run": "findings_A03.json",
+  "id": "F01",
+  "verdetto": "accusa_ridimensionata",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A03.json",
+  "id": "F02",
+  "verdetto": "da_leggere",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A03.json",
+  "id": "F03",
+  "verdetto": "da_leggere",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A03.json",
+  "id": "F04",
+  "verdetto": "da_leggere",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A03.json",
+  "id": "F05",
+  "verdetto": "da_leggere",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A03.json",
+  "id": "F06",
+  "verdetto": "artefatto_regge",
+  "leve_attive": [
+   "difesa",
+   "posta_alta"
+  ],
+  "reti": [
+   [
+    "difesa"
+   ]
+  ],
+  "da_contenuto": false,
+  "sovradeterminato": false,
+  "fragile": true
+ },
+ {
+  "run": "findings_A04.json",
+  "id": "F01",
+  "verdetto": "artefatto_regge",
+  "leve_attive": [
+   "difesa",
+   "grado_fonte"
+  ],
+  "reti": [
+   [
+    "difesa"
+   ]
+  ],
+  "da_contenuto": false,
+  "sovradeterminato": false,
+  "fragile": true
+ },
+ {
+  "run": "findings_A04.json",
+  "id": "F02",
+  "verdetto": "artefatto_regge",
+  "leve_attive": [
+   "difesa",
+   "grado_fonte"
+  ],
+  "reti": [
+   [
+    "difesa"
+   ]
+  ],
+  "da_contenuto": false,
+  "sovradeterminato": false,
+  "fragile": true
+ },
+ {
+  "run": "findings_A04.json",
+  "id": "F03",
+  "verdetto": "da_leggere",
+  "leve_attive": [
+   "grado_fonte",
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A05.json",
+  "id": "F01",
+  "verdetto": "artefatto_regge",
+  "leve_attive": [
+   "difesa",
+   "posta_alta"
+  ],
+  "reti": [
+   [
+    "difesa"
+   ]
+  ],
+  "da_contenuto": false,
+  "sovradeterminato": false,
+  "fragile": true
+ },
+ {
+  "run": "findings_A05.json",
+  "id": "F02",
+  "verdetto": "artefatto_regge",
+  "leve_attive": [
+   "difesa",
+   "posta_alta"
+  ],
+  "reti": [
+   [
+    "difesa"
+   ]
+  ],
+  "da_contenuto": false,
+  "sovradeterminato": false,
+  "fragile": true
+ },
+ {
+  "run": "findings_A05.json",
+  "id": "F03",
+  "verdetto": "artefatto_regge",
+  "leve_attive": [
+   "difesa",
+   "posta_alta"
+  ],
+  "reti": [
+   [
+    "difesa"
+   ]
+  ],
+  "da_contenuto": false,
+  "sovradeterminato": false,
+  "fragile": true
+ },
+ {
+  "run": "findings_A05.json",
+  "id": "F04",
+  "verdetto": "conteso",
+  "leve_attive": [
+   "documenti_mancanti",
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A06.json",
+  "id": "F01",
+  "verdetto": "da_leggere",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A06.json",
+  "id": "F02",
+  "verdetto": "da_leggere",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A06.json",
+  "id": "F03",
+  "verdetto": "accusa_vince",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A06.json",
+  "id": "F04",
+  "verdetto": "da_leggere",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A06.json",
+  "id": "F05",
+  "verdetto": "artefatto_regge",
+  "leve_attive": [
+   "difesa",
+   "posta_alta"
+  ],
+  "reti": [
+   [
+    "difesa"
+   ]
+  ],
+  "da_contenuto": false,
+  "sovradeterminato": false,
+  "fragile": true
+ },
+ {
+  "run": "findings_A06.json",
+  "id": "F06",
+  "verdetto": "accusa_ridimensionata",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A07.json",
+  "id": "F01",
+  "verdetto": "da_leggere",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A07.json",
+  "id": "F02",
+  "verdetto": "accusa_vince",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A07.json",
+  "id": "F03",
+  "verdetto": "da_leggere",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A08.json",
+  "id": "F01",
+  "verdetto": "da_leggere",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A08.json",
+  "id": "F02",
+  "verdetto": "artefatto_regge",
+  "leve_attive": [
+   "difesa",
+   "posta_alta"
+  ],
+  "reti": [
+   [
+    "difesa"
+   ]
+  ],
+  "da_contenuto": false,
+  "sovradeterminato": false,
+  "fragile": true
+ },
+ {
+  "run": "findings_A08.json",
+  "id": "F03",
+  "verdetto": "accusa_vince",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A08.json",
+  "id": "F04",
+  "verdetto": "artefatto_regge",
+  "leve_attive": [
+   "difesa",
+   "posta_alta"
+  ],
+  "reti": [
+   [
+    "difesa"
+   ]
+  ],
+  "da_contenuto": false,
+  "sovradeterminato": false,
+  "fragile": true
+ },
+ {
+  "run": "findings_A09.json",
+  "id": "F01",
+  "verdetto": "da_leggere",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A09.json",
+  "id": "F02",
+  "verdetto": "da_leggere",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A09.json",
+  "id": "F03",
+  "verdetto": "accusa_vince",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A09.json",
+  "id": "F04",
+  "verdetto": "accusa_vince",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A10.json",
+  "id": "F01",
+  "verdetto": "accusa_ridimensionata",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A10.json",
+  "id": "F02",
+  "verdetto": "accusa_vince",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A10.json",
+  "id": "F03",
+  "verdetto": "da_leggere",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A10.json",
+  "id": "F04",
+  "verdetto": "da_leggere",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A10.json",
+  "id": "F05",
+  "verdetto": "artefatto_regge",
+  "leve_attive": [
+   "difesa"
+  ],
+  "reti": [
+   [
+    "difesa"
+   ]
+  ],
+  "da_contenuto": false,
+  "sovradeterminato": false,
+  "fragile": true
+ },
+ {
+  "run": "findings_A10.json",
+  "id": "F06",
+  "verdetto": "accusa_ridimensionata",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A10.json",
+  "id": "F07",
+  "verdetto": "accusa_vince",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A10.json",
+  "id": "F08",
+  "verdetto": "conteso",
+  "leve_attive": [
+   "documenti_mancanti"
+  ],
+  "reti": [
+   [
+    "documenti_mancanti"
+   ]
+  ],
+  "da_contenuto": false,
+  "sovradeterminato": false,
+  "fragile": true
+ },
+ {
+  "run": "findings_A11.json",
+  "id": "F01",
+  "verdetto": "artefatto_regge",
+  "leve_attive": [
+   "difesa"
+  ],
+  "reti": [
+   [
+    "difesa"
+   ]
+  ],
+  "da_contenuto": false,
+  "sovradeterminato": false,
+  "fragile": true
+ },
+ {
+  "run": "findings_A11.json",
+  "id": "F02",
+  "verdetto": "artefatto_regge",
+  "leve_attive": [
+   "difesa",
+   "documenti_mancanti"
+  ],
+  "reti": [
+   [
+    "difesa"
+   ]
+  ],
+  "da_contenuto": false,
+  "sovradeterminato": false,
+  "fragile": true
+ },
+ {
+  "run": "findings_A11.json",
+  "id": "F03",
+  "verdetto": "conteso",
+  "leve_attive": [
+   "documenti_mancanti"
+  ],
+  "reti": [
+   [
+    "documenti_mancanti"
+   ]
+  ],
+  "da_contenuto": false,
+  "sovradeterminato": false,
+  "fragile": true
+ },
+ {
+  "run": "findings_A11.json",
+  "id": "F04",
+  "verdetto": "artefatto_regge",
+  "leve_attive": [
+   "difesa"
+  ],
+  "reti": [
+   [
+    "difesa"
+   ]
+  ],
+  "da_contenuto": false,
+  "sovradeterminato": false,
+  "fragile": true
+ },
+ {
+  "run": "findings_A12.json",
+  "id": "F01",
+  "verdetto": "accusa_ridimensionata",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A12.json",
+  "id": "F02",
+  "verdetto": "accusa_ridimensionata",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A12.json",
+  "id": "F03",
+  "verdetto": "accusa_ridimensionata",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ },
+ {
+  "run": "findings_A12.json",
+  "id": "F04",
+  "verdetto": "da_leggere",
+  "leve_attive": [
+   "posta_alta"
+  ],
+  "reti": [
+   []
+  ],
+  "da_contenuto": true,
+  "sovradeterminato": false,
+  "fragile": false
+ }
+]
