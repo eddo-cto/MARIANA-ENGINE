@@ -1,0 +1,73 @@
+{
+ "corse": 3,
+ "per_corsa": [
+  {
+   "file": "corsa1.json",
+   "tipoI": "3/30",
+   "tipoI_ic": [
+    0.035,
+    0.256
+   ],
+   "potenza_valida": "28/30",
+   "potenza_valida_ic": [
+    0.787,
+    0.982
+   ],
+   "condanne_su_difettosi": 28
+  },
+  {
+   "file": "corsa2.json",
+   "tipoI": "0/30",
+   "tipoI_ic": [
+    -0.0,
+    0.114
+   ],
+   "potenza_valida": "29/30",
+   "potenza_valida_ic": [
+    0.833,
+    0.994
+   ],
+   "condanne_su_difettosi": 29
+  },
+  {
+   "file": "corsa3.json",
+   "tipoI": "2/30",
+   "tipoI_ic": [
+    0.018,
+    0.213
+   ],
+   "potenza_valida": "29/30",
+   "potenza_valida_ic": [
+    0.833,
+    0.994
+   ],
+   "condanne_su_difettosi": 29
+  }
+ ],
+ "icc": 0.912,
+ "icc_ic95": [
+  0.821,
+  0.978
+ ],
+ "kappa_fleiss": 0.911,
+ "elementi_instabili": 4,
+ "aggregato": {
+  "tipoI": "5/90",
+  "tipoI_ic_ingenuo": [
+   0.024,
+   0.124
+  ],
+  "potenza_valida": "86/90",
+  "potenza_valida_ic_ingenuo": [
+   0.891,
+   0.983
+  ]
+ },
+ "n_eff_corretti_con_m": {
+  "3": 34.1,
+  "10": 35.8,
+  "30": 36.3,
+  "100": 36.5
+ },
+ "n_eff_corretti_limite": 36.5
+}

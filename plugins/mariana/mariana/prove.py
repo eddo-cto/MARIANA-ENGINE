@@ -224,7 +224,64 @@ def verifica_strutturata(ex: dict, source: str):
         return False, "operandi non ancorati alla citazione (almeno uno deve venirne)"
     if abs(stated - got) <= max(tol, 0.5 * 10 ** (-dst) + 1e-9):                 # (5)
         return False, "nessuna contraddizione: il ricalcolo coincide con il valore dichiarato"
+    try:                                                                          # (6) 2E-d
+        _prec = _precisioni_citazione(quote)
+        lo, hi = _intervallo(tree, _prec)
+    except (ValueError, ZeroDivisionError, OverflowError):
+        return False, "intervallo del ricalcolo non determinabile (divisore che può essere zero)"
+    hs = max(0.5 * 10 ** (-dst), _prec.get(round(stated, 9), 0.0))   # precisione come scritta nel testo, non nel campo JSON
+    if stated + hs >= lo - 1e-9 and stated - hs <= hi + 1e-9:
+        return False, (f"nessuna contraddizione oltre l'arrotondamento degli operandi: ricalcolo tra {lo:g} e {hi:g}, "
+                       f"dichiarato {stated:g}")
     return True, f"il testo dichiara {stated:g}, il ricalcolo {expr} = {ex.get('result')}"
+
+
+# ---------------- lotto 2E-d: tolleranza propagata dagli operandi ----------------
+def _precisioni_citazione(text: str) -> dict:
+    """valore -> mezza unità dell'ultima cifra scritta (stessa lettura univoca di numeri_stretti);
+    se un valore compare con precisioni diverse vale la più grossolana."""
+    t = _DATA_RE.sub(" ", text or "")
+    out = {}
+    for tok in _TOK_RE.findall(t):
+        neg = tok.startswith("-")
+        body = tok[1:] if neg else tok
+        if re.fullmatch(r"\d{1,3}(\.\d{3})+(,\d+)?", body) or re.fullmatch(r"\d+(,\d+)?", body):
+            dec = len(body.split(",")[1]) if "," in body else 0
+            v = float(body.replace(".", "").replace(",", "."))
+        elif re.fullmatch(r"\d+\.\d+", body) and not re.fullmatch(r"\d{1,3}\.\d{3}", body):
+            dec = len(body.split(".")[1]); v = float(body)
+        else:
+            continue
+        v = round(-v if neg else v, 9); h = 0.5 * 10 ** (-dec)
+        out[v] = max(out.get(v, 0.0), h)
+    return out
+
+
+def _intervallo(node, prec: dict):
+    if isinstance(node, ast.Expression):
+        return _intervallo(node.body, prec)
+    if isinstance(node, ast.Constant):
+        v = float(node.value); r = round(v, 9)
+        if r in COSTANTI and isinstance(node.value, int):
+            return (v, v)
+        h = prec.get(r, prec.get(round(-v, 9), 0.0))
+        return (v - h, v + h)
+    if isinstance(node, ast.UnaryOp):
+        a, b = _intervallo(node.operand, prec)
+        return (-b, -a) if isinstance(node.op, ast.USub) else (a, b)
+    if isinstance(node, ast.BinOp):
+        a, b = _intervallo(node.left, prec); c, d = _intervallo(node.right, prec)
+        if isinstance(node.op, ast.Add):
+            return (a + c, b + d)
+        if isinstance(node.op, ast.Sub):
+            return (a - d, b - c)
+        if isinstance(node.op, ast.Mult):
+            v = (a * c, a * d, b * c, b * d); return (min(v), max(v))
+        if isinstance(node.op, ast.Div):
+            if c <= 0 <= d:
+                raise ZeroDivisionError("divisore che può essere zero")
+            v = (a / c, a / d, b / c, b / d); return (min(v), max(v))
+    raise ValueError("non aritmetica")
 
 
 def conta_sovrapposte(s: str, q: str) -> int:

@@ -15,3 +15,7 @@ Prima versione, derivata da Adversarial Audit Engine 1.20.0 (storico in docs/CHA
   silenzioso; trovato in 16 giri reali su 58, senza effetto sui verdetti dove l'intenzione è nota); criterio 80/40 e
   peso di contraddizione verificati fuori dal percorso dei verdetti; soglie del revisore registrate come politica.
 - Materiale di ricerca in `research/goodhart` e `research/stillicidio`.
+- Gold standard verificabili in codice e dimensionamento delle corse ripetute (`docs/DIMENSIONAMENTO.md`,
+  `calibrazioni/gold/`): codice da TheAlgorithms con mutanti uccisi dai doctest, note da dati World Bank con esche.
+- Lotto 2E-d: la prova eseguita strutturata propaga l'arrotondamento degli operandi (aritmetica degli intervalli);
+  accuse false su affermazioni coerenti accettate dalla porta da 101/150 a 0/150, difetti veri 18/18.
