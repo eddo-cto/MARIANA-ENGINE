@@ -11,4 +11,7 @@ Prima versione, derivata da Adversarial Audit Engine 1.20.0 (storico in docs/CHA
 - Nuovi comandi del plugin: `/goodhart`, `/cogenza`, `/campionamento`, `/calibrazioni`.
 - Campionamento verbalizzato collegato al flusso: passo 3b di `/audit`, modello nello `--schema`, test di cablaggio.
 - Skill per claude.ai (`skill/`), compagna del plugin; si costruisce con `sh skill/build_skill.sh`.
+- Lotto 2A: vocabolario rigido (un valore fuori vocabolario rende la corsa INVALID_RUN invece di diventare un default
+  silenzioso; trovato in 16 giri reali su 58, senza effetto sui verdetti dove l'intenzione è nota); criterio 80/40 e
+  peso di contraddizione verificati fuori dal percorso dei verdetti; soglie del revisore registrate come politica.
 - Materiale di ricerca in `research/goodhart` e `research/stillicidio`.
