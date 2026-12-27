@@ -5,7 +5,7 @@ class T(unittest.TestCase):
         self.assertEqual(soglie.SOGLIE["_MIN_QUOTE_CHARS"]["valore"], grounding._MIN_QUOTE_CHARS)
         self.assertEqual(soglie.SOGLIE["_MIN_CONTEXT_CHARS"]["valore"], grounding._MIN_CONTEXT_CHARS)
     def test_stati_validi(self):
-        for k,v in soglie.SOGLIE.items(): self.assertIn(v["stato"],{"TARATA","TARATA_CON_LIMITI","NON_TARATA","SOLO_REGISTRO","FUORI_PERCORSO","POLITICA"},k)
+        for k,v in soglie.SOGLIE.items(): self.assertIn(v["stato"],{"TARATA","TARATA_CON_LIMITI","NON_TARATA","SOLO_REGISTRO","FUORI_PERCORSO","POLITICA","INERTE","REGOLA_ESPLICITA"},k)
     def test_permutazione_registro(self):
         r,p=adjudication_guard.length_bias_permutation([1,2,3,4,5,6,7,8],[0,0,0,0,1,1,1,1],n_perm=500)
         self.assertGreater(r,0.8); self.assertLess(p,0.05)
@@ -35,7 +35,7 @@ class Percorso(unittest.TestCase):
         L = discipline(payload()).ledger
         f = [x for x in L.flags if x.startswith("SOGLIE NON TARATE NEL PERCORSO")]
         self.assertEqual(len(f), 1)
-        for nome in ("DEEP_CAUSAL_MIN_FINDINGS", "_ALL_HELD_MIN", "coerenza_apparente"):
+        for nome in ("DEEP_CAUSAL_MIN_FINDINGS", "_ALL_HELD_MIN"):
             self.assertIn(nome, f[0])
         for nome in ("length_bias_threshold", "weak_threshold_supporto", "criterio_condanna"):
             self.assertNotIn(nome, f[0])

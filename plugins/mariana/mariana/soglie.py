@@ -1,6 +1,6 @@
 """Mariana — registro delle soglie del motore e del loro stato di taratura.
 
-Ogni voce: valore in uso, stato (TARATA, TARATA_CON_LIMITI, NON_TARATA, SOLO_REGISTRO, FUORI_PERCORSO, POLITICA), dove sta, metodo e riferimento.
+Ogni voce: valore in uso, stato (TARATA, TARATA_CON_LIMITI, NON_TARATA, SOLO_REGISTRO, FUORI_PERCORSO, POLITICA, INERTE, REGOLA_ESPLICITA), dove sta, metodo e riferimento.
 Una soglia NON_TARATA resta in uso ma va citata come ipotesi. Aggiornare questo registro a ogni nuova calibrazione.
 """
 SOGLIE = {
@@ -10,8 +10,9 @@ SOGLIE = {
     "_MIN_QUOTE_CHARS": dict(valore=30, stato="TARATA_CON_LIMITI", dove="grounding.py",
         metodo="frequenza di corrispondenze casuali di frammenti da documenti diversi; minimo L con limite superiore 95% <= 1%",
         rif="calibrazioni/ESITI_lotto1.md C2", limiti="corpus piccolo (3 documenti inglesi, 2 italiani dello stesso autore)"),
-    "_MIN_CONTEXT_CHARS": dict(valore=12, stato="NON_TARATA", dove="grounding.py (rischio da negazione)",
-        metodo="valore originale; il segnale non accetta prove"),
+    "_MIN_CONTEXT_CHARS": dict(valore=12, stato="INERTE", dove="grounding.py (rischio da negazione)",
+        metodo="dominata da _MIN_QUOTE_CHARS (30): il core la raggiunge solo con citazioni >= 30 caratteri; sorvegliata da test",
+        rif="calibrazioni/ESITI_lotto2B.md D1"),
     "length_bias_threshold": dict(valore=0.5, stato="NON_TARATA", dove="adjudication_guard.py (solo API: fuori dal percorso dei verdetti)",
         metodo="la calibrazione C3 mostra falsi allarmi fuori controllo; la permutazione e' disponibile come registro",
         rif="calibrazioni/ESITI_lotto1.md C3"),
@@ -22,7 +23,9 @@ SOGLIE = {
         metodo="falsi allarmi per elemento 5-16%: da leggere, non prova", rif="calibrazioni/ESITI_lotto1.md C4"),
     "DEEP_CAUSAL_MIN_FINDINGS": dict(valore=5, stato="NON_TARATA", dove="layer_policy.py", metodo="lotto 2 (batterie con radici piantate)"),
     "_ALL_HELD_MIN": dict(valore=5, stato="NON_TARATA", dove="gates.py", metodo="lotto 2"),
-    "coerenza_apparente": dict(valore=0.6, stato="NON_TARATA", dove="meta_epistemic.py", metodo="lotto 2"),
+    "coerenza_apparente": dict(valore=0.6, stato="REGOLA_ESPLICITA", dove="meta_epistemic.py",
+        metodo="a livello 1 mai decisiva; a livello >= 2 equivale a: tutto regge E nessun esperto E nessun limite dichiarato E copertura incompleta. Mai scattata in 47 corse reali",
+        rif="calibrazioni/ESITI_lotto2B.md D2"),
     "revisore_discriminante": dict(valore="AUC >= 0,7 e FDR <= 0,2", stato="POLITICA", dove="meta_epistemic.py (falsification_type1, solo API)",
         metodo="soglia di politica, fuori dal percorso dei verdetti; con la calibrazione attuale (0/48, limite sup. 95% 0,074) l'etichetta e' stabile per AUC 0,6-0,8 e FDR 0,1-0,3; con 0/6 e 0/24 non lo era",
         rif="calibrazioni/ESITI_lotto2A.md V4"),

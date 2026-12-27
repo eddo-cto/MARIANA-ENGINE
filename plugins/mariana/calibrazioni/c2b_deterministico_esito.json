@@ -1,0 +1,44 @@
+{
+ "D1": {
+  "chiamate": 9019,
+  "lunghezza_minima": 30,
+  "soglia_contesto": 12,
+  "soglia_citazione": 30,
+  "dominata": true
+ },
+ "D2": {
+  "livello1_soglia_mai_decisiva": true,
+  "combinazioni_decisive": [
+   {
+    "livello": 2,
+    "pulito": 1,
+    "nessun_esperto": 1,
+    "nessun_limite": 1,
+    "copertura": 1,
+    "punteggio": 0.6
+   },
+   {
+    "livello": 3,
+    "pulito": 1,
+    "nessun_esperto": 1,
+    "nessun_limite": 1,
+    "copertura": 1,
+    "punteggio": 0.6
+   },
+   {
+    "livello": 4,
+    "pulito": 1,
+    "nessun_esperto": 1,
+    "nessun_limite": 1,
+    "copertura": 1,
+    "punteggio": 0.6
+   }
+  ],
+  "regola_equivalente_livello_ge2": true,
+  "frequenza_corse_reali": {
+   "corse": 47,
+   "nessun_limite": 0,
+   "tutti_quattro": 0
+  }
+ }
+}
