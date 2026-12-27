@@ -31,3 +31,6 @@ Prima versione, derivata da Adversarial Audit Engine 1.20.0 (storico in docs/CHA
   è migliore (Haiku 10,5 contro 11 difetti su 14; predefinito 13 contro 13). Criterio non raggiunto, dichiarato.
 - ab2: i mandati specializzati non battono il prompt generico (una chiamata: 8,6 contro 9,25 su 21; p = 0,89); tutti i
   bracci si fermano a 14/21; 5 dei 7 difetti mai trovati sono di logica/deontica. Possibile costo della porta di difesa.
+- ab3: la porta di difesa negli auditor costa circa 1,6 difetti su 18 (p = 0,011, replicato), falsi +0,38 a chiamata;
+  soglia pre-registrata di 2 non raggiunta. Il metodo condensato in un prompt batte il prompt ingenuo di +1 (p = 0,08,
+  non dimostrato). Braccio ingenuo aggiunto su osservazione dell'utente (il prompt 'generico' conteneva già Mariana).
