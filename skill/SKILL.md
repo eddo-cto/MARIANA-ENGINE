@@ -93,5 +93,5 @@ Report verbatim: completion state, independence level, verdict counts, grounding
 evidence-sufficiency, attack gate, ROUTING SENTINEL, DEFENSE LEVER, GAUGE, ALL-HELD, root
 support, Type-I citation, and the record-only notes (BASSA_RESA, VS candidates, GOODHART /
 METRICA INVALIDA IN ORIGINE). Before a referto ships run
-`mariana.referto_guard.check_referto_consistency(ledger, manifest)`; fix a non-empty list.
+`python3 $SK/scripts/run_core.py --referto <ledger.json> <manifest.json>`; exit 4 = overstatements to fix.
 Deliver the ledger JSON as a file and hand the residue to a human.

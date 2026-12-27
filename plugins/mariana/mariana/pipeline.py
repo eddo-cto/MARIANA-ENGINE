@@ -127,6 +127,14 @@ def discipline(payload: dict, *, attested_identity: str | None = None, _probe: b
         ledger.flags.append("GOODHART PROBE (record-only): " + ("SEGNALE GOODHART" if _r["goodhart"] else "nessun segnale")
                             + (f"; invalida in origine {_r['invalid_at_origin']:.0%}" if _r.get("invalid_at_origin") is not None else "")
                             + f"; taratura: {_r['stato_taratura'].split(':')[0]}")
+    if not _probe:
+        # le soglie NON_TARATE che agiscono sui verdetti vanno citate come ipotesi (registro mariana/soglie.py)
+        from .soglie import non_tarate_nel_percorso as _ntp, SOGLIE as _S
+        from .percorso import moduli_core as _mc
+        _nt = _ntp(_mc())
+        if _nt:
+            ledger.flags.append("SOGLIE NON TARATE NEL PERCORSO DEI VERDETTI (citarle come ipotesi): " +
+                                "; ".join(f"{k}={_S[k]['valore']}" for k in _nt))
     if payload.get("verbalized_sampling") and not _probe:
         from .verbalized_sampling import run as _vs
         _v = _vs(payload["verbalized_sampling"]).to_dict()

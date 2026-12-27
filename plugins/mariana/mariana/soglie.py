@@ -12,13 +12,13 @@ SOGLIE = {
         rif="calibrazioni/ESITI_lotto1.md C2", limiti="corpus piccolo (3 documenti inglesi, 2 italiani dello stesso autore)"),
     "_MIN_CONTEXT_CHARS": dict(valore=12, stato="NON_TARATA", dove="grounding.py (rischio da negazione)",
         metodo="valore originale; il segnale non accetta prove"),
-    "length_bias_threshold": dict(valore=0.5, stato="NON_TARATA", dove="adjudication_guard.py",
+    "length_bias_threshold": dict(valore=0.5, stato="NON_TARATA", dove="adjudication_guard.py (solo API: fuori dal percorso dei verdetti)",
         metodo="la calibrazione C3 mostra falsi allarmi fuori controllo; la permutazione e' disponibile come registro",
         rif="calibrazioni/ESITI_lotto1.md C3"),
-    "repr_z_forte": dict(valore=3.5, stato="TARATA_CON_LIMITI", dove="repr_validator.py",
+    "repr_z_forte": dict(valore=3.5, stato="TARATA_CON_LIMITI", dove="repr_validator.py (solo API: fuori dal percorso dei verdetti)",
         metodo="falsi allarmi per elemento su dati normali: 1,5% con n = 10, 0,36% con n = 30, 0,11% con n = 100",
         rif="calibrazioni/ESITI_lotto1.md C4", limiti="valida per n >= 30 e dati circa simmetrici; con code pesanti o asimmetria 3-9% per elemento"),
-    "repr_z_debole": dict(valore=2.0, stato="SOLO_REGISTRO", dove="repr_validator.py",
+    "repr_z_debole": dict(valore=2.0, stato="SOLO_REGISTRO", dove="repr_validator.py (solo API: fuori dal percorso dei verdetti)",
         metodo="falsi allarmi per elemento 5-16%: da leggere, non prova", rif="calibrazioni/ESITI_lotto1.md C4"),
     "DEEP_CAUSAL_MIN_FINDINGS": dict(valore=5, stato="NON_TARATA", dove="layer_policy.py", metodo="lotto 2 (batterie con radici piantate)"),
     "_ALL_HELD_MIN": dict(valore=5, stato="NON_TARATA", dove="gates.py", metodo="lotto 2"),
@@ -28,7 +28,7 @@ SOGLIE = {
         rif="calibrazioni/ESITI_lotto2A.md V4"),
     "max_fdr_negazioni": dict(valore=0.2, stato="POLITICA", dove="negation_spectrometry.py (admit, solo API)",
         metodo="soglia di politica, fuori dal percorso dei verdetti (test_fuori_percorso)", rif="calibrazioni/ESITI_lotto2A.md V4"),
-    "weak_threshold_supporto": dict(valore=0.6, stato="NON_TARATA", dove="support_geometry.py", metodo="lotto 2"),
+    "weak_threshold_supporto": dict(valore=0.6, stato="NON_TARATA", dove="support_geometry.py (solo API: fuori dal percorso dei verdetti)", metodo="lotto 2, priorita' bassa"),
     "criterio_condanna": dict(valore="80 / 40", stato="FUORI_PERCORSO", dove="criterion.py",
         metodo="nessun modulo del core lo importa e i verdetti non cambiano se lo si rende inutilizzabile; va tarato prima di collegarlo",
         rif="calibrazioni/ESITI_lotto2A.md V2"),
@@ -39,3 +39,16 @@ SOGLIE = {
 }
 def non_tarate():
     return [k for k,v in SOGLIE.items() if v["stato"]=="NON_TARATA"]
+
+# Modulo che contiene ciascuna soglia, e se la soglia agisce nel percorso dei verdetti (pipeline -> import relativi).
+# Verificato da tests/test_soglie_registro.py: un modulo fuori dal grafo del core non può dichiararsi NEL_PERCORSO.
+MODULO = {'type1_calibrazione_default': 'pipeline', '_MIN_QUOTE_CHARS': 'grounding', '_MIN_CONTEXT_CHARS': 'grounding', 'length_bias_threshold': 'adjudication_guard', 'repr_z_forte': 'repr_validator', 'repr_z_debole': 'repr_validator', 'DEEP_CAUSAL_MIN_FINDINGS': 'layer_policy', '_ALL_HELD_MIN': 'gates', 'coerenza_apparente': 'meta_epistemic', 'revisore_discriminante': 'meta_epistemic', 'max_fdr_negazioni': 'negation_spectrometry', 'weak_threshold_supporto': 'support_geometry', 'criterio_condanna': 'criterion', 'peso_contraddizione': 'evidence_pairing', 'vocabolario_rigido': 'vocabolario'}
+FUORI_PER_FUNZIONE = ['max_fdr_negazioni', 'revisore_discriminante']   # modulo raggiungibile, ma la funzione che usa la soglia è solo API (test_fuori_percorso)
+
+
+def nel_percorso(nome, moduli_core):
+    return MODULO[nome] in moduli_core and nome not in FUORI_PER_FUNZIONE
+
+
+def non_tarate_nel_percorso(moduli_core):
+    return [k for k in non_tarate() if nel_percorso(k, moduli_core)]

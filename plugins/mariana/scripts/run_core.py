@@ -96,6 +96,14 @@ def emit_schema() -> str:
             "triage": {"dimensions_present": ["<taxonomy_cell>", "..."],
                        "deploy_roles": ["verifier", "propagator", "..."]},
             "findings": ["<finding objects: see finding_template>"],
+            "execution": {"artifact_class": "<e.g. finance | paper | code | contract>",
+                          "layers": {"<layer named in triage.deploy_roles that emitted no finding>":
+                                     {"status": "ran|not_applicable",
+                                      "justification": "<required with not_applicable>"}}},
+            "domain_regulated": False,
+            "deep_causal_roots": [{"id": "R1", "statement": "<common cause>", "finding_ids": ["<id>", "<id>"]}],
+            "root_judgments": ["<RAW answers of the blind judge to run_core.py --root-probe; never written by you>"],
+            "eye_corroborations": 0,
             "verbalized_sampling": ["OPTIONAL, record-only: see verbalized_sampling_template (max 8)"],
             "goodhart_probe": "OPTIONAL, record-only: see goodhart_probe_template",
         },
@@ -113,6 +121,7 @@ def emit_schema() -> str:
             "alpha": 0.01,
         },
         "finding_template": {
+            "id": "<explicit unique id, e.g. F01>",
             "source_role": "verifier|propagator|reasoner|oracle|<specialist>",
             "element": "<the specific element under audit>",
             "taxonomy_cell": "<one of vocabularies.taxonomy_cell>",
@@ -136,6 +145,9 @@ def emit_schema() -> str:
             "requires_docs": ["<document this finding NEEDS to be closable but that may be absent, "
                               "e.g. 'bilancio_2023_comparativo', 'atto_conferimento', 'dichiarazioni_IVA'>"],
             "action_state": "open",
+            "discard_justification": "<REQUIRED when action_state is deliberately_discarded>",
+            "rests_on_authority": False,
+            "authority_cited": "<the governing norm, required when the defect turns on an external rule>",
         },
         "vocabularies": {
             "taxonomy_cell": list(TAXONOMY),
@@ -222,6 +234,7 @@ Usage:
   run_core.py --help               this message
   run_core.py --version            print the engine version
   run_core.py --root-probe <findings.json>  print the BLIND probe for the declared common causes (1.19)
+  run_core.py --referto <ledger.json> <manifest.json>  referto consistency gate (exit 4 on overstatements)
 
 Environment:
   MARIANA_OUT       output directory for this run (default: ./mariana_out)
@@ -287,7 +300,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if argv and argv[0] in ("-V", "--version"):
         from mariana import __version__
-        print(f"adversarial-audit-engine {__version__}")
+        print(f"mariana-engine {__version__}")
         return 0
 
     # emit the exact findings schema + enum vocabulary, so the orchestrator produces
@@ -332,6 +345,25 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         with open(argv[1], encoding="utf-8") as fh:
             print(json.dumps(build_probe(json.load(fh)), ensure_ascii=False, indent=1))
+        return 0
+
+    # referto consistency gate:  run_core.py --referto ledger.json manifest.json   (exit 4 if overstatements)
+    if argv and argv[0] == "--referto":
+        from mariana.referto_guard import check_referto_consistency
+        if len(argv) < 3:
+            print("run_core.py --referto <ledger.json> <manifest.json>", file=sys.stderr)
+            return 2
+        with open(argv[1], encoding="utf-8") as fh:
+            ledger = json.load(fh)
+        with open(argv[2], encoding="utf-8") as fh:
+            manifest = json.load(fh)
+        v = check_referto_consistency(ledger, manifest)
+        if v:
+            print("REFERTO NOT CONSISTENT WITH THE LEDGER — fix before shipping:")
+            for x in v:
+                print(f"  - {x}")
+            return 4
+        print("referto consistent with the ledger (no overstatements).")
         return 0
 
     if argv and argv[0].startswith("-"):

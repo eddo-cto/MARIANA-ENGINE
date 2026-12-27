@@ -18,8 +18,10 @@ sys.path.insert(0, PLUGIN_DIR)
 
 
 def _schema():
+    import tempfile
+    env = dict(os.environ, MARIANA_OUT=tempfile.mkdtemp())   # non lasciare .audit_pending nel plugin
     out = subprocess.run([sys.executable, RUN_CORE, "--schema"],
-                         capture_output=True, text=True, check=True).stdout
+                         capture_output=True, text=True, check=True, env=env).stdout
     return json.loads(out.lstrip("﻿ \n\t"))
 
 
@@ -64,7 +66,7 @@ class CliAndCore(unittest.TestCase):
     def test_version_flag(self):
         out = subprocess.run([sys.executable, RUN_CORE, "--version"],
                              capture_output=True, text=True, check=True).stdout
-        self.assertIn("adversarial-audit-engine", out)
+        self.assertIn("mariana-engine", out)
 
     def test_discipline_signature(self):
         from mariana.pipeline import discipline

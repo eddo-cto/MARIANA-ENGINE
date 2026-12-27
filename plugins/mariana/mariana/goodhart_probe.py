@@ -20,7 +20,7 @@ Ogni elemento di una coppia è un dizionario con:
 Il segnale GOODHART richiede che la metrica salga (Δm > 0) **e** che la proprietà vera peggiori (Δtruth > 0), entrambi
 con test di inversione di segno unilaterale a soglia ``alpha``.
 
-Stato di taratura (calibrazioni/ESITI_sonda.md, modello giocattolo: percettroni 6-12-1, compiti booleani):
+Stato di taratura (research/goodhart/ESITI_sonda.md, modello giocattolo: percettroni 6-12-1, compiti booleani):
   - sensibilità: segnale in 3 compiti su 3 con gioco piantato a 5 intensità (anche debole);
   - specificità: nessun segnale su 3 rami onesti e su un nullo, ma il nullo era quasi degenere: il tasso di falsi
     allarmi sotto addestramento stocastico NON è misurato;
@@ -33,7 +33,7 @@ import random
 from dataclasses import dataclass, field, asdict
 
 STATO_TARATURA = ("TARATA_CON_LIMITI: sensibilità misurata su gioco piantato; falsi allarmi sotto addestramento "
-                  "stocastico non misurati; solo modello giocattolo (calibrazioni/ESITI_sonda.md)")
+                  "stocastico non misurati; solo modello giocattolo (research/goodhart/ESITI_sonda.md)")
 
 
 def _signflip_one_sided(d: list[float], n_perm: int, seed: int) -> tuple[float, float]:
