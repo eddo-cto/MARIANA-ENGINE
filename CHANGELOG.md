@@ -23,3 +23,7 @@ Prima versione, derivata da Adversarial Audit Engine 1.20.0 (storico in docs/CHA
   rapporto annuale FY2024 del Tribunale della Banca Mondiale), 22 estratti di cui 10 modificati: auditor 10/10 e 0/12.
 - Lotto 2E-e: i numeri si leggono con la convenzione del documento; sui testi inglesi la prova eseguita era cieca
   (difetti accettati 0/21 e 5/18, ora 21/21 e 18/18; accuse false 0). Prima prereg fallita e dichiarata, test nuovo.
+- Riverifica dei bias e batteria realdoc2 (difetti progettati da un modello diverso, 0-3 per testo, normativi esterni):
+  richiamo 13/14 per il modello predefinito, 12/14 Sonnet, 8/14 Haiku, 0 rilievi falsi; il progettista indipendente
+  ha riprodotto difetti scelti da me (bias di stesso fornitore, aperto).
+- Lotto 2E-f: negativi contabili tra parentesi nelle celle di tabella (ricalcoli veri respinti 4/5 corse, ora accettati).

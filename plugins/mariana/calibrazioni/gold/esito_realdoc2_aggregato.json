@@ -1,0 +1,69 @@
+{
+ "per_corsa": {
+  "corsa1": {
+   "richiamo_interni": "10/11",
+   "richiamo_esterni": "3/3",
+   "richiamo_testi_multi": "11/12",
+   "richiamo_testi_uno": "2/2",
+   "rilievi_totali": 13,
+   "rilievi_non_abbinati": 0,
+   "rilievi_su_testi_senza_difetti": 0,
+   "porte": {
+    "abbinato|respinto": 2,
+    "abbinato|passa": 11
+   }
+  },
+  "corsa2": {
+   "richiamo_interni": "10/11",
+   "richiamo_esterni": "3/3",
+   "richiamo_testi_multi": "11/12",
+   "richiamo_testi_uno": "2/2",
+   "rilievi_totali": 13,
+   "rilievi_non_abbinati": 0,
+   "rilievi_su_testi_senza_difetti": 0,
+   "porte": {
+    "abbinato|respinto": 1,
+    "abbinato|passa": 12
+   }
+  },
+  "corsa3": {
+   "richiamo_interni": "10/11",
+   "richiamo_esterni": "3/3",
+   "richiamo_testi_multi": "11/12",
+   "richiamo_testi_uno": "2/2",
+   "rilievi_totali": 13,
+   "rilievi_non_abbinati": 0,
+   "rilievi_su_testi_senza_difetti": 0,
+   "porte": {
+    "abbinato|respinto": 1,
+    "abbinato|passa": 12
+   }
+  },
+  "corsa_haiku": {
+   "richiamo_interni": "7/11",
+   "richiamo_esterni": "1/3",
+   "richiamo_testi_multi": "6/12",
+   "richiamo_testi_uno": "2/2",
+   "rilievi_totali": 7,
+   "rilievi_non_abbinati": 0,
+   "rilievi_su_testi_senza_difetti": 0,
+   "porte": {
+    "abbinato|passa": 7
+   }
+  },
+  "corsa_sonnet": {
+   "richiamo_interni": "9/11",
+   "richiamo_esterni": "3/3",
+   "richiamo_testi_multi": "10/12",
+   "richiamo_testi_uno": "2/2",
+   "rilievi_totali": 12,
+   "rilievi_non_abbinati": 0,
+   "rilievi_su_testi_senza_difetti": 0,
+   "porte": {
+    "abbinato|respinto": 1,
+    "abbinato|passa": 11
+   }
+  }
+ },
+ "non_abbinati": 0
+}

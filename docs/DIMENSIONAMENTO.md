@@ -29,6 +29,11 @@ respingeva l'unico difetto aritmetico con migliaia all'inglese: corretta con 2E-
 aggiungono informazione; serve una batteria più difficile (difetti multipli, testi lunghi, errori che richiedono il diritto
 esterno), non più corse.
 
+Riverifica dei bias (realdoc2): prevalenza ignota e 0-3 difetti per testo non hanno prodotto falsi positivi; il
+modello piccolo si ferma prima nei testi con più difetti; il bias residuo più serio è che progettista e auditor sono
+dello stesso fornitore (il progettista indipendente ha rifatto difetti scelti da me). Le corse ripetute dello stesso
+modello sono state identiche: la varianza utile viene da modelli diversi, e servirà un altro fornitore.
+
 Limiti: auditor tutti dello stesso modello (livello 1); "corretto" nel gold di codice = supera i propri doctest;
 le note a modello fisso non sono documenti reali; il gold standard di documenti reali resta da costruire.
 Chiavi, file ciechi e risposte grezze sono privati; qui solo pre-registrazioni, prompt, script e aggregati

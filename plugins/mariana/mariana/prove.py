@@ -170,11 +170,21 @@ def _leggi_token(body: str, convenzione: str):
     return None
 
 
+_CELLA_NEG = re.compile(r"(?<=\| )\((\d[\d.,]*)\)(?= \|)")
+
+
+def _negativi_contabili(text: str) -> str:
+    """2E-f: dentro le righe di tabella (che cominciano con '|') una cella '(6,983)' vale -6,983; altrove nulla cambia."""
+    return "\n".join(_CELLA_NEG.sub(lambda m: "-" + m.group(1), r) if r.lstrip().startswith("|") else r
+                     for r in (text or "").split("\n"))
+
+
 def numeri_stretti(text: str, convenzione: str = "it") -> list:
     """Una sola lettura per numero. Convenzione italiana (predefinita): '.' separa le migliaia solo davanti a gruppi di
     3 cifre, ',' è il decimale; convenzione inglese (2E-e, se il documento la usa in modo esclusivo): l'inverso.
-    Il segno meno è conservato; le date sono escluse; un numero attaccato a lettere non è letto; forme ambigue scartate."""
-    t = _DATA_RE.sub(" ", text or "")
+    Il segno meno è conservato; le date sono escluse; un numero attaccato a lettere non è letto; forme ambigue scartate.
+    Nelle righe di tabella una cella tra parentesi è un negativo contabile (2E-f)."""
+    t = _DATA_RE.sub(" ", _negativi_contabili(text))
     out = []
     for tok in _TOK_RE.findall(t):
         neg = tok.startswith("-")
@@ -264,7 +274,7 @@ def verifica_strutturata(ex: dict, source: str):
 # ---------------- lotto 2E-d: tolleranza propagata dagli operandi ----------------
 def _precisioni_citazione(text: str, convenzione: str = "it") -> dict:
     """valore -> mezza unità dell'ultima cifra scritta (stessa lettura di numeri_stretti); vale la più grossolana."""
-    t = _DATA_RE.sub(" ", text or "")
+    t = _DATA_RE.sub(" ", _negativi_contabili(text))
     out = {}
     for tok in _TOK_RE.findall(t):
         neg = tok.startswith("-")
