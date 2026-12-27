@@ -228,3 +228,22 @@ def enforce_grounding(findings: list, source_text: str,
         f.declared_limit = ((f.declared_limit + " | ") if f.declared_limit else "") + reasons[reason_key]
         notes.append(f"{f.id}: {reason_key} -> NEEDS_READING")
     return notes
+
+
+def enforce_defense_grounding(findings: list, source_text: str) -> list:
+    """Mariana lotto 3 (D1): una difesa conta solo se ancorata. Un rilievo vivo che 'regge' per difesa senza una
+    citazione letterale del testo in `defense.evidence` va a lettura umana (mai a condanna). Simmetrico alla porta
+    sulle accuse: ogni leva dichiarata che decide un verdetto deve poggiare su un passo verificabile."""
+    from .schema import Verdict
+    notes = []
+    for f in findings:
+        if f.verdict != Verdict.ARTIFACT_HOLDS or f.action_state.value == "deliberately_discarded":
+            continue
+        ev = getattr(f.defense, "evidence", None) or ""
+        if ev and classify(ev, source_text) == "strict":
+            continue
+        f.verdict = Verdict.NEEDS_READING
+        f.declared_limit = ((f.declared_limit + " | ") if f.declared_limit else "") + \
+            "DIFESA NON ANCORATA: la difesa non cita letteralmente il testo (defense.evidence) -> lettura umana"
+        notes.append(f.id)
+    return notes

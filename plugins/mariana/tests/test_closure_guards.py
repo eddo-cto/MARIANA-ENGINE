@@ -20,7 +20,7 @@ def _f(fid, **over):
         "defect_class": "non_local_mechanical", "posta": "high",
         "accusation": {"text": "stato non verificato", "base": "reading",
                        "evidence": QUOTE, "sections": ["§1", "§2"]},
-        "defense": {"attempted": True, "present": True, "fact": "il perito dichiara il limite"},
+        "defense": {"attempted": True, "present": True, "fact": "il perito dichiara il limite", "evidence": SRC},
         "attack": {"attempted": True, "vector": "check"},
         "cost_to_fix": "medium", "severity": "alta", "source_grade": 1, "declared_limit": "limite",
     }
@@ -98,8 +98,29 @@ class PremessaDifesaConRicalcolo(unittest.TestCase):
              "posta": "high", "cost_to_fix": "trivial", "source_grade": 1,
              "accusation": {"text": "con la linea attiva ogni giorno l'anno ha 365 giorni", "base": "execution",
                             "evidence": "python: 365*2000 = 730000"},
-             "defense": {"attempted": True, "present": True, "fact": "convenzione prudenziale dichiarata"},
+             "defense": {"attempted": True, "present": True, "fact": "convenzione prudenziale dichiarata", "evidence": src},
              "attack": {"attempted": True, "vector": "recompute"}, "action": "a", "declared_limit": "l"}
         L = discipline({"artifact_name": "t", "source_text": src, "max_posta": "high", "findings": [f]}).ledger
         self.assertEqual(L.findings[0].verdict.value, "artefatto_regge")
         self.assertIn("F02", L.defense_holds)
+
+
+class DifesaAncorata(unittest.TestCase):
+    """Lotto 3 (D1): 'regge' solo con una difesa che cita letteralmente il testo."""
+    def _run(self, defense):
+        from mariana.pipeline import discipline
+        f = {"id": "F1", "element": "e", "taxonomy_cell": "inputs", "defect_class": "lookup", "posta": "high",
+             "cost_to_fix": "low", "source_grade": 1,
+             "accusation": {"text": "t", "base": "reading", "evidence": SRC},
+             "defense": defense, "attack": {"attempted": True, "vector": "v"}, "action": "a", "declared_limit": "l"}
+        return discipline({"artifact_name": "t", "source_text": SRC, "max_posta": "high", "findings": [f]}).ledger.findings[0]
+    def test_senza_citazione_va_a_lettura(self):
+        f = self._run({"attempted": True, "present": True, "fact": "il perito lo dichiara"})
+        self.assertEqual(f.verdict.value, "da_leggere")
+        self.assertIn("DIFESA NON ANCORATA", f.declared_limit)
+    def test_con_citazione_regge(self):
+        f = self._run({"attempted": True, "present": True, "fact": "il perito lo dichiara", "evidence": SRC})
+        self.assertEqual(f.verdict.value, "artefatto_regge")
+    def test_citazione_inventata_non_basta(self):
+        f = self._run({"attempted": True, "present": True, "fact": "x", "evidence": "il terrazzo e' stato ispezionato con cura"})
+        self.assertEqual(f.verdict.value, "da_leggere")

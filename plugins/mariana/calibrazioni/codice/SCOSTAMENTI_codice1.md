@@ -1,0 +1,1 @@
+Scostamento dichiarato prima delle corse: la prima costruzione lasciava nelle versioni corrette blocchi di versioni alternative e commenti (indizi); ricostruito togliendo tutte le stringhe triple e i commenti dal codice, specifica invariata.

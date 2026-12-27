@@ -82,6 +82,7 @@ def parse_finding(raw: dict, *, role_key: str) -> Finding | None:
         attempted=bool(def_raw.get("attempted", False)),
         present=bool(def_raw.get("present", False)),
         fact=def_raw.get("fact"),
+        evidence=(str(def_raw["evidence"]) if def_raw.get("evidence") else None),
         estimates=estimates,
     )
     atk_raw = raw.get("attack", {}) or {}

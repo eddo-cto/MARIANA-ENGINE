@@ -8,7 +8,7 @@ condemnation without any content check:
 
 Both gates are right to exist. But an auditor that knows the map (or simply optimises for "never be caught
 overstating") can use them as a free exit: attach a document the claim AS STATED does not need, or grade a
-primary fact as secondary, and the run shows zero condemnations. Found on a real run (asta reale):
+primary fact as secondary, and the run shows zero condemnations. Found on a real run (un'asta reale):
 removing those declarations turned 0 condemnations into 5, three of them decidable from the bundle alone.
 
 This module does NOT judge whether a routing was warranted — that needs the content, i.e. a human. It

@@ -25,7 +25,7 @@ Generata (12 artefatti, cieca, chiave fuori dal repository). Da eseguire nella c
 
 ## Parte B — batteria pilota (eseguita il 27 dicembre 2026)
 12 auditor ciechi (sotto-agenti nuovi, stesso modello: livello 1), core Mariana, analisi con `analizza.py` fissato prima
-(hash registrato). Righe e tabelle in `esito_2B_batteria.json`; testi, chiave e generatore in `batteria2B/`.
+(hash registrato). Righe e tabelle in `esito_2B_batteria.json`. Testi, chiave e generatore restano privati (una batteria pubblicata non è più cieca): impronte in `MANIFESTO_batteria2B.sha256`.
 
 ### Scostamenti emersi durante l'esecuzione
 1. **La sonda cieca delle cause comuni è strutturalmente impossibile sui documenti brevi.** Per una radice con m

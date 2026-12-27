@@ -17,7 +17,7 @@ def _f(fid=None, **over):
     f = {
         "element": "E", "taxonomy_cell": "inputs", "defect_class": "non_local_mechanical", "posta": "high",
         "accusation": {"text": "stato non verificato", "base": "reading", "evidence": QUOTE, "sections": ["§1", "§2"]},
-        "defense": {"attempted": True, "present": True, "fact": "il perito dichiara il limite"},
+        "defense": {"attempted": True, "present": True, "fact": "il perito dichiara il limite", "evidence": SRC},
         "attack": {"attempted": True, "vector": "check"},
         "cost_to_fix": "medium", "severity": "alta", "source_grade": 1, "declared_limit": "limite",
         "source_role": "verifier",

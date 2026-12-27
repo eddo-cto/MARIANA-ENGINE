@@ -6,7 +6,7 @@ Una soglia NON_TARATA resta in uso ma va citata come ipotesi. Aggiornare questo 
 SOGLIE = {
     "type1_calibrazione_default": dict(valore="benchmarks/type1_calibration/_calibration.jsonl", stato="TARATA",
         dove="pipeline.py", metodo="batteria general-v3 (48 valide, 12 invalide), FDR 0 [0; 0,074]",
-        rif="calibrazioni/ESITI_lotto1.md C1"),
+        rif="calibrazioni/ESITI_lotto1.md C1", limiti="la batteria general-v3 con le etichette e' pubblica (ereditata dal motore originale): possibile contaminazione; serve una batteria privata (general-v4)"),
     "_MIN_QUOTE_CHARS": dict(valore=30, stato="TARATA_CON_LIMITI", dove="grounding.py",
         metodo="frequenza di corrispondenze casuali di frammenti da documenti diversi; minimo L con limite superiore 95% <= 1%",
         rif="calibrazioni/ESITI_lotto1.md C2", limiti="corpus piccolo; su 15 documenti reali 1,5% (sopra il criterio 1%): curva piatta, la lunghezza non controlla il rischio; metrica indiretta non validata"),

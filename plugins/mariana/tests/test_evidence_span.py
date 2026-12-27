@@ -28,7 +28,7 @@ def _mk(span):
     f = Finding(id="F", element="v", taxonomy_cell="mechanisms", defect_class=DefectClass.NUMERIC,
                posta=Posta.LOW,
                accusation=Accusation(text="t", base=EvidenceBase.EXECUTION, evidence=EV, evidence_span=span),
-               defense=Defense(attempted=True, present=True, fact="ok"))
+               defense=Defense(attempted=True, present=True, fact="ok", evidence=SRC))
     f.verdict = Verdict.ARTIFACT_HOLDS
     return f
 
@@ -49,7 +49,7 @@ def _payload(with_src):
           "findings": [{"source_role": "verifier", "element": "v", "taxonomy_cell": "mechanisms",
                         "defect_class": "numeric", "posta": "low", "source_grade": 1,
                         "accusation": {"text": "t", "base": "execution", "evidence": EV},
-                        "defense": {"attempted": True, "present": True, "fact": "ok"}, "action": ""}]}
+                        "defense": {"attempted": True, "present": True, "fact": "ok", "evidence": SRC}, "action": ""}]}
     if with_src:
         pl["source_text"] = SRC
     return pl
@@ -69,7 +69,7 @@ class TestRoundTripAndNeutral(unittest.TestCase):
     def test_parse_round_trip(self):
         raw = {"element": "v", "defect_class": "numeric", "posta": "low",
                "accusation": {"text": "t", "base": "execution", "evidence": EV, "evidence_span": [4, 18]},
-               "defense": {"attempted": True, "present": True, "fact": "ok"}}
+               "defense": {"attempted": True, "present": True, "fact": "ok", "evidence": SRC}}
         f = parse_finding(raw, role_key="verifier")
         self.assertEqual(f.accusation.evidence_span, [4, 18])
         self.assertEqual(f.to_dict()["accusation"]["evidence_span"], [4, 18])

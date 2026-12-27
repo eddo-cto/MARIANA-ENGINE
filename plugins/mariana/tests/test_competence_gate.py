@@ -63,7 +63,8 @@ class TestCompetenceGate(unittest.TestCase):
     def test_non_condemning_keeps_verdict_but_carries_limit(self):
         # a HOLDING finding that rests on an uncited authority: stays regge, gains the limit
         r = discipline(_payload([_finding("N4", defense={"attempted": True, "present": True,
-                                                         "fact": "a real defending fact"})]))
+                                                         "fact": "a real defending fact",
+                                                         "evidence": "X violates rule Y."})]))
         f = _by_id(r.ledger)["N4"]
         self.assertEqual(f.verdict.value, "artefatto_regge")
         self.assertIn("COMPETENCE", (f.declared_limit or ""))

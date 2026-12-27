@@ -146,7 +146,8 @@ def emit_schema() -> str:
                                          "contested_quote": "<VERBATIM passage containing the stated value AND the operands>",
                                          "stated_value": 12000},
                            "sections": ["§..", "§.."]},
-            "defense": {"attempted": True, "present": False, "fact": None},
+            "defense": {"attempted": True, "present": False, "fact": None,
+                        "evidence": "<VERBATIM passage the defence rests on; without it a holding finding goes to human reading>"},
             "attack": {"attempted": True, "vector": "<the attack move used — from the "
                        "ATTACK VECTORS menu for this defect_class, or 'novel: <describe>'>"},
             "cost_to_fix": "<one of vocabularies.cost_to_fix>",
@@ -175,6 +176,8 @@ def emit_schema() -> str:
             "verdict_OUTPUT_ONLY": [e.value for e in Verdict],
         },
         "rules": [
+            "A defence counts only if defense.evidence quotes the source verbatim (same rule as accusations): a finding that "
+            "holds on an unquoted defence is routed to human reading (DIFESA NON ANCORATA), never condemned.",
             "base=execution: an executed result is NOT a quote. To make it ground a condemnation, fill accusation.execution: "
             "the core recomputes the expression, requires the contested passage verbatim, the stated value and every operand "
             "inside that passage (or a declared constant 7/8/12/24/60/100/365/366/1000/1024), and the recomputed value to "

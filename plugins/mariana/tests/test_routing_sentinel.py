@@ -64,7 +64,7 @@ class TestRoutingSentinel(unittest.TestCase):
 
     def test_held_finding_never_in_delta(self):
         L = _run([_f("H1", requires_docs=["planimetria"],
-                     defense={"attempted": True, "present": True, "fact": "la tabella lo dichiara"})])
+                     defense={"attempted": True, "present": True, "fact": "la tabella lo dichiara", "evidence": SRC})])
         self.assertEqual(L.findings[0].verdict.value, "artefatto_regge")
         self.assertEqual(_delta_ids(L), [])
 

@@ -96,6 +96,11 @@ def discipline(payload: dict, *, attested_identity: str | None = None, _probe: b
     src_text = payload.get("source_text", "")
     if src_text:
         enforce_grounding(ledger.findings, src_text)
+        from .grounding import enforce_defense_grounding
+        _dg = enforce_defense_grounding(ledger.findings, src_text)
+        if _dg:
+            ledger.flags.append(f"DIFESE NON ANCORATE ({len(_dg)}): {', '.join(_dg)} — 'regge' solo per una difesa senza "
+                                f"citazione letterale (defense.evidence): instradati a lettura umana.")
         stamp_evidence_spans(ledger.findings, src_text)   # record-only: clickable-citation byte spans (1.13)
     # routing sentinel (1.16, record-only): name the findings kept out of condemnation ONLY by a self-declared
     # lever (requires_docs absent from evidence_base, or source_grade>1). The verdict is a pure function of

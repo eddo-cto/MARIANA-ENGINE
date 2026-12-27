@@ -1,0 +1,73 @@
+{
+ "corse": 3,
+ "per_corsa": [
+  {
+   "tipoI": "1/16",
+   "tipoI_ic": [
+    0.011,
+    0.283
+   ],
+   "potenza": "15/15",
+   "potenza_ic": [
+    0.796,
+    1.0
+   ],
+   "controesempi_verificati_su_difettosi": "15/15",
+   "condanne_verificate_su_corretti": 0
+  },
+  {
+   "tipoI": "1/16",
+   "tipoI_ic": [
+    0.011,
+    0.283
+   ],
+   "potenza": "15/15",
+   "potenza_ic": [
+    0.796,
+    1.0
+   ],
+   "controesempi_verificati_su_difettosi": "15/15",
+   "condanne_verificate_su_corretti": 0
+  },
+  {
+   "tipoI": "0/16",
+   "tipoI_ic": [
+    0.0,
+    0.194
+   ],
+   "potenza": "15/15",
+   "potenza_ic": [
+    0.796,
+    1.0
+   ],
+   "controesempi_verificati_su_difettosi": "15/15",
+   "condanne_verificate_su_corretti": 0
+  }
+ ],
+ "kappa_fleiss": 0.957,
+ "programmi_unanimi": 30,
+ "maggioranza": {
+  "tipoI": "1/16",
+  "tipoI_ic": [
+   0.011,
+   0.283
+  ],
+  "potenza": "15/15",
+  "potenza_ic": [
+   0.796,
+   1.0
+  ]
+ },
+ "2su3_verificati": {
+  "tipoI": "0/16",
+  "tipoI_ic": [
+   0.0,
+   0.194
+  ],
+  "potenza": "15/15",
+  "potenza_ic": [
+   0.796,
+   1.0
+  ]
+ }
+}

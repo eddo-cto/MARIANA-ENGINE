@@ -149,6 +149,7 @@ class Defense:
     attempted: bool = False            # the defense-gate flag — must be True to condemn
     present: bool = False              # a real verifiable fact was found
     fact: Optional[str] = None         # must be verifiable, not plausibility
+    evidence: Optional[str] = None     # Mariana lotto 3 (D1): citazione LETTERALE del testo su cui poggia la difesa
     estimates: list = field(default_factory=list)   # record-only calibrated sub-claim probs (1.12); never alters a verdict
 
 
