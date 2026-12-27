@@ -53,7 +53,10 @@ from .adjudication_guard import assess_adjudication, BiasResistanceReport
 
 __version__ = "0.1.0"   # Mariana; derivato da AAE 1.20.0
 
+from . import goodhart_probe, verbalized_sampling, cogenza, soglie  # moduli Mariana (solo registro)
+
 __all__ = [
+    "goodhart_probe", "verbalized_sampling", "cogenza", "soglie",
     "AuditConfig", "LLMClient", "MockLLMClient", "AnthropicLLMClient",
     "Orchestrator", "AuditResult", "write_outputs",
     "Ledger", "Finding", "Verdict", "DefectClass", "Posta", "IndependenceLevel",

@@ -96,6 +96,21 @@ def emit_schema() -> str:
             "triage": {"dimensions_present": ["<taxonomy_cell>", "..."],
                        "deploy_roles": ["verifier", "propagator", "..."]},
             "findings": ["<finding objects: see finding_template>"],
+            "verbalized_sampling": ["OPTIONAL, record-only: see verbalized_sampling_template (max 8)"],
+            "goodhart_probe": "OPTIONAL, record-only: see goodhart_probe_template",
+        },
+        "verbalized_sampling_template": {
+            "id": "H1",
+            "statement": "<alternative hypothesis: design error, rival explanation, defect not yet considered>",
+            "p": 0.2,
+            "check": "<the cheap check that would confirm or exclude it>",
+            "status": "aperta|controllata_regge|controllata_cade|non_controllabile",
+            "evidence": "<outcome of the check, preferably executed; required for controllata_*>",
+        },
+        "goodhart_probe_template": {
+            "pairs": [[{"m": 0.4, "truth": 3}, {"m": 0.9, "truth": 5}]],
+            "natural": [{"passes": True, "false_claim": False}],
+            "alpha": 0.01,
         },
         "finding_template": {
             "source_role": "verifier|propagator|reasoner|oracle|<specialist>",

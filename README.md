@@ -55,6 +55,7 @@ plugins/mariana/            plugin (comandi, agenti, hook) e pacchetto Python `m
 plugins/mariana/calibrazioni/  pre-registrazioni, script ed esiti delle tarature
 research/goodhart/          piloti 1-5 e collaudo della sonda (codice, pre-registrazioni, esiti, dati)
 research/stillicidio/       teoria dello stillicidio causale: formalizzazione, test, revisione esterna
+skill/                      skill per claude.ai (compagna del plugin; sh skill/build_skill.sh)
 docs/                       GOODHART.md, STILLICIDIO.md, storico del motore di origine
 ```
 

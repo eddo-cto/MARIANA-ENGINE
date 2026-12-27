@@ -23,6 +23,7 @@
     "./commands/audit.md",
     "./commands/goodhart.md",
     "./commands/cogenza.md",
+    "./commands/campionamento.md",
     "./commands/calibrazioni.md"
   ],
   "agents": [

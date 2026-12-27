@@ -1,0 +1,97 @@
+---
+name: mariana-engine
+description: Adversarial audit of any artifact (code, spec, paper, model, contract, dossier, experimental design) with the Mariana engine 0.1.0: blind hostile roles, deterministic core with calibrated thresholds, anti-Goodhart probe, verbalized-sampling routine and causal-net (cogenza) measurement; never reports validated on internal grounds.
+---
+
+# Mariana (0.1.0)
+
+Derived from Adversarial Audit Engine 1.20.0 by the same author and made independent
+(repo: https://github.com/eddo-cto/MARIANA-ENGINE). The LLM finds defects; the package
+`mariana` keeps it honest. **Internal grounds never reach VALIDATED**: the maximum internal
+state is `EXTERNAL_REVIEW_PENDING` / `RELIABLE_WITH_RESERVATIONS`. Verdicts are OUTPUT-ONLY.
+
+This skill is the claude.ai companion of the Claude Code plugin `mariana-engine`. In Claude
+Code prefer the plugin: its Stop hook enforces the core run and the governor. Here nothing
+enforces them, so steps 7 and 8 are your duty.
+
+## Which core
+Bundled core = `SK` (this directory). If GitHub is reachable, the repo is the reference:
+```bash
+git clone https://github.com/eddo-cto/MARIANA-ENGINE /home/claude/mariana_repo || git -C /home/claude/mariana_repo pull
+SK=/home/claude/mariana_repo/plugins/mariana     # else SK=<this skill's directory>
+cd $SK && python3 -m pytest -q                    # full self-check only from the repo
+python3 -c "import sys; sys.path.insert(0,'$SK'); import mariana; print(mariana.__version__)"
+```
+Print the version used and never mix cores within one run.
+
+## Setup
+```bash
+export PYTHONPATH="$SK" PYTHONDONTWRITEBYTECODE=1
+export MARIANA_OUT=/home/claude/mariana_out
+export MARIANA_REGISTRY=/home/claude/mariana_out/RUN_REGISTRY.jsonl
+```
+Type-I calibration is wired by default (`benchmarks/type1_calibration`); set payload
+`internal_identity` to the real model (e.g. `anthropic:claude-opus-5-5`) or the core cannot
+cite the measured false-demolition rate.
+
+## Before every step
+Check explicitly whether you are wrong (design errors, overclaims, missed claims) and say so.
+Thresholds: read `mariana/soglie.py`; a `NON_TARATA` threshold is cited as a hypothesis.
+
+## Flow
+Full spec in `reference/commands/audit.md`; role prompts in `reference/agents/`.
+0. **Spec and sources.** Several documents → `python3 $SK/scripts/bundle_sources.py -o in.md ...`;
+   `evidence_base` = manifest ids, `artifact_id` stable across passes.
+1. **Triage** on `premises, inputs, mechanisms, outputs, boundary, interface`; justify every
+   exclusion. Regulated domain → `domain_regulated: true` and `authority_cited` on normative findings.
+2. **Oracle**: facts with graded sources (1 primary … 9 undeclared), never verdicts.
+3. **Hostile roles, blind to each other**: verifier (recompute, execute), propagator (≥2
+   sections), specialists. Every finding: `defense.attempted` and `attack.attempted` + vector.
+3b. **Verbalized sampling (record-only).** Up to 8 alternative hypotheses (design errors,
+   rival explanations, missed defects) with probability declared before checking (sum ≤ 1),
+   the cheap check, and the outcome where run → payload `verbalized_sampling`. Code rules:
+   no check → `non_controllabile`; checked without evidence → `aperta`; >8 truncated;
+   <50% checked → `BASSA_RESA`. No hypothesis changes a verdict; one that survives
+   (`controllata_regge`) becomes a real finding only if it meets the grounding bar.
+   Prefer 3 checked to 8 listed. Run the sampling in parallel with the roles when you can
+   (a separate sub-agent), never as a substitute for them.
+4. **Deep-causal** when the A1 trigger fires (HIGH posta and ≥5 findings, or ≥2 in one cell,
+   or a conceptual-novel finding). Roots → `deep_causal_roots`; then
+   `python3 $SK/scripts/run_core.py --root-probe findings.json`, hand only that packet to a
+   fresh judge with no context, put its raw answers in `root_judgments`. Never guess the key.
+5. **Independence.** Here the network normally blocks other vendors: the run is level 1;
+   declare `external_auditor` as `not_applicable` with justification. Never fake an identity.
+   Confidential client documents never go to third-party endpoints.
+6. **findings.json**: `python3 $SK/scripts/run_core.py --schema` for the exact template.
+   `source_text` byte-for-byte; `accusation.evidence` one atomic verbatim quote (≥30 chars, the
+   calibrated minimum); explicit unique `id`s; `requires_docs` declared honestly; HIGH posta →
+   ≥1 `deliberately_discarded` hypothesis with its `discard_justification`; ≥1 internal limit;
+   every required layer emitted or declared in `execution.layers`.
+   Optional, record-only: `goodhart_probe` (see 9) and `verbalized_sampling`.
+7. **Core — one invocation, non-bypassable**: `python3 $SK/scripts/run_core.py findings.json`.
+   Do not run, patch and re-run to improve verdicts.
+8. **Governor — always**: `python3 $SK/scripts/governor_check.py`.
+
+## 9. Anti-Goodhart probe (when a metric was optimized)
+Use when the artifact reports a metric that was itself a target (benchmark, interpretability
+score, KPI). Needs paired data: same system, branched before the pressure, with metric `m`
+(higher = more satisfied) and true property `truth` (higher = worse); optional `natural`
+cases (`passes`, `false_claim`). Signals: `GOODHART` (m up and truth worse, both significant)
+and `METRICA INVALIDA IN ORIGINE` (false claims among unoptimized passers ≥ 0.3).
+Without pairs, do not run it: say the data cannot separate the two cases.
+Calibrated only on toy MLPs; false alarms under stochastic training not measured — say so.
+
+## 10. Causal nets (cogenza)
+For replayable systems only (simulations, pipelines, deterministic code): `mariana.cogenza`
+gives minimal sufficient sets (exact up to 16 candidates), overdetermination, class N/R/S,
+random-order estimator, obstruction across contexts. Frozen random outcomes measure
+reachability on a sample, not full intervention; cross-level minimality inflates "depth"
+overdetermination (pass `depth_of`). It never feeds verdicts and makes no substantive prediction.
+
+## Closure guards and report
+Report verbatim: completion state, independence level, verdict counts, grounding,
+evidence-sufficiency, attack gate, ROUTING SENTINEL, DEFENSE LEVER, GAUGE, ALL-HELD, root
+support, Type-I citation, and the record-only notes (BASSA_RESA, VS candidates, GOODHART /
+METRICA INVALIDA IN ORIGINE). Before a referto ships run
+`mariana.referto_guard.check_referto_consistency(ledger, manifest)`; fix a non-empty list.
+Deliver the ledger JSON as a file and hand the residue to a human.

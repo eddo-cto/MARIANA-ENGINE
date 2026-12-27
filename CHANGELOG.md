@@ -8,5 +8,7 @@ Prima versione, derivata da Adversarial Audit Engine 1.20.0 (storico in docs/CHA
   test di permutazione come registro; soglie dei valori anomali tarate con limiti. Registro `mariana/soglie.py`.
 - Nuovo: sonda anti-Goodhart (`goodhart_probe.py`), campionamento verbalizzato (`verbalized_sampling.py`), reti di
   cogenza (`cogenza.py`). Tutti solo registro.
-- Nuovi comandi del plugin: `/goodhart`, `/cogenza`, `/calibrazioni`.
+- Nuovi comandi del plugin: `/goodhart`, `/cogenza`, `/campionamento`, `/calibrazioni`.
+- Campionamento verbalizzato collegato al flusso: passo 3b di `/audit`, modello nello `--schema`, test di cablaggio.
+- Skill per claude.ai (`skill/`), compagna del plugin; si costruisce con `sh skill/build_skill.sh`.
 - Materiale di ricerca in `research/goodhart` e `research/stillicidio`.
