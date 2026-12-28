@@ -1,5 +1,13 @@
 # Changelog — Mariana
 
+## P5 v3: tentativo n. 2 non superato (di poco); correzioni dichiarate prima del n. 3
+- Tentativo n. 2 (4 rendiconti nuovi): cifre a valle giuste 88% (soglia 90%), cambi di segno 3/4; indicate a torto 0%,
+  non decisi 3%, classe 94%, conseguenze inventate 0. Non superato.
+- v3: conseguenze propagate per differenze (una riga non stampata che non cambia non blocca il calcolo); esito di legge
+  anche per la voce stessa (refuso di segno su W1–W3 o sulla parte disponibile); un'identità vale come prova solo se una
+  delle due ipotesi la spiega almeno due volte meglio (le conciliazioni già sbilanciate non contano).
+- Tentativo n. 3: enti di natura diversa dai comuni (regioni, unioni, agenzie) e piantatore di modello diverso.
+
 ## P5 v2: tentativo n. 1 non superato; correzioni dichiarate prima del tentativo n. 2
 - Tentativo n. 1 (4 rendiconti mai visti, 32 errori piantati da agenti che non conoscevano il grafo): estrazione
   177/177, classe giusta quando decide 25/25, ma cifre a valle giuste 69%, non decisi 22%, cambi di segno 3/5,

@@ -184,8 +184,13 @@ def analizza(nodi: dict, x: str, p, t, origine=None, parte=None) -> dict:
            if der != x and any(n == x for _, n in termini) and _valutabile(i)]
     if not ids:                                                  # nodo terminale: l'identità che lo definisce
         ids = [i for i, (der, _, _) in IDENTITA.items() if der == x and _valutabile(i)]
+    vt0 = dict(v); vt0[x] = t
+    def _res(w, i):
+        der, termini, _ = IDENTITA[i]
+        return abs(w[der] - sum(c * w[n] for c, n in termini))
+    ids = [i for i in ids if 2 * min(_res(v, i), _res(vt0, i)) <= max(_res(v, i), _res(vt0, i))]   # addendum 7 (iii)
     if not ids:
-        classe, motivo = "non_decidibile", "nessuna identità valutabile contiene la voce"
+        classe, motivo = "non_decidibile", "nessuna identità valutabile distingue le due ipotesi"
     else:
         vt = dict(v); vt[x] = t
         fp, ft = _adattamento(v, ids), _adattamento(vt, ids)
@@ -201,29 +206,37 @@ def analizza(nodi: dict, x: str, p, t, origine=None, parte=None) -> dict:
         return {**vuoto, "classe": classe if classe == "refuso_locale" else "non_decidibile",
                 "motivo": motivo + "; per questa voce serve l'origine dell'errore (cassa/competenza) e la parte"}
     delta = t - p
-    fissi = {x} | {b for _, b in archi}
-    rec_p = _ricalcola_tutto(v, fissi)
-    vt = dict(v); vt[x] = t
+    dif = {x: delta}                                   # addendum 7 (i): propagazione per differenze
     for c, b in archi:
-        if b in vt:
-            vt[b] = vt[b] + c * delta
-    vero = _ricalcola_tutto(vt, fissi)
+        dif[b] = dif.get(b, Decimal(0)) + c * delta
+    fissi = set(dif)
+    for _ in range(len(_DERIVATO) + 1):
+        cambiato = False
+        for d, idn in _DERIVATO.items():
+            if d in fissi:
+                continue
+            nuovo = sum(c * dif.get(n, Decimal(0)) for c, n in IDENTITA[idn][1])
+            if nuovo != dif.get(d, Decimal(0)):
+                dif[d] = nuovo; cambiato = True
+        if not cambiato:
+            break
     cons, non_val = [], []
     for n in NODI:
-        if n == x or n not in vero or n not in rec_p:
+        d = dif.get(n, Decimal(0))
+        if n == x or abs(d) < Decimal("0.01"):
             continue
-        d = vero[n] - rec_p[n]
-        if abs(d) < Decimal("0.01"):
-            continue
-        if n not in nodi or nodi.get(n) is None:
+        if n not in v:
             non_val.append(n); continue
         cons.append({"nodo": n, "etichetta": ETICHETTE[n], "stampato": str(v[n]), "ricalcolato": str(v[n] + d),
                      "delta": str(d)})
     esiti = [{"nodo": c["nodo"], "etichetta": c["etichetta"], "stampato": c["stampato"], "ricalcolato": c["ricalcolato"]}
              for c in cons if c["nodo"] in ESITI_LEGGE and (Decimal(c["stampato"]) < 0) != (Decimal(c["ricalcolato"]) < 0)]
+    esito_x = ([{"nodo": x, "etichetta": ETICHETTE[x], "stampato": str(p), "ricalcolato": str(t)}]   # addendum 7 (ii)
+               if x in ESITI_LEGGE and (p < 0) != (t < 0) else [])
     out = {**vuoto, "classe": classe, "motivo": motivo, "a_valle_non_stampati": non_val}
     if classe == "errore_propagato":
-        out["conseguenze"], out["esiti_legge"] = cons, esiti
+        out["conseguenze"], out["esiti_legge"] = cons, esito_x + esiti
     else:
         out["conseguenze_se_propagato"] = cons
+        out["esiti_legge"] = esito_x
     return out

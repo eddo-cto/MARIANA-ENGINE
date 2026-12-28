@@ -130,6 +130,22 @@ class Grafo(unittest.TestCase):
         self.assertEqual(r["classe"], "errore_propagato")
         self.assertEqual({c["nodo"] for c in r["conseguenze"]}, {"A", "E"})
 
+    def test_riga_non_stampata_che_non_cambia(self):    # addendum 7 (i)
+        n = base(); del n["saldo_pf"]; vero = n["O1"]; d = D("-30.00")
+        for k in ("O1", "O2", "O3", "W1", "W2", "W3"): n[k] += d
+        r = analizza(n, "O1", n["O1"], vero)
+        self.assertEqual({c["nodo"] for c in r["conseguenze"]}, {"O2", "O3", "W1", "W2", "W3"})
+
+    def test_refuso_di_segno_su_esito(self):             # addendum 7 (ii)
+        n = base(); vero = n["W2"]; n["W2"] = -vero
+        r = analizza(n, "W2", n["W2"], vero)
+        self.assertEqual(r["classe"], "refuso_locale"); self.assertEqual([e["nodo"] for e in r["esiti_legge"]], ["W2"])
+
+    def test_conciliazione_gia_sbilanciata_non_prova(self):   # addendum 7 (iii)
+        n = base(); n["av_non_appl"] += D("400000.00")   # sbilancio del documento molto più grande dell'errore
+        vero = n["av_appl"]; n["av_appl"] += D("18000.00")
+        self.assertEqual(analizza(n, "av_appl", n["av_appl"], vero)["classe"], "non_decidibile")
+
     def test_rilievo_neutro_nessuna_conseguenza(self):   # E6
         n = base(); n["A"] += D("20.00")
         for k, v in list(n.items()):
