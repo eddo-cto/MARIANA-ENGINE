@@ -427,6 +427,7 @@ class Ledger:
     findings: list[Finding] = field(default_factory=list)
     covered_cells: list[str] = field(default_factory=list)
     excluded_cells: dict[str, str] = field(default_factory=dict)  # cell -> justification
+    tema: dict = field(default_factory=dict)  # specchio di sintesi: tema dell'analisi ancorato al testo (tema.py)
     evidence_base: list[str] = field(default_factory=list)  # documents actually supplied to the run;
                                              # the evidence-sufficiency gate reads it (round 22, record-only)
     domain_regulated: bool = False           # the audited domain is governed by external rules (law,
@@ -502,6 +503,7 @@ class Ledger:
             "covered_cells": self.covered_cells,
             "excluded_cells": self.excluded_cells,
             "evidence_base": self.evidence_base,
+            "tema": self.tema,
             "domain_regulated": self.domain_regulated,
             "flags": self.flags,
             "completion_state": self.completion_state,

@@ -71,6 +71,14 @@ def discipline(payload: dict, *, attested_identity: str | None = None, _probe: b
     _gruppi_dup = gruppi_duplicati(ledger.findings, payload.get("source_text", ""))
     ledger.excluded_cells = dict(payload.get("excluded_cells", {}))
     ledger.evidence_base = list(payload.get("evidence_base", []) or [])
+    from .tema import verifica as _tema
+    ledger.tema = _tema(payload.get("tema"), payload.get("source_text", "") or "")
+    if not ledger.tema["dichiarati"]:
+        ledger.flags.append("TEMA NON DICHIARATO: il referto non può dire che cosa è stato analizzato se non dal nome "
+                            "del file; dichiarare `tema` con citazioni dal documento.")
+    elif ledger.tema["ancorati"] < ledger.tema["dichiarati"]:
+        ledger.flags.append(f"TEMA PARZIALMENTE ANCORATO: {ledger.tema['ancorati']} voci su "
+                            f"{ledger.tema['dichiarati']} trovate nel documento; le altre sono mostrate come dichiarate.")
     ledger.domain_regulated = bool(payload.get("domain_regulated", False))
     ledger.adjudicate_all()
     enforce_defense_gate(ledger)

@@ -117,6 +117,14 @@ def emit_schema() -> str:
                            "artifact_id, or a slug of the source filename; identical for the L1 and L3 "
                            "pass of the same case. If omitted, the core derives it from source_text.>",
             "evidence_base": ["<document actually supplied, e.g. 'bilancio_2025', 'visura_2026'>"],
+            "tema": {"oggetto": {"valore": "<che cosa è il documento, es. 'relazione sul rendiconto 2024'>",
+                                 "citazione": "<frase copiata dal documento che lo dice>"},
+                     "ente": {"valore": "<ente o soggetto>", "citazione": "<copiata dal documento>"},
+                     "tipo_atto": {"valore": "<es. verbale, parere, bilancio>", "citazione": "<copiata>"},
+                     "data_atto": {"valore": "<data come stampata>", "citazione": "<copiata>"},
+                     "periodo": {"valore": "<es. esercizio 2024>", "citazione": "<copiata>"},
+                     "autore": {"valore": "<chi firma o redige>", "citazione": "<copiata>"},
+                     "domanda": "<che cosa ha chiesto il committente; dichiarata, non si ancora>"},
             "excluded_cells": {"<taxonomy_cell>": "<why this dimension does not apply>"},
             "triage": {"dimensions_present": ["<taxonomy_cell>", "..."],
                        "deploy_roles": ["verifier", "propagator", "..."]},
@@ -252,6 +260,9 @@ def emit_schema() -> str:
             "the move you used (from vocabularies.attack_vectors for the defect_class, or 'novel: ...'). "
             "A cleared element (ARTIFACT_HOLDS) with no declared attack is flagged by the attack-gate as a "
             "possible rubber-stamp — record-only, it never changes a verdict, but the silence becomes visible.",
+            "TEMA (specchio di sintesi): ogni voce di `tema` ha un valore e una citazione copiata dal documento che "
+            "contiene quel valore; il codice la cerca nel testo e indica la pagina. Voci non trovate restano "
+            "'dichiarate, non ancorate'. Omettere una voce invece di inventarla.",
             "requires_docs / evidence_base: list on each finding the documents it NEEDS to be closable "
             "(a prior-year comparative, a notarial deed, the VAT returns); list in the run's evidence_base "
             "the documents actually supplied. A finding whose requires_docs are NOT in evidence_base cannot "

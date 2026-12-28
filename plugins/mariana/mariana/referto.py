@@ -224,7 +224,9 @@ def icon_array(s: dict) -> str:
     lato = 22 if T <= 150 else 12
     gap = 4 if T <= 150 else 2
     fill = {k: ("#9a9a9a" if k == "bianco" else Q[k]["fill"]) for k in Q}
-    nome = {"verde": "hanno retto", "giallo": "problemi minori", "rosso": "problemi gravi", "bianco": "da verificare a mano"}
+    nome = {k: (uno if q[k]["n"] == 1 else molti) for k, uno, molti in (
+        ("verde", "ha retto", "hanno retto"), ("giallo", "problema minore", "problemi minori"),
+        ("rosso", "problema grave", "problemi gravi"), ("bianco", "da verificare a mano", "da verificare a mano"))}
     out, i = [], 0
     for k in ("verde", "giallo", "rosso", "bianco"):
         for _ in range(q[k]["n"]):
@@ -238,6 +240,66 @@ def icon_array(s: dict) -> str:
     return (f"<div class='leg'>Ogni quadratino è uno dei {T} punti controllati:</div>"
             f"<svg viewBox='0 0 {W} {H}' width='{W}' xmlns='http://www.w3.org/2000/svg' role='img' "
             f"aria-label='{T} punti divisi in quattro gruppi'>{''.join(out)}</svg><div style='margin:6px 0 12px'>{leg}</div>")
+
+
+DIMENSIONI_IT = {"premises": "premesse", "inputs": "dati di partenza", "mechanisms": "calcoli e procedure",
+                 "outputs": "conclusioni", "boundary": "limiti e casi particolari", "interface": "rapporti con altri atti"}
+
+
+def specchio_sintesi(ledger: dict, s: dict) -> str:
+    """Specchio di sintesi del tema: che cosa, di chi, quando, su quali documenti, con quale perimetro.
+    Ogni voce del tema è mostrata come 'letta nel documento' solo se il codice l'ha ancorata (tema.py)."""
+    from .tema import CAMPI, ETICHETTE
+    tema = ledger.get("tema") or {}
+    campi = tema.get("campi") or {}
+    righe = []
+    for c in CAMPI:
+        v = campi.get(c)
+        if not v:
+            continue
+        if v.get("ancorato"):
+            fonte = f"letto nel documento{', pag. ' + str(v['pagina']) if v.get('pagina') else ''}"
+        else:
+            fonte = "dichiarato, non confermato dal documento" + (f" ({v['nota']})" if v.get("nota") else "")
+        righe.append((ETICHETTE[c], v.get("valore"), fonte))
+    if not righe:
+        righe.append(("Oggetto dell'analisi", ledger.get("artifact_name"), "solo il nome dato alla corsa: tema non dichiarato"))
+    if tema.get("domanda"):
+        righe.append(("Domanda posta", tema["domanda"], "dichiarata da chi ha chiesto l'analisi"))
+    docs = tema.get("documenti") or []
+    if docs:
+        dd = "; ".join(f"{d['documento']}" + (f", {d['pagine']} pagine" if d.get("pagine") else "")
+                       + f", leggibilità {d['leggibilita']}" for d in docs)
+        righe.append(("Documenti esaminati", dd, "manifesto del fascicolo, impronte " +
+                      ", ".join(d["sha256"][:8] for d in docs)))
+    else:
+        righe.append(("Documenti esaminati", ", ".join(ledger.get("evidence_base") or []) or "non dichiarati",
+                      "dichiarati nella corsa"))
+    base = set(ledger.get("evidence_base") or [])
+    mancanti = Counter(d for f in _vivi(ledger) for d in (f.get("requires_docs") or []) if d not in base)
+    if mancanti:
+        righe.append(("Documenti citati ma non forniti", "; ".join(f"{d.replace('_', ' ')} ({n} {'rilievo' if n == 1 else 'rilievi'})" for d, n in mancanti.most_common(6))
+                      + (f"; altri {len(mancanti) - 6}" if len(mancanti) > 6 else ""),
+                      "i rilievi che ne dipendono restano da verificare"))
+    _cc = ledger.get("covered_cells") or []
+    cop = [DIMENSIONI_IT[c] for c in DIMENSIONI_IT if c in _cc] + [c for c in _cc if c not in DIMENSIONI_IT]
+    esc = ledger.get("excluded_cells") or {}
+    per = ", ".join(cop) or "nessuna"
+    if esc:
+        per += " — escluse: " + "; ".join(f"{DIMENSIONI_IT.get(c, c)} ({m})" for c, m in esc.items())
+    righe.append(("Che cosa è stato controllato", per, "aspetti del documento attaccati dai controllori"))
+    q = s["quadranti"]
+    def _n(k, uno, molti):
+        return f"{q[k]['n']} {uno if q[k]['n'] == 1 else molti}"
+    righe.append(("Esito in breve", f"{s['totale']} punti: " + ", ".join([
+        _n("rosso", "problema grave", "problemi gravi"), _n("giallo", "problema minore", "problemi minori"),
+        _n("bianco", "da verificare a mano", "da verificare a mano"),
+        _n("verde", "ha retto ai controlli", "hanno retto ai controlli")]), "dettaglio sotto"))
+    p = ["<h2>Specchio di sintesi</h2><table class='specchio'><tr><th>Voce</th><th>Contenuto</th><th>Da dove viene</th></tr>"]
+    for a, b, c in righe:
+        p.append(f"<tr><td><b>{_e(a)}</b></td><td>{_e(b)}</td><td class='fonte'>{_e(c)}</td></tr>")
+    p.append("</table>")
+    return "".join(p)
 
 
 def prima_pagina(ledger: dict, s: dict, gruppi: dict, gov: str) -> str:
@@ -281,6 +343,7 @@ def dettagli_tecnici(ledger: dict, gov: str) -> str:
 # ---------------------------------------------------------------- documento
 
 _CSS = """
+.specchio td{font-size:12px} .specchio .fonte{color:#4a4a4a;font-size:11px} .specchio td:first-child{width:22%}
 .p3{font-size:11px;color:#3a3a3a;border-left:3px solid #9a9a9a;padding-left:6px;margin-top:4px}
 body{font-family:Helvetica,Arial,sans-serif;color:#0b0b0b;max-width:940px;margin:24px auto;padding:0 16px;font-size:13px;line-height:1.45}
 h1{font-size:22px;margin:0 0 4px} h2{font-size:16px;margin:26px 0 8px;border-bottom:1px solid #e7e7e7;padding-bottom:4px}
@@ -398,6 +461,7 @@ def genera_html(ledger: dict, governor: str = "", titolo: str | None = None, ris
     p.append(f"<h1>Referto Mariana — {_e(nome)}</h1>")
     p.append(f"<div class='meta'>{'RISERVATO · ' if riservato else ''}ledger del {_e(_data(ledger.get('created_at')))} · "
              f"impronta {_e(str(ledger.get('content_digest', ''))[:16])} · regole quadranti {QUADRANTI_V}</div>")
+    p.append(specchio_sintesi(ledger, s))
     p.append(prima_pagina(ledger, s, _gruppi(ledger), gov))
     if indicatori:
         p.append(riquadro_ente(indicatori))

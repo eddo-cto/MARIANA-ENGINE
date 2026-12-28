@@ -1,5 +1,14 @@
 # Changelog — Mariana
 
+## Referto: specchio di sintesi del tema
+- In cima al referto, prima dello schema visivo: oggetto, ente, tipo e data dell'atto, periodo, autore, domanda posta,
+  documenti esaminati (dal manifesto del fascicolo, con impronte), documenti citati ma non forniti, aspetti controllati,
+  esito in breve. Colonna "Da dove viene" per ogni riga.
+- Payload: campo `tema`, ogni voce con valore e citazione copiata dal documento. Il codice (mariana/tema.py) la cerca nel
+  testo, controlla che il valore sia nella citazione e indica la pagina; altrimenti la mostra "dichiarata, non
+  confermata". Flag TEMA NON DICHIARATO / PARZIALMENTE ANCORATO. Nessun effetto sui verdetti.
+- Corretti i plurali della legenda ("1 problema minore").
+
 ## Identità dell'artefatto: impronta del testo nel registro
 - Difetto: l'identificativo ricavato dal nome del file era uguale per documenti diversi ("relazione.pdf" di due enti),
   e l'avviso di corse ripetute contava come ripetute corse su enti diversi (8 nella sessione SAL P3/P4). Non ha
