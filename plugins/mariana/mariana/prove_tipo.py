@@ -141,11 +141,34 @@ def prova_temporale(prop: dict, source: str):
     return "regge", "l'affermato compare nel testo ed è diverso dall'atteso"
 
 
+def _cerca(termini: list, source: str):
+    """v2: per un'assenza dichiarata, cerca i termini nel testo intero. Pagine in cui compaiono."""
+    pag = _pagine_testo(source)
+    trovati = {}
+    for term in termini:
+        n = normalize(term)
+        if len(n) < 4:
+            continue
+        if pag:
+            dove = sorted(k for k, v in pag.items() if n in normalize(v))
+        else:
+            dove = [0] if n in normalize(source) else []
+        if dove:
+            trovati[term] = dove
+    return trovati
+
+
 def prova_presenza(prop: dict, source: str):
-    v = P._testo(prop.get("valore_affermato")) if prop.get("valore_affermato") is not None else ""
     raw = str(prop.get("valore_affermato") or "")
     if not raw or not _ALTERNATIVA.match(raw):
-        return "non_eseguibile", "l'assenza di un contenuto non si dimostra con il codice"
+        termini = [t for t in (prop.get("cerca") or []) if len(normalize(t)) >= 4]
+        if not termini:
+            return "non_eseguibile", "l'assenza di un contenuto non si dimostra con il codice (nessun termine in cerca)"
+        trovati = _cerca(termini, source)
+        if not trovati:
+            return "regge", "nessuno dei termini cercati compare nel testo: " + ", ".join(f"«{t}»" for t in termini)
+        return "non_eseguibile", "termini presenti, da leggere: " + "; ".join(
+            f"«{t}» a pagina {', '.join(map(str, d))}" if d != [0] else f"«{t}»" for t, d in trovati.items())
     testo, vincolo = _ambito(source, prop)
     if normalize(raw) in normalize(testo):
         return "regge", f"l'alternativa non sciolta «{raw.strip()}» compare letterale nel testo"

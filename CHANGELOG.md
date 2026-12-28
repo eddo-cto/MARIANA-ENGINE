@@ -1,5 +1,15 @@
 # Changelog — Mariana
 
+## P3 v2: proposizioni in forma eseguibile e ricerca di termini per le assenze — SAL NON superato (fedeltà)
+- Istruzioni ai ruoli nello schema: un importo o una data per parte, con la pagina; per un'assenza il nuovo campo
+  `cerca` (2-4 termini). Clausola anti-forzatura. Codice: un'assenza "regge" solo se nessun termine compare; se qualcuno
+  compare, lettura umana con le pagine.
+- SAL fuori campione (Castelfranco, rendiconto 2023, mai letto): copertura 55% (v1 21%), 23/23 premesse confermate da
+  un giudice cieco, 0 premesse false, 0 cambi di verdetto su quattro corse congelate. NON superato: 5/44 proposizioni
+  (11%, soglia 10%) impoveriscono l'accusa, e 3 di queste hanno comunque un esito eseguito. L'unica "smentita" viene
+  da una proposizione scritta male, non da un'accusa falsa. Linea di base v1 della fedeltà non misurata.
+- Restano annotazione; nessuna soglia ritoccata.
+
 ## P3: prove eseguibili per tipo (coerenza, temporale, presenza) — SAL NON superato (copertura)
 - `mariana/prove_tipo.py`, nel core dopo la porta sulle difese: per i rilievi con `proposizione` il codice controlla sul
   testo la premessa fattuale e scrive `prova_tipo` = regge / smentita / non_eseguibile con il motivo. "Regge" prova la

@@ -171,7 +171,8 @@ def emit_schema() -> str:
                              "valore_affermato": "<the value or statement AS WRITTEN in the document, or null>",
                              "valore_atteso": "<what it should be, or null>", "regola": "<rule or criterion>",
                              "fonte_regola": "<norm/standard, or null>", "luoghi": ["<page or section>"],
-                             "conseguenza": "<what it affects, or null>"},
+                             "conseguenza": "<what it affects, or null>",
+                             "cerca": ["<presenza only: 2-4 terms that would appear if the missing content were there>"]},
             "action_state": "open",
             "discard_justification": "<REQUIRED when action_state is deliberately_discarded>",
             "rests_on_authority": False,
@@ -188,6 +189,12 @@ def emit_schema() -> str:
             "verdict_OUTPUT_ONLY": [e.value for e in Verdict],
         },
         "rules": [
+            "PROPOSIZIONE IN FORMA ESEGUIBILE (P3): coerenza -> valore_affermato e valore_atteso con UN importo "
+            "ciascuno (come stampato, oppure l'atteso calcolato), eventuali altri valori in altri_valori, luoghi = la "
+            "pagina di ciascun valore come nei marcatori [pagina NN]; temporale -> una data o un anno ciascuno; "
+            "presenza -> se un'alternativa non è sciolta copiala letterale in valore_affermato (es. 'sono/non sono'), "
+            "se un contenuto manca metti in cerca 2-4 termini che comparirebbero se ci fosse. Se il rilievo NON entra "
+            "in questa forma, lascia i valori in parole: non semplificare l'accusa per renderla controllabile.",
             "A defence counts only if defense.evidence quotes the source verbatim (same rule as accusations): a finding that "
             "holds on an unquoted defence is routed to human reading (DIFESA NON ANCORATA), never condemned.",
             "base=execution: an executed result is NOT a quote. To make it ground a condemnation, fill accusation.execution: "

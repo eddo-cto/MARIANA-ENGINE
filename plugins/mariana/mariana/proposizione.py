@@ -13,7 +13,7 @@ import unicodedata
 
 TIPI = ("calcolo", "coerenza", "temporale", "presenza", "norma", "valutazione")
 CAMPI = ("tipo", "oggetto", "valore_affermato", "altri_valori", "valore_atteso", "regola", "fonte_regola", "luoghi",
-         "conseguenza")
+         "conseguenza", "cerca")   # P3 v2: `cerca` = termini che comparirebbero se un contenuto assente ci fosse
 FAMIGLIA = {"calcolo": "numerico", "coerenza": "numerico"}   # v2: confine calcolo/coerenza ambiguo nei dati
 JACCARD_CON_VALORE = 0.3
 JACCARD_SENZA_VALORE = 0.6
@@ -46,6 +46,10 @@ def valida(p: dict) -> dict:
     out = {k: p.get(k) for k in CAMPI}
     out["altri_valori"] = altri
     out["luoghi"] = [str(x).strip() for x in luoghi if str(x).strip()]
+    cerca = p.get("cerca") or []
+    if not isinstance(cerca, list):
+        raise ProposizioneNonValida("cerca deve essere una lista")
+    out["cerca"] = [str(x).strip() for x in cerca if str(x).strip()][:6]
     return out
 
 

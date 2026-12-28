@@ -104,3 +104,22 @@ class TestNelCore(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestPresenzaCercaV2(unittest.TestCase):
+    def test_nessun_termine_regge(self):
+        e, m = esegui({"tipo": "presenza", "valore_affermato": None, "cerca": ["fondo contenzioso", "passività potenziali"]}, TESTO)
+        self.assertEqual(e, "regge")
+
+    def test_termine_presente_da_leggere(self):
+        e, m = esegui({"tipo": "presenza", "valore_affermato": None, "cerca": ["spesa corrente"]}, TESTO)
+        self.assertEqual(e, "non_eseguibile")
+        self.assertIn("pagina 1", m)
+
+    def test_termini_troppo_corti_ignorati(self):
+        e, _ = esegui({"tipo": "presenza", "valore_affermato": None, "cerca": ["iva"]}, TESTO)
+        self.assertEqual(e, "non_eseguibile")
+
+    def test_valida_cerca(self):
+        from mariana.proposizione import valida
+        self.assertEqual(valida({"tipo": "presenza", "oggetto": "x", "cerca": ["a b", " "]})["cerca"], ["a b"])
