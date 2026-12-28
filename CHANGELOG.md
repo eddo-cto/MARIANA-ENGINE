@@ -1,5 +1,16 @@
 # Changelog — Mariana
 
+## P3: prove eseguibili per tipo (coerenza, temporale, presenza) — SAL NON superato (copertura)
+- `mariana/prove_tipo.py`, nel core dopo la porta sulle difese: per i rilievi con `proposizione` il codice controlla sul
+  testo la premessa fattuale e scrive `prova_tipo` = regge / smentita / non_eseguibile con il motivo. "Regge" prova la
+  premessa (i due importi ci sono e differiscono; la data c'è; l'alternativa non sciolta è letterale), NON che sia un
+  difetto. Unica regola di verdetto: una condanna con proposizione smentita va a lettura umana.
+- Collegati come annotazione la contraddizione ancorata (calcoli senza prova strutturata) e l'oracolo legale (norme
+  citate: "non verificata" senza fonte ufficiale collegata, mai dalla memoria).
+- SAL preregistrato su Castelfranco (proposizioni non viste): precisione 7/7 (3 affermazioni distinte), 0 premesse
+  false confermate, 0 cambi di verdetto su quattro corse; copertura 21% < 30%: NON superato. La causa è la forma delle
+  proposizioni scritte dai ruoli; nessuna soglia ritoccata.
+
 ## P4 — SAL su Verona e Castelfranco Veneto: T3 NON superato
 - Catalogo P4-v3 (fissato prima delle estrazioni): per P1–P8, se manca la tabella dei parametri, si usa il Piano
   degli indicatori con la corrispondenza del DM 4/8/2023 tab. A1 (1.1, 2.8, 3.2, 10.3, 12.4, 13.1, 13.2+13.3,

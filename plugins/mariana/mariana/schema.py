@@ -226,6 +226,11 @@ class Finding:
     # non decide nessun verdetto. Una proposizione malformata viene scartata con un limite dichiarato.
     proposizione: Optional[dict] = None
 
+    # ---- P3: prova eseguita per tipo (record + una sola regola di verdetto) ----
+    # {esito: regge|smentita|non_eseguibile, motivo, contraddizione?, norme?}, scritta dal core (mariana.prove_tipo).
+    # Unico effetto sui verdetti: "smentita" porta una condanna a da_leggere.
+    prova_tipo: Optional[dict] = None
+
     # ---- competence / authority axis (1.14, record-only + gate) -------------
     # The THIRD member of the grounding family (after source_grade for negative
     # claims and verified_at_source for positive reputation claims). It guards a

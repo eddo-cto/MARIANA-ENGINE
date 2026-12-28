@@ -39,3 +39,5 @@
 3. Batteria con difetti e radici piantate per tarare B1, B2, B4, B5 e l'attivazione deep-causal.
 4. Distribuzioni nulle per B3, B8, B11.
 5. Ogni soglia tarata registra: valore, intervallo, batteria, data, identità del revisore.
+
+| P3 importo in frase | almeno 5 cifre o decimali per estrarre l'unico importo da una frase | fissato a priori (v1.1) | `prove_tipo._IMPORTO` |

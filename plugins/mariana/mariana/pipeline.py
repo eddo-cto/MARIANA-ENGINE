@@ -115,6 +115,11 @@ def discipline(payload: dict, *, attested_identity: str | None = None, _probe: b
         if _dg:
             ledger.flags.append(f"DIFESE NON ANCORATE ({len(_dg)}): {', '.join(_dg)} — 'regge' solo per una difesa senza "
                                 f"citazione letterale (defense.evidence): instradati a lettura umana.")
+        from .prove_tipo import enforce_prove_tipo   # P3: prova eseguita per tipo (coerenza, temporale, presenza)
+        _pt = enforce_prove_tipo(ledger.findings, src_text)
+        if _pt:
+            ledger.flags.append(f"PROVA SMENTITA ({len(_pt)}): {', '.join(_pt)} — la proposizione del rilievo è "
+                                f"contraddetta dal testo o da sé stessa: condanna instradata a lettura umana.")
         stamp_evidence_spans(ledger.findings, src_text)   # record-only: clickable-citation byte spans (1.13)
     # duplicati tra ruoli: fusi DOPO tutte le porte di verdetto, con la regola D3 (PREREG dup1, prova reale)
     ledger.flags.extend(risolvi_duplicati(ledger, _gruppi_dup, ledger.roles_blind))

@@ -1,0 +1,106 @@
+"""P3: prove eseguibili per tipo (coerenza, temporale, presenza)."""
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from mariana.prove_tipo import esegui, enforce_prove_tipo  # noqa: E402
+
+TESTO = ("[pagina 01]\nLa spesa corrente 2021 è di 300.175.891,63.\nIl risultato è stato / non è stato adeguato.\n"
+         "Avanzo applicato dal 2019.\n[pagina 02]\nSpesa corrente 2021: 300.175.891,73. Approvato il 4 maggio 2023.\n")
+
+
+class TestCoerenza(unittest.TestCase):
+    def test_regge_due_valori_nelle_pagine(self):
+        e, m = esegui({"tipo": "coerenza", "valore_affermato": "300.175.891,63",
+                       "valore_atteso": "300.175.891,73", "luoghi": ["p.1", "p.2"]}, TESTO)
+        self.assertEqual(e, "regge")
+        self.assertIn("300.175.891,63", m)
+
+    def test_smentita_valori_uguali(self):
+        e, _ = esegui({"tipo": "coerenza", "valore_affermato": "1.000,00", "valore_atteso": "1000"}, TESTO)
+        self.assertEqual(e, "smentita")
+
+    def test_valore_calcolato_non_eseguibile(self):
+        e, _ = esegui({"tipo": "coerenza", "valore_affermato": "300.175.891,63",
+                       "valore_atteso": "999.999,99"}, TESTO)
+        self.assertEqual(e, "non_eseguibile")
+
+    def test_pagina_sbagliata_non_eseguibile(self):
+        e, _ = esegui({"tipo": "coerenza", "valore_affermato": "300.175.891,73",
+                       "valore_atteso": "300.175.891,63", "luoghi": ["p.2"]}, TESTO)
+        self.assertEqual(e, "non_eseguibile")
+
+    def test_unico_importo_in_frase(self):
+        e, _ = esegui({"tipo": "coerenza", "valore_affermato": "€ 300.175.891,63",
+                       "valore_atteso": "riconciliato con 300.175.891,73"}, TESTO)
+        self.assertEqual(e, "regge")
+
+    def test_numeri_piccoli_esclusi(self):
+        e, _ = esegui({"tipo": "coerenza", "valore_affermato": "14 caratteri",
+                       "valore_atteso": "15 caratteri"}, TESTO)
+        self.assertEqual(e, "non_eseguibile")
+
+
+class TestTemporaleEPresenza(unittest.TestCase):
+    def test_anno_regge(self):
+        e, _ = esegui({"tipo": "temporale", "valore_affermato": "2019", "valore_atteso": "2021"}, TESTO)
+        self.assertEqual(e, "regge")
+
+    def test_data_in_lettere_regge(self):
+        e, _ = esegui({"tipo": "temporale", "valore_affermato": "04/05/2023", "valore_atteso": "30/04/2023"}, TESTO)
+        self.assertEqual(e, "regge")
+
+    def test_date_uguali_smentita(self):
+        e, _ = esegui({"tipo": "temporale", "valore_affermato": "2021", "valore_atteso": "2021"}, TESTO)
+        self.assertEqual(e, "smentita")
+
+    def test_alternativa_non_sciolta(self):
+        e, _ = esegui({"tipo": "presenza", "valore_affermato": "è stato / non è stato"}, TESTO)
+        self.assertEqual(e, "regge")
+
+    def test_assenza_generica_non_dimostrabile(self):
+        e, _ = esegui({"tipo": "presenza", "valore_affermato": None, "valore_atteso": "importo"}, TESTO)
+        self.assertEqual(e, "non_eseguibile")
+
+    def test_tipo_senza_prova(self):
+        self.assertIsNone(esegui({"tipo": "norma"}, TESTO))
+        self.assertIsNone(esegui(None, TESTO))
+
+
+class TestNelCore(unittest.TestCase):
+    def _f(self, prop, verdict):
+        from mariana.schema import Verdict
+        class A:  # accusa minima
+            evidence = ""
+            execution = None
+        class F:
+            pass
+        f = F()
+        f.id, f.proposizione, f.accusation, f.declared_limit = "x1", prop, A(), ""
+        f.authority_cited, f.verdict = None, getattr(Verdict, verdict)
+        return f
+
+    def test_smentita_porta_a_da_leggere(self):
+        from mariana.schema import Verdict
+        f = self._f({"tipo": "coerenza", "valore_affermato": "5,00", "valore_atteso": "5"}, "ARTIFACT_DEFECTIVE")
+        self.assertEqual(enforce_prove_tipo([f], TESTO), ["x1"])
+        self.assertEqual(f.verdict, Verdict.NEEDS_READING)
+        self.assertIn("PROVA SMENTITA", f.declared_limit)
+
+    def test_regge_non_cambia_verdetto(self):
+        from mariana.schema import Verdict
+        f = self._f({"tipo": "temporale", "valore_affermato": "2019", "valore_atteso": "2021"}, "ARTIFACT_DEFECTIVE")
+        self.assertEqual(enforce_prove_tipo([f], TESTO), [])
+        self.assertEqual(f.verdict, Verdict.ARTIFACT_DEFECTIVE)
+        self.assertEqual(f.prova_tipo["esito"], "regge")
+
+    def test_norme_annotate_non_verificate(self):
+        f = self._f({"tipo": "norma", "fonte_regola": "art. 239 d.lgs. n. 267/2000"}, "ARTIFACT_DEFECTIVE")
+        enforce_prove_tipo([f], TESTO)
+        self.assertEqual(f.prova_tipo["norme"][0]["stato"], "non_verificata")
+
+
+if __name__ == "__main__":
+    unittest.main()

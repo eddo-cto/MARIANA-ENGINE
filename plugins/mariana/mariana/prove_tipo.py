@@ -1,0 +1,204 @@
+"""Mariana — P3: prove eseguibili per tipo di proposizione (coerenza, temporale, presenza).
+
+Il codice controlla sul testo ciò che il rilievo afferma nella sua `proposizione` (P2) e annota la prova:
+  "regge"          il testo conferma l'affermazione del rilievo;
+  "smentita"       il testo (o la proposizione stessa) la contraddice;
+  "non_eseguibile" la forma non è controllabile in modo deterministico (con il motivo).
+Regole v1, preregistrate (calibrazioni private, PREREG_P3):
+  coerenza   due numeri singoli (affermato, atteso): uguali -> smentita; diversi e entrambi nel testo (nelle pagine
+             dichiarate, se il testo ha marcatori di pagina) -> regge; altrimenti non_eseguibile.
+  temporale  due date o anni: uguali -> smentita; diversi e l'affermato nel testo (pagine dichiarate) -> regge.
+  presenza   solo l'alternativa non sciolta "x/y" citata letteralmente -> regge; l'assenza generica non si dimostra.
+Effetto sui verdetti (v1): solo "smentita" porta una condanna a da_leggere. "regge" è un'annotazione.
+Stdlib; nessuna chiamata a modelli."""
+from __future__ import annotations
+
+import re
+from datetime import date
+
+from .grounding import normalize
+from .prove import numeri_testo
+from . import proposizione as P
+
+_PAG = re.compile(r"\[pagina\s*(\d+)\]", re.I)
+_DATA = re.compile(r"\b(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})\b")
+_ANNO = re.compile(r"^\s*((?:19|20)\d{2})\s*$")
+_MESI = {m: i + 1 for i, m in enumerate(["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio",
+                                          "agosto", "settembre", "ottobre", "novembre", "dicembre"])}
+_DATA_L = re.compile(r"\b(\d{1,2})\s+(" + "|".join(_MESI) + r")\s+(\d{4})\b", re.I)
+_ALTERNATIVA = re.compile(r"^\s*[^\W\d_][\w ']{0,40}/[\w ']{1,40}\s*$")
+
+
+def _pagine_testo(source: str) -> dict:
+    """{numero di pagina: testo della pagina} se il testo ha marcatori [pagina NN]; altrimenti {}."""
+    marks = list(_PAG.finditer(source or ""))
+    out = {}
+    for i, m in enumerate(marks):
+        fine = marks[i + 1].start() if i + 1 < len(marks) else len(source)
+        out.setdefault(int(m.group(1)), "")
+        out[int(m.group(1))] += source[m.end():fine]
+    return out
+
+
+def _dichiarate(prop: dict) -> set:
+    return {int(x) for x in P.pagine(prop)}
+
+
+def _ambito(source: str, prop: dict):
+    """Testo su cui cercare: le pagine dichiarate se il testo è marcato e il rilievo le dichiara; altrimenti tutto.
+    Restituisce (testo, vincolato_alle_pagine)."""
+    pag = _pagine_testo(source)
+    dich = _dichiarate(prop)
+    if pag and dich and any(d in pag for d in dich):
+        return "".join(pag[d] for d in sorted(dich) if d in pag), True
+    return source, False
+
+
+def _numero_nel(x: float, text: str) -> bool:
+    return round(x, 9) in numeri_testo(text) or round(abs(x), 9) in numeri_testo(text)
+
+
+def _data(v):
+    """date | ('anno', int) | None."""
+    s = P._testo(v) if v is not None else ""
+    m = _DATA.search(s)
+    if m:
+        try:
+            return date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
+        except ValueError:
+            return None
+    m = _DATA_L.search(s)
+    if m:
+        try:
+            return date(int(m.group(3)), _MESI[m.group(2).lower()], int(m.group(1)))
+        except ValueError:
+            return None
+    m = _ANNO.match(s)
+    return ("anno", int(m.group(1))) if m else None
+
+
+def _data_nel(d, text: str) -> bool:
+    if isinstance(d, tuple):
+        return float(d[1]) in numeri_testo(text)
+    for m in _DATA.finditer(text):
+        try:
+            if date(int(m.group(3)), int(m.group(2)), int(m.group(1))) == d:
+                return True
+        except ValueError:
+            pass
+    for m in _DATA_L.finditer(text):
+        try:
+            if date(int(m.group(3)), _MESI[m.group(2).lower()], int(m.group(1))) == d:
+                return True
+        except ValueError:
+            pass
+    return False
+
+
+_IMPORTO = re.compile(r"-?\d{1,3}(?:\.\d{3})+(?:,\d+)?|-?\d+,\d+|-?\d{5,}")
+
+
+def _importo(v):
+    """v1.1 (preregistrata dopo lo sviluppo su Verona, prima del SAL): un numero singolo, oppure l'UNICO importo
+    (decimali o almeno 5 cifre) contenuto in una frase. Numeri piccoli esclusi (es. "14 caratteri")."""
+    n = P.numero(v)
+    if n is not None:
+        return n
+    toks = _IMPORTO.findall(P._testo(v) if v is not None else "")
+    return P.numero(toks[0]) if len(toks) == 1 else None
+
+
+def _f(x: float) -> str:
+    s = f"{x:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    return s[:-3] if s.endswith(",00") else s
+
+
+def prova_coerenza(prop: dict, source: str):
+    a, b = _importo(prop.get("valore_affermato")), _importo(prop.get("valore_atteso"))
+    if a is None or b is None:
+        return "non_eseguibile", "affermato e atteso non sono due importi singoli"
+    if a == b:
+        return "smentita", f"affermato e atteso coincidono ({_f(a)}): nessuna incoerenza"
+    testo, vincolo = _ambito(source, prop)
+    dove = "nelle pagine dichiarate" if vincolo else "nel testo"
+    manca = [x for x in (a, b) if not _numero_nel(x, testo)]
+    if manca:
+        return "non_eseguibile", f"{', '.join(_f(x) for x in manca)} non compare {dove} (forse un valore calcolato)"
+    return "regge", f"{_f(a)} e {_f(b)} compaiono entrambi {dove} e sono diversi"
+
+
+def prova_temporale(prop: dict, source: str):
+    a, b = _data(prop.get("valore_affermato")), _data(prop.get("valore_atteso"))
+    if a is None or b is None:
+        return "non_eseguibile", "affermato e atteso non sono due date o due anni"
+    if type(a) is not type(b):
+        return "non_eseguibile", "una data e un anno: non confrontabili"
+    if a == b:
+        return "smentita", "affermato e atteso coincidono: nessuna incoerenza temporale"
+    testo, vincolo = _ambito(source, prop)
+    if not _data_nel(a, testo):
+        return "non_eseguibile", "l'affermato non compare " + ("nelle pagine dichiarate" if vincolo else "nel testo")
+    return "regge", "l'affermato compare nel testo ed è diverso dall'atteso"
+
+
+def prova_presenza(prop: dict, source: str):
+    v = P._testo(prop.get("valore_affermato")) if prop.get("valore_affermato") is not None else ""
+    raw = str(prop.get("valore_affermato") or "")
+    if not raw or not _ALTERNATIVA.match(raw):
+        return "non_eseguibile", "l'assenza di un contenuto non si dimostra con il codice"
+    testo, vincolo = _ambito(source, prop)
+    if normalize(raw) in normalize(testo):
+        return "regge", f"l'alternativa non sciolta «{raw.strip()}» compare letterale nel testo"
+    return "non_eseguibile", "l'alternativa dichiarata non compare letterale " + (
+        "nelle pagine dichiarate" if vincolo else "nel testo")
+
+
+PROVE = {"coerenza": prova_coerenza, "temporale": prova_temporale, "presenza": prova_presenza}
+
+
+def esegui(prop, source: str):
+    """(esito, motivo) per una proposizione valida; None se il tipo non ha prova P3."""
+    if not isinstance(prop, dict):
+        return None
+    f = PROVE.get(prop.get("tipo"))
+    if f is None:
+        return None
+    try:
+        return f(prop, source or "")
+    except Exception as e:  # un rilievo malformato non deve far cadere il core
+        return "non_eseguibile", f"prova non eseguibile: {type(e).__name__}"
+
+
+def enforce_prove_tipo(findings: list, source_text: str) -> list:
+    """P3 nel core: annota la prova per tipo; una condanna la cui proposizione è smentita dal testo va a da_leggere.
+    Aggiunge (solo annotazione) la contraddizione ancorata per i calcoli senza prova strutturata e le norme citate
+    estratte dall'oracolo legale (senza fetcher ufficiale: 'non verificata', mai un'asserzione dalla memoria)."""
+    from .schema import Verdict
+    from .prove import contraddizione_ancorata
+    from .legal_oracle import extract_citations
+    CONDEMNING = (Verdict.ARTIFACT_DEFECTIVE, Verdict.REDUCED, Verdict.PENDING)
+    notes = []
+    for f in findings:
+        prop = getattr(f, "proposizione", None)
+        out = {}
+        r = esegui(prop, source_text)
+        if r is not None:
+            out["esito"], out["motivo"] = r
+        elif isinstance(prop, dict) and prop.get("tipo") == "calcolo" and not getattr(f.accusation, "execution", None):
+            ok, det = contraddizione_ancorata(getattr(f.accusation, "evidence", "") or "", source_text)
+            out["contraddizione"] = {"ancorata": bool(ok), "dettaglio": det}
+        fonti = " ".join(str(x) for x in ((prop or {}).get("fonte_regola") if isinstance(prop, dict) else None,
+                                         getattr(f, "authority_cited", None)) if x)
+        cit = extract_citations(fonti) if fonti else []
+        if cit:
+            out["norme"] = [{"citazione": c.raw, "stato": "non_verificata",
+                             "nota": "nessun fetcher ufficiale collegato"} for c in cit]
+        if not out:
+            continue
+        f.prova_tipo = out
+        if out.get("esito") == "smentita" and f.verdict in CONDEMNING:
+            f.verdict = Verdict.NEEDS_READING
+            f.declared_limit = ((f.declared_limit + " | ") if f.declared_limit else "") + \
+                "PROVA SMENTITA (P3): " + out["motivo"]
+            notes.append(f.id)
+    return notes
