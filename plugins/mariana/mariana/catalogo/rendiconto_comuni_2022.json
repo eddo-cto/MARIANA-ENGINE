@@ -1,0 +1,242 @@
+{
+  "id": "rendiconto_comuni_2022",
+  "versione": "P4-v2",
+  "ambito": "Relazione dell'organo di revisione sul rendiconto 2022 di un comune",
+  "fonti": {
+    "F1": "DM Interno-MEF 4 agosto 2023, all. A, tab. A1: parametri obiettivi dei comuni, triennio 2022-2024",
+    "F2": "Corte dei conti, Sezione delle autonomie, del. 8/SEZAUT/2023/INPR, linee guida e questionario sul rendiconto 2022",
+    "F3": "art. 204, c. 1, TUEL (limite agli interessi: 10% delle entrate correnti del penultimo anno)"
+  },
+  "input": {
+    "P1_valore": "valore del parametro P1 (incidenza spese rigide su entrate correnti, %) nella tabella dei parametri di deficitarietà",
+    "P2_valore": "valore del parametro P2 (incassi entrate proprie su previsioni definitive di parte corrente, %)",
+    "P3_valore": "valore del parametro P3 (anticipazioni chiuse solo contabilmente)",
+    "P4_valore": "valore del parametro P4 (sostenibilità debiti finanziari, %)",
+    "P5_valore": "valore del parametro P5 (sostenibilità disavanzo a carico dell'esercizio, %)",
+    "P6_valore": "valore del parametro P6 (debiti riconosciuti e finanziati, %)",
+    "P7_valore": "valore del parametro P7 (debiti in corso di riconoscimento e di finanziamento, %)",
+    "P8_valore": "valore del parametro P8 (effettiva capacità di riscossione sul totale delle entrate, %)",
+    "interessi_204": "interessi passivi considerati per il limite dell'art. 204 TUEL (euro)",
+    "entrate_204": "entrate correnti (primi tre titoli) del rendiconto del penultimo anno usate per il limite dell'art. 204 (euro)",
+    "acc_comp_tit1": "accertamenti di competenza del Titolo I (euro)",
+    "risc_comp_tit1": "riscossioni di competenza del Titolo I (euro)",
+    "acc_comp_tit3": "accertamenti di competenza del Titolo III (euro)",
+    "risc_comp_tit3": "riscossioni di competenza del Titolo III (euro)",
+    "res_attivi_fine": "residui attivi totali al 31/12 dell'esercizio (euro)",
+    "res_attivi_fine_prec": "residui attivi totali al 31/12 dell'esercizio precedente (euro)",
+    "fcde_rendiconto": "fondo crediti di dubbia esigibilità accantonato nel risultato di amministrazione (euro)",
+    "res_iniz_IMU": "LISTA: residui iniziali di IMU/TASI/ICI per anno di origine, nella tabella 'andamento della riscossione in conto residui' (una cella per colonna, ESCLUSA la colonna dell'anno di competenza)",
+    "risc_res_IMU": "LISTA: riscosso in conto residui di IMU/TASI/ICI per anno di origine, stessa tabella e stesse colonne (ESCLUSA la competenza)",
+    "res_iniz_TARI": "LISTA: residui iniziali di TARSU/TIA/TARI/TARES per anno di origine, nella tabella 'andamento della riscossione in conto residui' (una cella per colonna, ESCLUSA la colonna dell'anno di competenza)",
+    "risc_res_TARI": "LISTA: riscosso in conto residui di TARSU/TIA/TARI/TARES per anno di origine, stessa tabella e stesse colonne (ESCLUSA la competenza)",
+    "res_iniz_CDS": "LISTA: residui iniziali di sanzioni per violazioni del codice della strada per anno di origine, nella tabella 'andamento della riscossione in conto residui' (una cella per colonna, ESCLUSA la colonna dell'anno di competenza)",
+    "risc_res_CDS": "LISTA: riscosso in conto residui di sanzioni per violazioni del codice della strada per anno di origine, stessa tabella e stesse colonne (ESCLUSA la competenza)",
+    "res_iniz_FITTI": "LISTA: residui iniziali di fitti attivi e canoni patrimoniali per anno di origine, nella tabella 'andamento della riscossione in conto residui' (una cella per colonna, ESCLUSA la colonna dell'anno di competenza)",
+    "risc_res_FITTI": "LISTA: riscosso in conto residui di fitti attivi e canoni patrimoniali per anno di origine, stessa tabella e stesse colonne (ESCLUSA la competenza)"
+  },
+  "controlli": [
+    {
+      "id": "DM_P1",
+      "classe": "soglia",
+      "fonte": "F1",
+      "domanda": "Incidenza spese rigide su entrate correnti",
+      "formula": "P1_valore",
+      "op": ">",
+      "soglia": 48,
+      "unita": "%"
+    },
+    {
+      "id": "DM_P2",
+      "classe": "soglia",
+      "fonte": "F1",
+      "domanda": "Incassi entrate proprie su previsioni definitive di parte corrente",
+      "formula": "P2_valore",
+      "op": "<",
+      "soglia": 22,
+      "unita": "%"
+    },
+    {
+      "id": "DM_P3",
+      "classe": "soglia",
+      "fonte": "F1",
+      "domanda": "Anticipazioni chiuse solo contabilmente",
+      "formula": "P3_valore",
+      "op": ">",
+      "soglia": 0,
+      "unita": ""
+    },
+    {
+      "id": "DM_P4",
+      "classe": "soglia",
+      "fonte": "F1",
+      "domanda": "Sostenibilità debiti finanziari",
+      "formula": "P4_valore",
+      "op": ">",
+      "soglia": 16,
+      "unita": "%"
+    },
+    {
+      "id": "DM_P5",
+      "classe": "soglia",
+      "fonte": "F1",
+      "domanda": "Sostenibilità disavanzo a carico dell'esercizio",
+      "formula": "P5_valore",
+      "op": ">",
+      "soglia": 1.2,
+      "unita": "%"
+    },
+    {
+      "id": "DM_P6",
+      "classe": "soglia",
+      "fonte": "F1",
+      "domanda": "Debiti riconosciuti e finanziati",
+      "formula": "P6_valore",
+      "op": ">",
+      "soglia": 1,
+      "unita": "%"
+    },
+    {
+      "id": "DM_P7",
+      "classe": "soglia",
+      "fonte": "F1",
+      "domanda": "Debiti in corso di riconoscimento o di finanziamento",
+      "formula": "P7_valore",
+      "op": ">",
+      "soglia": 0.6,
+      "unita": "%"
+    },
+    {
+      "id": "DM_P8",
+      "classe": "soglia",
+      "fonte": "F1",
+      "domanda": "Effettiva capacità di riscossione sul totale delle entrate",
+      "formula": "P8_valore",
+      "op": "<",
+      "soglia": 47,
+      "unita": "%"
+    },
+    {
+      "id": "TUEL_204",
+      "classe": "soglia",
+      "fonte": "F3",
+      "domanda": "Interessi passivi su entrate correnti del penultimo anno",
+      "formula": "interessi_204 / entrate_204 * 100",
+      "op": ">",
+      "soglia": 10,
+      "unita": "%"
+    },
+    {
+      "id": "RISC_RES_IMU",
+      "classe": "indicatore",
+      "fonte": "F2",
+      "domanda": "Riscossione in conto residui di IMU/TASI/ICI (quinquennio, nessuna soglia ufficiale)",
+      "formula": "somma(risc_res_IMU) / somma(res_iniz_IMU) * 100",
+      "unita": "%"
+    },
+    {
+      "id": "RISC_RES_TARI",
+      "classe": "indicatore",
+      "fonte": "F2",
+      "domanda": "Riscossione in conto residui di TARSU/TIA/TARI/TARES (quinquennio, nessuna soglia ufficiale)",
+      "formula": "somma(risc_res_TARI) / somma(res_iniz_TARI) * 100",
+      "unita": "%"
+    },
+    {
+      "id": "RISC_RES_CDS",
+      "classe": "indicatore",
+      "fonte": "F2",
+      "domanda": "Riscossione in conto residui di sanzioni per violazioni del codice della strada (quinquennio, nessuna soglia ufficiale)",
+      "formula": "somma(risc_res_CDS) / somma(res_iniz_CDS) * 100",
+      "unita": "%"
+    },
+    {
+      "id": "RISC_RES_FITTI",
+      "classe": "indicatore",
+      "fonte": "F2",
+      "domanda": "Riscossione in conto residui di fitti attivi e canoni patrimoniali (quinquennio, nessuna soglia ufficiale)",
+      "formula": "somma(risc_res_FITTI) / somma(res_iniz_FITTI) * 100",
+      "unita": "%"
+    },
+    {
+      "id": "RISC_COMP_T1",
+      "classe": "indicatore",
+      "fonte": "F2",
+      "domanda": "Riscossione di competenza del Titolo I (nessuna soglia ufficiale)",
+      "formula": "risc_comp_tit1 / acc_comp_tit1 * 100",
+      "unita": "%"
+    },
+    {
+      "id": "RISC_COMP_T3",
+      "classe": "indicatore",
+      "fonte": "F2",
+      "domanda": "Riscossione di competenza del Titolo III (nessuna soglia ufficiale)",
+      "formula": "risc_comp_tit3 / acc_comp_tit3 * 100",
+      "unita": "%"
+    },
+    {
+      "id": "RES_VAR",
+      "classe": "indicatore",
+      "fonte": "F2",
+      "domanda": "Variazione dei residui attivi rispetto all'anno precedente (nessuna soglia ufficiale)",
+      "formula": "(res_attivi_fine - res_attivi_fine_prec) / res_attivi_fine_prec * 100",
+      "unita": "%"
+    },
+    {
+      "id": "FCDE_SU_RES",
+      "classe": "indicatore",
+      "fonte": "F2",
+      "domanda": "FCDE sui residui attivi (nessuna soglia ufficiale)",
+      "formula": "fcde_rendiconto / res_attivi_fine * 100",
+      "unita": "%"
+    },
+    {
+      "id": "Q_ASSEVERAZIONE",
+      "classe": "dichiarazione",
+      "fonte": "F2",
+      "domanda": "L'informativa sui debiti e crediti reciproci con gli organismi partecipati è corredata dalla doppia asseverazione per tutti gli organismi?",
+      "atteso": "si"
+    },
+    {
+      "id": "Q_CONCILIAZIONE",
+      "classe": "dichiarazione",
+      "fonte": "F2",
+      "domanda": "Si sono verificati casi di mancata conciliazione dei rapporti creditori e debitori con gli organismi partecipati?",
+      "atteso": "no"
+    },
+    {
+      "id": "Q_FONDO_PERDITE",
+      "classe": "dichiarazione",
+      "fonte": "F2",
+      "domanda": "Le quote accantonate al fondo perdite società partecipate sono indicate e dichiarate congrue rispetto ai risultati?",
+      "atteso": "si"
+    },
+    {
+      "id": "Q_RIACCERTAMENTO",
+      "classe": "dichiarazione",
+      "fonte": "F2",
+      "domanda": "L'ente ha effettuato il riaccertamento ordinario dei residui (art. 228 TUEL) e l'organo lo attesta?",
+      "atteso": "si"
+    },
+    {
+      "id": "Q_FCDE_METODO",
+      "classe": "dichiarazione",
+      "fonte": "F2",
+      "domanda": "L'organo ha verificato la regolarità della metodologia di calcolo del FCDE?",
+      "atteso": "si"
+    },
+    {
+      "id": "Q_RESIDUI_3ANNI",
+      "classe": "dichiarazione",
+      "fonte": "F2",
+      "domanda": "I crediti conservati tra i residui attivi da oltre tre anni dalla scadenza sono stati stralciati o motivati?",
+      "atteso": "si"
+    },
+    {
+      "id": "Q_COMPETENZA",
+      "classe": "dichiarazione",
+      "fonte": "F2",
+      "domanda": "L'ente ha conseguito un risultato di competenza non negativo (art. 1, c. 821, L. 145/2018)?",
+      "atteso": "si"
+    }
+  ]
+}

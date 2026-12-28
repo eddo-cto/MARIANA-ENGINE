@@ -1,5 +1,20 @@
 # Changelog — Mariana
 
+## P4: modello atteso con indicatori sull'ente (costruito; SAL IN ATTESA di casi nuovi)
+- `mariana/modello_atteso.py` + `mariana/catalogo/rendiconto_comuni_2022.json` + `scripts/modello_atteso.py`:
+  separa la domanda "il documento è corretto?" (ruoli e quadranti) da "che cosa dice il documento sull'ente?".
+  Ogni voce del catalogo ha una fonte pubblica: parametri di deficitarietà dei comuni 2022-2024 (DM 4/8/2023),
+  linee guida e questionario della Corte sul rendiconto 2022 (8/SEZAUT/2023/INPR), limite dell'art. 204 TUEL.
+- Tre classi decise dal codice: soglia ufficiale (superata/rispettata), indicatore senza soglia ufficiale (valore
+  "da valutare" al professionista, mai condannato: nessuna soglia inventata), dichiarazione dovuta dal questionario
+  (conforme/difforme rispetto alla risposta attesa, non sciolta, assente).
+- Input estratti due volte in modo indipendente; un numero entra solo se le estrazioni concordano e compare nel testo;
+  le somme le fa il codice. Ciò che non si può calcolare è "non calcolabile" con il motivo.
+- Referto: riquadro in prima pagina e tabella con fonti, fuori dai quattro gruppi; non tocca nessun verdetto.
+- Prova di funzionamento su Rimini 2022 (contaminata: la chiave era nota, non vale come SAL): ha mostrato che la
+  relazione segue la tabella del questionario per entrata e anno di origine, non per titolo; catalogo v2 con input a
+  lista. SAL preregistrato da fare su almeno due comuni nuovi con deliberazione della Corte.
+
 ## P2: il rilievo come proposizione strutturata (SAL superato al secondo giro)
 - `mariana/proposizione.py` (deterministico): campo facoltativo `proposizione` = {tipo, oggetto, valore_affermato,
   altri_valori, valore_atteso, regola, fonte_regola, luoghi, conseguenza}. Validato al caricamento; se malformato

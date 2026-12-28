@@ -323,7 +323,48 @@ def _gruppi(ledger: dict) -> dict:
     return g
 
 
-def genera_html(ledger: dict, governor: str = "", titolo: str | None = None, riservato: bool = True) -> str:
+ESITO_ENTE_IT = {"superata": "soglia superata", "rispettata": "entro la soglia", "da_valutare": "da valutare (nessuna soglia ufficiale)",
+                 "conforme": "risposta conforme", "difforme": "risposta difforme", "non_sciolta": "risposta non sciolta",
+                 "assente": "risposta assente", "non_calcolabile": "non calcolabile"}
+
+
+def riquadro_ente(ind: dict) -> str:
+    """P4: sintesi in prima pagina di ciò che il documento dice sull'ente. Separata dai quadranti dei difetti."""
+    from collections import Counter
+    c = Counter(e["esito"] for e in ind.get("esiti", []))
+    allerta = c["superata"] + c["difforme"] + c["non_sciolta"] + c["assente"]
+    return (f"<h2>Cosa dice il documento sull'ente</h2><div class='nota'>Questa parte è separata dai quattro gruppi: non "
+            f"riguarda errori del documento ma il rischio finanziario dell'ente e le dichiarazioni dovute. "
+            f"<b>{c['superata']}</b> soglie ufficiali superate, <b>{c['da_valutare']}</b> indicatori da valutare (senza soglia "
+            f"ufficiale), <b>{c['difforme'] + c['non_sciolta'] + c['assente']}</b> dichiarazioni dovute difformi, non sciolte o "
+            f"assenti, <b>{c['non_calcolabile']}</b> controlli non calcolabili. Dettaglio e fonti a pagina 2.</div>"
+            if ind.get("esiti") else "")
+
+
+def sezione_ente(ind: dict) -> str:
+    ordine = {"superata": 0, "difforme": 1, "non_sciolta": 2, "assente": 3, "da_valutare": 4, "non_calcolabile": 5,
+              "rispettata": 6, "conforme": 7}
+    righe = sorted(ind.get("esiti", []), key=lambda e: (ordine.get(e["esito"], 9), e["id"]))
+    p = [f"<h2>Indicatori sull'ente — catalogo {_e(ind.get('catalogo'))} {_e(ind.get('versione'))}</h2>",
+         "<p>Calcolati dal codice su input estratti due volte in modo indipendente e ritrovati nel testo. Il codice confronta "
+         "solo con soglie ufficiali; gli indicatori senza soglia vanno valutati dal professionista.</p>",
+         "<table><tr><th>Controllo</th><th>Esito</th><th>Valore</th><th>Soglia</th><th>Dove</th><th>Fonte</th></tr>"]
+    for e in righe:
+        val = f"{e['valore']:.2f} {e.get('unita', '')}" if "valore" in e else ""
+        dove = ", ".join(sorted({str(v.get("pagina")) for v in (e.get("input") or {}).values() if v.get("pagina")})) \
+            or str(e.get("pagina") or "")
+        p.append(f"<tr><td>{_e(e['domanda'])}</td><td>{_e(ESITO_ENTE_IT.get(e['esito'], e['esito']))}<br><small>"
+                 f"{_e(e.get('motivo', ''))}</small></td><td>{_e(val)}</td><td>{_e(e.get('soglia', ''))}</td>"
+                 f"<td>{_e(dove)}</td><td><small>{_e(e['fonte'])}</small></td></tr>")
+    p.append("</table>")
+    if ind.get("input_scartati"):
+        p.append("<p><small>Input non usati: " + _e("; ".join(f"{k}: {v}" for k, v in ind["input_scartati"].items()))
+                 + "</small></p>")
+    return "".join(p)
+
+
+def genera_html(ledger: dict, governor: str = "", titolo: str | None = None, riservato: bool = True,
+                indicatori: dict | None = None) -> str:
     """HTML autonomo del referto. Fallisce se il manifesto non passa referto_guard."""
     violazioni = check_referto_consistency(ledger, manifesto(ledger))
     if violazioni:
@@ -349,8 +390,12 @@ def genera_html(ledger: dict, governor: str = "", titolo: str | None = None, ris
     p.append(f"<div class='meta'>{'RISERVATO · ' if riservato else ''}ledger del {_e(_data(ledger.get('created_at')))} · "
              f"impronta {_e(str(ledger.get('content_digest', ''))[:16])} · regole quadranti {QUADRANTI_V}</div>")
     p.append(prima_pagina(ledger, s, _gruppi(ledger), gov))
+    if indicatori:
+        p.append(riquadro_ente(indicatori))
     p.append("</section>")
     p.append(dettagli_tecnici(ledger, gov))
+    if indicatori:
+        p.append(sezione_ente(indicatori))
 
     vivi = _vivi(ledger)
     gruppi = {k: [] for k in Q}

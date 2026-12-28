@@ -24,11 +24,13 @@ def main():
     ap.add_argument("--governor", default="")
     ap.add_argument("--titolo", default=None)
     ap.add_argument("--pdf", action="store_true")
+    ap.add_argument("--indicatori", default=None, help="esiti del modello atteso (P4), da scripts/modello_atteso.py")
     ap.add_argument("--pubblico", action="store_true", help="non stampa la dicitura RISERVATO")
     a = ap.parse_args()
     ledger = json.load(open(a.ledger, encoding="utf-8"))
     gov = open(a.governor, encoding="utf-8").read() if a.governor else ""
-    h = genera_html(ledger, governor=gov, titolo=a.titolo, riservato=not a.pubblico)
+    ind = json.load(open(a.indicatori, encoding="utf-8")) if a.indicatori else None
+    h = genera_html(ledger, governor=gov, titolo=a.titolo, riservato=not a.pubblico, indicatori=ind)
     open(a.out, "w", encoding="utf-8").write(h)
     print("referto:", a.out)
     if a.pdf:
