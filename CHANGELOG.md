@@ -259,3 +259,6 @@ Prima versione, derivata da Adversarial Audit Engine 1.20.0 (storico in docs/CHA
   8. origini a due livelli (copie verificate dal testo / ipotizzate dall'origine dichiarata);
   9. --schema non scrive più il marcatore dentro il repository del motore (il gancio di arresto resta intatto).
   Un test della vecchia regola sul deep_causal è stato aggiornato: ora la dichiarazione richiede le radici.
+
+### P5 — SAL tentativo 4 (28/12/2026): non superato
+Lotto nuovo di 4 rendiconti di enti di tipo diverso (due regioni, una regione a statuto speciale, un ente strumentale provinciale), errori piantati da agenti ciechi al codice, chiavi rivedute da un revisore cieco (25% escluse, al limite). Insieme delle conseguenze esatto 97%, nessuna conseguenza indicata a torto, classe giusta 100% dei decisi, nessuna conseguenza inventata su tabelle integre. Non superato perché i casi non decidibili sono 23% contro una soglia del 15%: refusi su voci presenti solo nelle identità di controllo e un caso senza origine dichiarata. Soglie invariate. Contatore: 4 tentativi, 0 superati.
