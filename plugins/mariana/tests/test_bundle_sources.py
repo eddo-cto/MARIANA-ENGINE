@@ -81,12 +81,67 @@ class TestExtractAndCli(unittest.TestCase):
         self.assertIn("evidence_base: uno, due", content)
 
     def test_cli_explicit_ids(self):
-        a = self._w("x.txt", "A")
-        b = self._w("y.txt", "B")
+        a = self._w("x.txt", "documento A")  # R4: una sola lettera e' "quasi assente"
+        b = self._w("y.txt", "documento B")
         out = os.path.join(self.tmp, "o.md")
         bs.main(["-o", out, "--id", "bilancio_2025=" + a, "--id", "visura_2026=" + b])
         content = open(out, encoding="utf-8").read()
         self.assertIn("evidence_base: bilancio_2025, visura_2026", content)
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+class TestLeggibilita(unittest.TestCase):
+    """R4: il fascicolo non accetta in silenzio un testo estratto illeggibile."""
+    GUASTO = ('!"   #$  %  &&& $ %  $\'  (( (  )( (\n' * 40)          # font senza mappa Unicode
+    PROSA = "Il dirigente determina di aggiornare i valori unitari delle aree. " * 10
+    TABELLA = "\n".join(f"Zona {c} | € 2.{i}50,00 | 1,3 | € 3.{i}00,00" for i, c in enumerate("BCDER"))
+
+    def test_testo_guasto_illeggibile(self):
+        self.assertEqual(bs.leggibilita(self.GUASTO)[0], "illeggibile")
+
+    def test_scansione_vuota_illeggibile(self):
+        self.assertEqual(bs.leggibilita("\n\x0c\n")[0], "illeggibile")
+        self.assertEqual(bs.leggibilita("\n1\n\x0c2\n")[0], "illeggibile")   # solo numeri di pagina
+
+    def test_testo_corto_con_parole_ok(self):
+        self.assertEqual(bs.leggibilita("prezzo 250000")[0], "ok")
+
+    def test_prosa_e_tabella_ok(self):
+        self.assertEqual(bs.leggibilita(self.PROSA), ("ok", ""))
+        self.assertEqual(bs.leggibilita(self.TABELLA)[0], "ok")
+
+    def test_csv_solo_numerico_non_bloccato(self):
+        csv = "\n".join(f"{i},{i * 3.5:.2f},{i * 7}" for i in range(100))
+        self.assertEqual(bs.leggibilita(csv)[0], "ok")
+
+    def test_legatura_solo_sospetto(self):
+        stato, motivo = bs.leggibilita(self.PROSA + " Lungomare G. Di Vi1orio")
+        self.assertEqual(stato, "sospetto")
+        self.assertIn("i1o", motivo)
+
+    def test_manifesto_dichiara_stato(self):
+        md, _ = bs.make_bundle([("a", "a.txt", self.PROSA), ("b", "b.txt", self.GUASTO)])
+        self.assertIn("| leggibilità |", md)
+        self.assertIn("ILLEGGIBILE:", md)
+
+    def _cli(self, extra):
+        d = tempfile.mkdtemp()
+        p1, p2, out = (os.path.join(d, n) for n in ("ok.txt", "guasto.txt", "out.md"))
+        open(p1, "w", encoding="utf-8").write(self.PROSA)
+        open(p2, "w", encoding="utf-8").write(self.GUASTO)
+        import contextlib, io
+        with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+            rc = bs.main(["-o", out, p1, p2] + extra)
+        return rc, os.path.exists(out)
+
+    def test_cli_blocca_illeggibili(self):
+        self.assertEqual(self._cli([]), (3, False))
+
+    def test_cli_consente_dichiarando(self):
+        self.assertEqual(self._cli(["--consenti-illeggibili"]), (0, True))
 
 
 if __name__ == "__main__":

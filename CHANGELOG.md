@@ -1,5 +1,17 @@
 # Changelog — Mariana
 
+## R4: porta di leggibilità nel fascicolo
+- `bundle_sources.leggibilita`: un testo estratto è ILLEGGIBILE se è quasi assente (meno di 20 caratteri e meno di 4
+  lettere: scansione) o se ha meno del 15% di lettere e meno del 50% di cifre (font senza mappa Unicode). Il CLI non
+  scrive il fascicolo (exit 3) salvo `--consenti-illeggibili`, che lo dichiara nel manifesto. Le legature rotte
+  ('Vi1orio') danno solo un avviso e lo stato 'sospetto'. Il manifesto ha una colonna "leggibilità".
+- Origine: caso Rimini del 28/12. Due PDF illeggibili sono entrati nel fascicolo perché ne avevo controllato solo la
+  lunghezza; se ne sono accorti i ruoli, non il codice. Soglie messe nel vuoto tra 7 testi guasti (lettere ≤ 2%,
+  cifre ≤ 15%, o vuoti) e 22 leggibili (lettere ≥ 44%; CSV numerico: cifre 79%). Base piccola: soglie censite come
+  non calibrate. Sui PDF reali del caso la porta blocca i 4 guasti e passa gli altri.
+- Test: 9 nuovi. Un test esistente usava come documenti finti le singole lettere "A" e "B", che la porta giudica
+  "quasi assenti": cambiato il contenuto in "documento A/B" (il test verifica gli id, non la leggibilità).
+
 ## Referto: prima pagina scelta con A/B cieco
 - Due giri preregistrati con lettori ciechi (calibrazioni/abvis/ESITI.md). Vince "numeri grandi in linguaggio semplice":
   quattro riquadri con numero, "N su T punti (P%)", una frase senza gergo per gruppo, barra della divisione, elenchi

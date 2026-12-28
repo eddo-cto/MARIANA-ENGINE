@@ -22,6 +22,11 @@ Usage:
   bundle_sources.py -o out.md --id bilancio_2025=bil.pdf --id visura_2026=vis.pdf
   bundle_sources.py <file1> <file2>            # writes ./audit_input.md, prints evidence_base
 
+Readability gate (R4): every extracted text is checked (see `leggibilita`). An illegible text
+(near-empty scan, or a font with no Unicode map) stops the bundle with exit 3, unless
+--consenti-illeggibili is passed, in which case the manifest marks it ILLEGGIBILE. Ligature
+artefacts ('Vi1orio') only raise a warning and mark the document 'sospetto'.
+
 Text is read directly for .txt/.md/.json/.csv; PDFs are extracted with `pdftotext -layout`
 when available, otherwise the file is reported so you can supply its text form. stdlib only.
 """
@@ -67,6 +72,42 @@ def extract_text(path: str) -> str:
     return raw.decode("utf-8", errors="replace")
 
 
+# --- Leggibilita' del testo estratto (R4, 2026-12-28) -------------------------------------------
+# Origine: caso Rimini 2026-12-28. Due PDF con font senza mappa Unicode davano un testo lungo ma
+# fatto solo di simboli ('!"#$%&...'); il fascicolo e' stato costruito controllando la sola
+# lunghezza, e l'errore l'hanno visto i ruoli, non il codice. Misure su 18 PDF reali piu' 11 testi:
+#   illeggibili: lettere <= 0,023 dei caratteri non spazio, cifre <= 0,147 (4 file) o testo vuoto (3 scansioni)
+#   leggibili:   lettere >= 0,443 (tabelle numeriche comprese); CSV solo numerico: lettere 0, cifre 0,786
+# Soglie scelte nel vuoto tra i due gruppi: SOGLIA_LETTERE 0,15 e SOGLIA_CIFRE 0,50. Base piccola
+# (29 testi, 1 caso): soglie da ritarare su altri casi, censite tra i parametri non calibrati.
+MIN_CARATTERI = 20
+MIN_LETTERE = 4      # un testo corto ma con parole ('prezzo 250000') resta leggibile
+SOGLIA_LETTERE = 0.15
+SOGLIA_CIFRE = 0.50
+_LEGATURA = re.compile(r"[a-zà-ù][17][a-zà-ù]")
+
+
+def leggibilita(text: str) -> tuple[str, str]:
+    """Stato del testo estratto: ('ok'|'sospetto'|'illeggibile', motivo). Puro e deterministico.
+    'illeggibile' blocca il fascicolo nel CLI; 'sospetto' (artefatti di legatura tipo 'Vi1orio')
+    e' solo un avviso: le citazioni letterali erediterebbero il difetto dell'estrazione."""
+    ns = [c for c in text if not c.isspace()]
+    n_lettere = sum(c.isalpha() for c in ns)
+    if len(ns) < MIN_CARATTERI and n_lettere < MIN_LETTERE:
+        return "illeggibile", (f"testo quasi assente ({len(ns)} caratteri, {n_lettere} lettere): "
+                               "probabile scansione, serve OCR o trascrizione")
+    lettere = sum(c.isalpha() for c in ns) / len(ns)
+    cifre = sum(c.isdigit() for c in ns) / len(ns)
+    if lettere < SOGLIA_LETTERE and cifre < SOGLIA_CIFRE:
+        return "illeggibile", (f"lettere {lettere:.0%}, cifre {cifre:.0%} dei caratteri: testo "
+                               "non decodificabile (font senza mappa), serve OCR o trascrizione")
+    leg = _LEGATURA.findall(text)
+    if leg:
+        return "sospetto", (f"{len(leg)} possibili artefatti di legatura (es. '{leg[0]}'): "
+                            "verificare le parole sul documento")
+    return "ok", ""
+
+
 def _which(name: str) -> str | None:
     for d in os.environ.get("PATH", "").split(os.pathsep):
         cand = os.path.join(d, name)
@@ -106,11 +147,13 @@ def make_bundle(items: list[tuple[str, str, str]]) -> tuple[str, list[str]]:
     lines.append("")
     lines.append("## Manifesto delle fonti")
     lines.append("")
-    lines.append("| id (evidence_base) | documento | sha256 | caratteri |")
-    lines.append("|---|---|---|---|")
+    lines.append("| id (evidence_base) | documento | sha256 | caratteri | leggibilità |")
+    lines.append("|---|---|---|---|---|")
     for did, name, text in resolved:
         digest = hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
-        lines.append(f"| `{did}` | {name} | {digest} | {len(text)} |")
+        stato, motivo = leggibilita(text)
+        cella = stato if stato == "ok" else f"{stato.upper()}: {motivo}"
+        lines.append(f"| `{did}` | {name} | {digest} | {len(text)} | {cella} |")
     lines.append("")
     lines.append("> Ogni citazione verbatim proviene dalla sezione del rispettivo documento. "
                  "Dichiarare nel findings payload `evidence_base` con gli id qui sopra, `artifact_id` "
@@ -133,6 +176,7 @@ def main(argv: list[str] | None = None) -> int:
         print(__doc__)
         return 0 if argv else 2
     out_path = "audit_input.md"
+    consenti = False
     id_map: dict[str, str] = {}
     files: list[str] = []
     i = 0
@@ -140,6 +184,8 @@ def main(argv: list[str] | None = None) -> int:
         a = argv[i]
         if a in ("-o", "--out"):
             out_path = argv[i + 1]; i += 2; continue
+        if a == "--consenti-illeggibili":
+            consenti = True; i += 1; continue
         if a == "--id":
             k, _, v = argv[i + 1].partition("=")
             id_map[os.path.abspath(v)] = k
@@ -158,6 +204,20 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         did = id_map.get(os.path.abspath(f)) or _sanitize_id(os.path.splitext(os.path.basename(f))[0])
         items.append((did, os.path.basename(f), text))
+
+    illeggibili = []
+    for did, name, text in items:
+        stato, motivo = leggibilita(text)
+        if stato == "illeggibile":
+            illeggibili.append(f"{name}: {motivo}")
+        elif stato == "sospetto":
+            print(f"bundle_sources.py: AVVISO {name}: {motivo}", file=sys.stderr)
+    if illeggibili and not consenti:
+        print("bundle_sources.py: fascicolo NON scritto, documenti illeggibili:\n  "
+              + "\n  ".join(illeggibili)
+              + "\nPassare una versione testuale (OCR o trascrizione verificata) oppure, per "
+                "procedere dichiarandolo nel manifesto, --consenti-illeggibili.", file=sys.stderr)
+        return 3
 
     bundle, ids = make_bundle(items)
     with open(out_path, "w", encoding="utf-8") as fh:

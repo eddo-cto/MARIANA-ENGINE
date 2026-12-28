@@ -42,6 +42,9 @@ Thresholds: read `mariana/soglie.py`; a `NON_TARATA` threshold is cited as a hyp
 Full spec in `reference/commands/audit.md`; role prompts in `reference/agents/`.
 0. **Spec and sources.** Several documents → `python3 $SK/scripts/bundle_sources.py -o in.md ...`;
    `evidence_base` = manifest ids, `artifact_id` stable across passes.
+   The bundle refuses illegible extractions (exit 3: scanned page with no text, or a font with no Unicode map
+   giving only symbols): supply OCR or a verified transcription, never --consenti-illeggibili silently. A
+   'sospetto' warning (ligature artefacts like 'Vi1orio') means checking those words on the page first.
 1. **Triage** on `premises, inputs, mechanisms, outputs, boundary, interface`; justify every
    exclusion. Regulated domain → `domain_regulated: true` and `authority_cited` on normative findings.
 2. **Oracle**: facts with graded sources (1 primary … 9 undeclared), never verdicts. Code each load-bearing datum with

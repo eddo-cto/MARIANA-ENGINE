@@ -24,6 +24,7 @@
 | peso di contraddizione | evidence_pairing.py:64 | × 1,6 | ordina i passaggi da mostrare | registro solo; verificare che non cambi i verdetti |
 | etichette delle metriche di corsa | run_metrics.py:158–166 | 0,02 / 0,10 / 0,90 / 0,80 | etichette descrittive | registro solo |
 | pesi del modulo di scoperta | discovery.py:53–60 | 0,30 … 0,05; spostamento massimo 0,10 | ordina opportunità, non audit | fuori dal percorso dei verdetti |
+| soglie di leggibilità del fascicolo | scripts/bundle_sources.py (R4) | lettere < 15% e cifre < 50%; quasi assente < 20 caratteri e < 4 lettere | blocca il fascicolo | messe nel vuoto tra 7 testi guasti e 22 leggibili di un solo caso: da ritarare |
 | attivazione deep-causal per celle | layer_policy.py:42 | ≥ 2 rilievi nella stessa cella | attiva deep-causal | stessa curva di `DEEP_CAUSAL_MIN_FINDINGS` |
 
 ## C. Limiti strutturali osservati in questa sessione
