@@ -259,6 +259,8 @@ def enforce_prove_tipo(findings: list, source_text: str) -> list:
         r = esegui(prop, source_text, getattr(f.accusation, "text", "") or "")
         if r is not None:
             out["esito"], out["motivo"] = r
+            from .taratura_p3 import TARATURA_ID
+            out["taratura"] = TARATURA_ID
         elif isinstance(prop, dict) and prop.get("tipo") == "calcolo" and not getattr(f.accusation, "execution", None):
             ok, det = contraddizione_ancorata(getattr(f.accusation, "evidence", "") or "", source_text)
             out["contraddizione"] = {"ancorata": bool(ok), "dettaglio": det}

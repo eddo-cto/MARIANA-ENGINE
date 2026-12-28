@@ -26,6 +26,7 @@ import re
 import math
 from collections import Counter
 
+from .taratura_p3 import dichiarazione, nota_metodo
 from .rank_fonti import BASI, _wilson
 from .referto_guard import check_referto_consistency
 
@@ -280,6 +281,7 @@ def dettagli_tecnici(ledger: dict, gov: str) -> str:
 # ---------------------------------------------------------------- documento
 
 _CSS = """
+.p3{font-size:11px;color:#3a3a3a;border-left:3px solid #9a9a9a;padding-left:6px;margin-top:4px}
 body{font-family:Helvetica,Arial,sans-serif;color:#0b0b0b;max-width:940px;margin:24px auto;padding:0 16px;font-size:13px;line-height:1.45}
 h1{font-size:22px;margin:0 0 4px} h2{font-size:16px;margin:26px 0 8px;border-bottom:1px solid #e7e7e7;padding-bottom:4px}
 .meta{color:#4a4a4a;font-size:12px;margin-bottom:12px} .stato{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 14px}
@@ -300,6 +302,13 @@ th{font-weight:700;background:#fafafa} .tag{display:inline-block;border-radius:4
 .k .n{font-size:40px;font-weight:700} .k .l{font-size:13px;font-weight:700} .k .s{font-size:11.5px;color:#2a2a2a}
 .stati{font-size:12px;margin:14px 0 6px 16px;padding:0} .stati li{margin:2px 0} @media print{body{margin:0}}
 """
+
+
+def _dich_p3(f: dict) -> str:
+    """Dichiarazione tarata del controllo automatico P3, accanto al rilievo."""
+    prop = f.get("proposizione")
+    d = dichiarazione(f.get("prova_tipo"), prop.get("tipo") if isinstance(prop, dict) else None)
+    return f"<div class='p3'>{_e(d)}</div>" if d else ""
 
 
 def _tag(k: str) -> str:
@@ -423,7 +432,7 @@ def genera_html(ledger: dict, governor: str = "", titolo: str | None = None, ris
             p.append(f"<tr><td>{_e(f.get('id'))}</td><td>{_e(f.get('element'))}</td>"
                      f"<td>{_e(POSTA_IT.get(f.get('posta'), f.get('posta')))}</td>"
                      f"<td>{_e(VERDETTO_IT.get(f.get('verdict'), f.get('verdict')))}</td>"
-                     f"<td>{_e(_testo(f.get('accusation'))[:600])}</td><td>{_e(str(extra or '')[:500])}</td></tr>")
+                     f"<td>{_e(_testo(f.get('accusation'))[:600])}{_dich_p3(f)}</td><td>{_e(str(extra or '')[:500])}</td></tr>")
         p.append("</table>")
 
     sc = [f for f in ledger.get("findings", []) if f.get("action_state") == "deliberately_discarded"]
@@ -449,6 +458,8 @@ def genera_html(ledger: dict, governor: str = "", titolo: str | None = None, ris
              "2/295; sulla memoria del modello per tipo di fatto 1/58, 6/18, 23/31; misure fatte su Haiku). "
              "Si riporta il limite alto dell'intervallo al 95% della base più sfavorevole usata. Le difese senza codice "
              "fonte non sono tarate.</li>")
+    if any(isinstance(f.get("prova_tipo"), dict) and f["prova_tipo"].get("esito") for f in vivi):
+        p.append(f"<li>{_e(nota_metodo())}</li>")
     p.append("<li>Il referto passa la verifica deterministica referto_guard: nessun rilievo è presentato più grave o "
              "più solido di quanto dice il ledger, e nessuna causa comune è presentata come conclusione se non è "
              "'sostenuta'.</li>")

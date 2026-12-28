@@ -1,5 +1,12 @@
 # Changelog — Mariana
 
+## P3: taratura dichiarata nel referto (P3v4-T5)
+- Ogni controllo automatico eseguito porta accanto al rilievo che cosa ha verificato, quante volte è risultato
+  giusto sui rendiconti di enti nuovi (importi 18/20, date 11/13, termini 8/9; stima prudente al 95%), che cosa
+  non verifica, e che il verdetto non ne dipende. Nota di metodo con base, intervalli e soglia mancata (85% < 90%).
+- Base: tentativo n. 5 (due enti mai visti, giudice cieco). Su altri tipi di documento le cifre non sono misurate
+  e il referto lo dice. Modulo `mariana/taratura_p3.py`; il core marca ogni esito con `taratura`.
+
 ## P3 v4: etichette per importo — SAL NON superato al tentativo n. 5 (5 tentativi, 1 superato)
 - Proposizione: campo `etichette` (etichetta di riga o colonna come stampata, una per importo); la coerenza "regge" solo
   se ciascun importo compare accanto alla sua etichetta. Istruzioni ai ruoli aggiornate.

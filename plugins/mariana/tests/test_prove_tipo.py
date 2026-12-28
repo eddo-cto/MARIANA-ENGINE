@@ -164,3 +164,39 @@ class TestEtichetteV4(unittest.TestCase):
         e, _ = esegui({"tipo": "coerenza", "valore_affermato": "60.630.729,89", "valore_atteso": "26.835.686,23",
                        "etichette": ["totale", "importo"]}, self.T)
         self.assertEqual(e, "non_eseguibile")
+
+
+class TestTaraturaDichiarata(unittest.TestCase):
+    def test_regge_dichiara_base_e_limite(self):
+        from mariana.taratura_p3 import dichiarazione
+        d = dichiarazione({"esito": "regge", "taratura": "P3v4-T5"}, "coerenza")
+        self.assertIn("18 volte su 20", d)
+        self.assertIn("almeno 70%", d)
+        self.assertIn("rendiconti", d)
+        self.assertIn("Non controlla", d)
+        self.assertIn("verdetto non dipende", d)
+
+    def test_incoerente_senza_percentuale(self):
+        from mariana.taratura_p3 import dichiarazione
+        d = dichiarazione({"esito": "incoerente"}, "temporale")
+        self.assertIn("troppo pochi casi", d)
+        self.assertNotIn("%", d)
+
+    def test_nessun_esito_nessuna_frase(self):
+        from mariana.taratura_p3 import dichiarazione
+        self.assertIsNone(dichiarazione({"contraddizione": {"ancorata": True}}, "calcolo"))
+        self.assertIsNone(dichiarazione(None, None))
+
+    def test_numeri_coerenti(self):
+        from mariana.taratura_p3 import REGGE
+        tot = REGGE["tutti"]
+        self.assertEqual(sum(REGGE[t][0] for t in ("coerenza", "temporale", "presenza")), tot[0])
+        self.assertEqual(sum(REGGE[t][1] for t in ("coerenza", "temporale", "presenza")), tot[1])
+        for k, n, lo, hi in REGGE.values():
+            self.assertTrue(lo < k / n < hi)
+
+    def test_nota_metodo_dichiara_soglia_mancata(self):
+        from mariana.taratura_p3 import nota_metodo
+        n = nota_metodo()
+        self.assertIn("85%", n)
+        self.assertIn("non cambia nessun verdetto", n)
