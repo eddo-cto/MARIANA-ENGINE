@@ -31,6 +31,8 @@ IDENTITA = {
     "I13": ("W2", [(1, "W1"), (-1, "acc_tot"), (-1, "vinc_tot")], True),
     "I14": ("W3", [(1, "W2"), (-1, "var_acc")], True),
     "I15": ("A", [(1, "saldo_comp"), (1, "saldo_fpv"), (1, "saldo_res"), (1, "av_appl"), (1, "av_non_appl")], False),
+    "I12b": ("W1", [(1, "O1"), (1, "Z1")], False),   # variante: saldo attività finanziarie già in Z1 (addendum 8)
+    "I15b": ("A", [(1, "saldo_comp"), (1, "saldo_res"), (1, "av_appl"), (1, "av_non_appl")], False),   # riepilogo senza FPV
     "I16": ("acc_tot", [(1, "acc_c"), (1, "acc_k")], True),
     "I17": ("vinc_tot", [(1, "vinc_c"), (1, "vinc_k")], True),
     "I18": ("var_acc", [(1, "var_acc_c"), (1, "var_acc_k")], True),
@@ -117,8 +119,21 @@ ARCHI_LEGGE = {
     "pag_comp": {"cassa": [(-1, "rp_comp")], "competenza": [(-1, "saldo_comp"), (-1, "PARTE")]},
     "ra_comp": {"cassa": [(-1, "risc_comp")], "competenza": [(1, "saldo_comp"), (1, "PARTE")]},
     "rp_comp": {"cassa": [(-1, "pag_comp")], "competenza": [(-1, "saldo_comp"), (-1, "PARTE")]},
+    # addendum 8 (a): composizione <-> equilibri
+    # addendum 8b: verso la composizione solo se l'errore è nel dato di partenza ("composizione")
+    "acc_c": {"equilibri": [], "composizione": [(1, "B")]}, "acc_k": {"equilibri": [], "composizione": [(1, "B")]},
+    "var_acc_c": {"equilibri": [], "composizione": [(1, "B")]},
+    "var_acc_k": {"equilibri": [], "composizione": [(1, "B")]},
+    "vinc_c": {"equilibri": [], "composizione": [(1, "C")]}, "vinc_k": {"equilibri": [], "composizione": [(1, "C")]},
+    "B": {"pregresso": [], "bilancio": [(1, "PARTE_ACC")], "rendiconto": [(1, "PARTE_VAR")]},
+    "C": {"pregresso": [], "bilancio": [(1, "PARTE_VINC")]},
 }
-ORIGINE_PREDEFINITA = {"fpv_c": "_", "fpv_k": "_", "ra_res": "riaccertamento", "rp_res": "riaccertamento"}
+_PARTE = {"PARTE": ("O1", "Z1"), "PARTE_ACC": ("acc_c", "acc_k"), "PARTE_VAR": ("var_acc_c", "var_acc_k"),
+          "PARTE_VINC": ("vinc_c", "vinc_k")}
+ORIGINE_PREDEFINITA = {"fpv_c": "_", "fpv_k": "_", "ra_res": "riaccertamento", "rp_res": "riaccertamento",
+                       "acc_c": "equilibri", "acc_k": "equilibri", "var_acc_c": "equilibri", "var_acc_k": "equilibri",
+                       "vinc_c": "equilibri", "vinc_k": "equilibri",
+                       "B": "pregresso", "C": "pregresso"}
 _DERIVATO = {d: i for i, (d, _, pr) in IDENTITA.items() if pr}
 
 
@@ -132,10 +147,10 @@ def _archi(x: str, origine, parte):
         return None
     out = []
     for c, b in sc[o]:
-        if b == "PARTE":
+        if b in _PARTE:
             if parte not in ("corrente", "capitale"):
                 return None
-            b = "O1" if parte == "corrente" else "Z1"
+            b = _PARTE[b][0 if parte == "corrente" else 1]
         out.append((c, b))
     return out
 

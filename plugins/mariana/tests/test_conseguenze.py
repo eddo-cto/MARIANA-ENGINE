@@ -33,7 +33,8 @@ def base():
 
 class Grafo(unittest.TestCase):
     def test_base_coerente(self):
-        self.assertTrue(all(r["stato"] == "regge" for r in verifica(base()).values()))
+        r = verifica(base())
+        self.assertTrue(all(v["stato"] == "regge" for k, v in r.items() if k != "I15b"))   # I15b: variante senza FPV
 
     def test_refuso_locale(self):
         n = base(); vero = n["ra_res"]; n["ra_res"] = vero + D("90.00")
@@ -48,6 +49,31 @@ class Grafo(unittest.TestCase):
         self.assertEqual(r["classe"], "errore_propagato")
         self.assertEqual({c["nodo"] for c in r["conseguenze"]}, {"ra_tot", "A", "E", "saldo_res"})
         self.assertNotIn("av_non_appl", {c["nodo"] for c in r["conseguenze"]})   # I15 non propaga
+
+    def test_vincolate_equilibri_spostano_C_ed_E(self):   # addendum 8 (a)
+        n = base(); vero = n["vinc_c"]; d = D("5.00")
+        n["vinc_c"] += d; n["vinc_tot"] += d; n["C"] += d; n["E"] -= d
+        for k in ("O2", "O3", "W2", "W3"): n[k] -= d
+        r = analizza(n, "vinc_c", n["vinc_c"], vero, origine="composizione")
+        self.assertEqual({c["nodo"] for c in r["conseguenze"]}, {"vinc_tot", "C", "E", "O2", "O3", "W2", "W3"})
+
+    def test_vincolate_solo_equilibri(self):             # addendum 8b: predefinito
+        n = base(); vero = n["vinc_c"]; d = D("5.00")
+        n["vinc_c"] += d; n["vinc_tot"] += d
+        for k in ("O2", "O3", "W2", "W3"): n[k] -= d
+        r = analizza(n, "vinc_c", n["vinc_c"], vero)
+        self.assertEqual({c["nodo"] for c in r["conseguenze"]}, {"vinc_tot", "O2", "O3", "W2", "W3"})
+
+    def test_accantonata_in_sede_di_rendiconto(self):     # addendum 8 (a)
+        n = base(); vero = n["B"]; d = D("15.00")
+        n["B"] += d; n["E"] -= d; n["var_acc_c"] += d; n["var_acc"] += d; n["O3"] -= d; n["W3"] -= d
+        r = analizza(n, "B", n["B"], vero, origine="rendiconto", parte="corrente")
+        self.assertEqual({c["nodo"] for c in r["conseguenze"]}, {"E", "var_acc_c", "var_acc", "O3", "W3"})
+
+    def test_variante_regionale_W1(self):                # addendum 8 (b)
+        n = base(); n["saldo_pf"] = D("1000.00")        # già incluso in Z1: W1 stampato = O1 + Z1
+        vero = n["W1"]; n["W1"] += D("40.00")            # refuso
+        self.assertEqual(analizza(n, "W1", n["W1"], vero)["classe"], "refuso_locale")
 
     def test_accantonata_propaga_solo_su_E(self):
         n = base(); vero = n["B"]; n["B"] -= D("40.00"); n["E"] += D("40.00")

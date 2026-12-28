@@ -1,5 +1,15 @@
 # Changelog — Mariana
 
+## P5 v4: tentativo n. 3 non superato (88%, un criterio); correzioni prima del n. 4
+- Tentativo n. 3 (unione di comuni, due regioni, un'agenzia; piantatore di modello diverso): cifre a valle giuste 88%
+  (soglia 90%); classe 100%, indicate a torto 0%, cambi di segno 2/2, conseguenze inventate 0. Non superato.
+- v4: archi tra equilibri e composizione del risultato attivati dall'origine dichiarata (errore solo negli equilibri,
+  oppure nel dato che determina anche la parte accantonata o vincolata); origine anche per la parte accantonata e
+  vincolata (esercizi precedenti, stanziamento, accantonamento in sede di rendiconto); varianti di prospetto di solo
+  controllo (W1 senza saldo delle attività finanziarie già incluso nel conto capitale; conciliazione senza saldo FPV).
+- Banco del tentativo n. 4: un revisore cieco a P5 scarta prima della corsa le alterazioni contabilmente discutibili
+  (tentativo nullo se più del 25%); due modelli diversi piantano gli errori.
+
 ## P5 v3: tentativo n. 2 non superato (di poco); correzioni dichiarate prima del n. 3
 - Tentativo n. 2 (4 rendiconti nuovi): cifre a valle giuste 88% (soglia 90%), cambi di segno 3/4; indicate a torto 0%,
   non decisi 3%, classe 94%, conseguenze inventate 0. Non superato.
