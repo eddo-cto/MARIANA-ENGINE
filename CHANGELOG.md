@@ -1,5 +1,13 @@
 # Changelog — Mariana
 
+## P5: grafo deterministico delle conseguenze (codice; SAL in corso)
+- `mariana/conseguenze.py`: 18 identità dagli schemi di legge del rendiconto (prospetto del risultato di
+  amministrazione, composizione, verifica degli equilibri, conciliazione), ciascuna con un solo nodo derivato.
+  Dato un rilievo (voce, valore stampato, valore vero): classe refuso_locale / errore_propagato / non_decidibile,
+  cifre a valle da correggere, esiti di legge che cambiano segno (parte disponibile, W1–W3). Annotazione: nessun verdetto.
+- Formule controllate al centesimo su un rendiconto già visto (Rimini 2022), non su quelli di prova.
+- Test su un rendiconto sintetico (11). SAL pre-registrato: 8 documenti nuovi in due lotti sorteggiati.
+
 ## Referto: specchio di sintesi del tema
 - In cima al referto, prima dello schema visivo: oggetto, ente, tipo e data dell'atto, periodo, autore, domanda posta,
   documenti esaminati (dal manifesto del fascicolo, con impronte), documenti citati ma non forniti, aspetti controllati,
