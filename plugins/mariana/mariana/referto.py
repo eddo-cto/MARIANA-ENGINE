@@ -47,7 +47,7 @@ Q = {
     "rosso": {"nome": "Rilievi gravi", "fill": "#dc3c3d", "bg": "#fbe9e9", "ink": "#ffffff", "icona": "✕"},
     "bianco": {"nome": "Non valutabile", "fill": "#8a8a8a", "bg": "#ffffff", "ink": "#ffffff", "icona": "?"},
 }
-ORDINE = ["verde", "giallo", "bianco", "rosso"]  # posizioni: alto-sx, alto-dx, basso-sx, basso-dx
+ORDINE = ["verde", "rosso", "giallo", "bianco"]  # posizioni: alto-sx, alto-dx, basso-sx, basso-dx
 
 
 def _data(t) -> str:
@@ -240,6 +240,101 @@ def barra_soglia(s: dict) -> str:
             f'font-family="Helvetica, Arial, sans-serif">{"".join(parti)}</svg>')
 
 
+# ---------------------------------------------------------------- prima pagina leggibile (Q1, impaginazione v2)
+
+TITOLI = {"verde": "Regge alla verifica", "giallo": "Problemi minori", "rosso": "Problemi gravi",
+          "bianco": "Da verificare a mano"}
+SPIEGA = {"verde": "Punti messi alla prova che hanno retto, su un fatto citato dal documento.",
+          "giallo": "Difetti reali ma di gravità bassa o media.",
+          "rosso": "Difetti reali di gravità alta: vanno corretti per primi.",
+          "bianco": "Il motore non può decidere da solo: serve leggere la fonte o il parere di un esperto."}
+STATO_IT = {"BLOCKED_OPEN_ITEMS": "Audit non chiuso: restano punti aperti",
+            "EXTERNAL_REVIEW_PENDING": "Chiuso internamente: serve il revisore esterno",
+            "INVALID_RUN": "Corsa non valida: mancano passaggi obbligatori"}
+GOV_IT = {"NOT_INTERNALLY_VERIFIABLE": "non verificabile dall'interno",
+          "RELIABLE_WITH_RESERVATIONS": "affidabile con riserve"}
+
+
+def _puntini(lst: list, k: str) -> str:
+    """Un punto per rilievo; nel rosso e nel giallo il punto pieno è un difetto confermato, il cerchio vuoto uno
+    facile da correggere; nel bianco il pieno è 'da leggere', il vuoto 'conteso'. Ordinati per gravità."""
+    st = Q[k]
+    ordine = {"high": 0, "medium": 1, "low": 2}
+    lst = sorted(lst, key=lambda t: (ordine.get(t[0].get("posta"), 3), str(t[0].get("id"))))
+    r, passo, per_riga = 6, 16, 18
+    out = []
+    for i, (f, _) in enumerate(lst):
+        x = r + 2 + (i % per_riga) * passo
+        y = r + 2 + (i // per_riga) * passo
+        vuoto = f.get("verdict") in ("accusa_ridimensionata", "conteso")
+        fill = "none" if vuoto else st["fill"]
+        stroke = st["fill"]
+        if k == "bianco" and f.get("verdict") == "artefatto_regge":
+            fill, stroke = "#d6d6d6", "#d6d6d6"
+        out.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{fill}" stroke="{stroke}" stroke-width="2">'
+                   f'<title>{_e(f.get("id"))} · {_e(f.get("element"))}</title></circle>')
+    righe = max(1, math.ceil(len(lst) / per_riga))
+    h = righe * passo + 4
+    return f'<svg width="{per_riga * passo + 4}" height="{h}" role="img" aria-label="{len(lst)} rilievi">{"".join(out)}</svg>'
+
+
+def prima_pagina(ledger: dict, s: dict, gruppi: dict, gov: str) -> str:
+    q = s["quadranti"]
+    tot = s["totale"]
+    probl = q["giallo"]["n"] + q["rosso"]["n"]
+    frase = (f"Su {tot} punti controllati: <b>{q['verde']['n']} reggono</b>, <b>{probl} hanno un problema</b> "
+             f"(di cui <b>{q['rosso']['n']} gravi</b>) e <b>{q['bianco']['n']} vanno verificati a mano</b>.")
+    p = [f"<p class='frase'>{frase}</p>", barra_soglia(s),
+         "<div class='legenda'>Barra: quota di ogni gruppo sul totale. Più c'è bianco, più lavoro resta a un lettore umano.</div>",
+         "<div class='griglia'>"]
+    ordine_posta = {"high": 0, "medium": 1, "low": 2}
+    for k in ORDINE:
+        st, d = Q[k], q[k]
+        bg = "#ffffff" if k == "bianco" else st["bg"]
+        bordo = "#c2c2c2" if k == "bianco" else st["fill"]
+        ink = st["ink"] if k != "bianco" else "#ffffff"
+        if k == "verde":
+            a = d.get("affidabilita")
+            extra = (f"Affidabilità: errore atteso sotto il {a['ic95_alto']:.1%} ({d['tarati']} punti con fonte tarata)." if a
+                     else "Affidabilità non misurata: le difese non indicano una fonte tarata.")
+        elif k in ("giallo", "rosso"):
+            pv = d["per_verdetto"]
+            extra = (f"● {pv.get('accusa_vince', 0)} confermati &nbsp; ○ {pv.get('accusa_ridimensionata', 0)} facili da correggere")
+        else:
+            pv = d["per_verdetto"]
+            altri = d["n"] - pv.get("da_leggere", 0) - pv.get("conteso", 0)
+            extra = (f"● {pv.get('da_leggere', 0)} da leggere alla fonte &nbsp; ○ {pv.get('conteso', 0)} da esperto"
+                     + (f" &nbsp; <span style='color:#a0a0a0'>●</span> {altri} reggono ma senza prova sufficiente" if altri else ""))
+        top = sorted(gruppi[k], key=lambda t: (ordine_posta.get(t[0].get("posta"), 3), str(t[0].get("id"))))[:3]
+        voci = "".join(f"<li>{_e(str(f.get('element') or '')[:90])}</li>" for f, _ in top)
+        p.append(f"<div class='box' style='background:{bg};border-color:{bordo}'>"
+                 f"<div class='testa'><span class='ico' style='background:{st['fill']};color:{ink}'>{st['icona']}</span>"
+                 f"<span class='tit'>{_e(TITOLI[k])}</span><span class='pct'>{d['tasso']:.0%}</span></div>"
+                 f"<div class='num'>{d['n']} punti su {tot}</div>"
+                 f"<div class='spiega'>{_e(SPIEGA[k])}</div>"
+                 f"<div class='punti'>{_puntini(gruppi[k], k)}</div>"
+                 f"<div class='extra'>{extra}</div>"
+                 + (f"<div class='primi'>{'I principali' if k != 'verde' else 'Ad esempio'}:<ul>{voci}</ul></div>" if voci else
+                    "<div class='primi'>Nessun punto in questo gruppo.</div>")
+                 + "</div>")
+    p.append("</div>")
+    stato = STATO_IT.get(ledger.get("completion_state"), ledger.get("completion_state"))
+    rb = ledger.get("roles_blind")
+    rs = ledger.get("root_support_summary") or {}
+    gv = next((v for kk, v in GOV_IT.items() if kk in gov), gov)
+    righe = [stato,
+             "Controllo indipendente esterno: " + ("no (solo il sistema stesso)" if ledger.get("independence_level") == 1
+                                                   else f"livello {ledger.get('independence_level')}"),
+             "Ruoli di controllo separati tra loro: " + {True: "sì, attestato", False: "no", None: "non attestato"}.get(rb, str(rb)),
+             f"Cause comuni confermate da un giudice cieco: {rs.get('sostenuta', 0)} su {rs.get('n', 0)}",
+             f"Giudizio del sistema su sé stesso: {gv}"]
+    p.append("<ul class='stati'>" + "".join(f"<li>{_e(r)}</li>" for r in righe) + "</ul>")
+    p.append("<div class='nota'>Il verde non è una certificazione: il motore non dichiara mai valido un documento da solo. "
+             "Il colore di ogni punto viene dal verdetto del motore; la gravità decide solo tra giallo e rosso. "
+             "Il dettaglio di ogni punto è nelle pagine seguenti.</div>")
+    return "".join(p)
+
+
 # ---------------------------------------------------------------- documento
 
 _CSS = """
@@ -251,7 +346,14 @@ h1{font-size:22px;margin:0 0 4px} h2{font-size:16px;margin:26px 0 8px;border-bot
 table{border-collapse:collapse;width:100%;font-size:12px;margin:6px 0} th,td{border-bottom:1px solid #e7e7e7;padding:5px 6px;text-align:left;vertical-align:top}
 th{font-weight:700;background:#fafafa} .tag{display:inline-block;border-radius:4px;padding:0 6px;font-weight:700;font-size:11px}
 .flag{font-family:ui-monospace,Menlo,monospace;font-size:11px;white-space:pre-wrap;background:#fafafa;border:1px solid #e7e7e7;border-radius:6px;padding:6px;margin:4px 0}
-.pagina1{page-break-after:always} @media print{body{margin:0}}
+.pagina1{page-break-after:always} .frase{font-size:17px;margin:6px 0 10px}
+.legenda{font-size:11px;color:#4a4a4a;margin:4px 0 12px} .griglia{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.box{border:2px solid;border-radius:12px;padding:12px 14px} .testa{display:flex;align-items:center;gap:8px}
+.ico{display:inline-flex;width:24px;height:24px;border-radius:12px;align-items:center;justify-content:center;font-weight:700}
+.tit{font-size:16px;font-weight:700;flex:1} .pct{font-size:28px;font-weight:700} .num{font-size:12px;color:#4a4a4a;margin:2px 0 4px 32px}
+.spiega{font-size:12.5px;margin:4px 0 8px} .punti{margin:4px 0} .extra{font-size:11.5px;color:#2a2a2a;margin:4px 0}
+.primi{font-size:11.5px;color:#2a2a2a;margin-top:6px} .primi ul{margin:2px 0 0 16px;padding:0}
+.stati{font-size:12px;margin:14px 0 6px 16px;padding:0} .stati li{margin:2px 0} @media print{body{margin:0}}
 """
 
 
@@ -266,6 +368,14 @@ def _testo(x) -> str:
     if isinstance(x, dict):
         return x.get("text") or x.get("fact") or ""
     return x or ""
+
+
+def _gruppi(ledger: dict) -> dict:
+    g = {k: [] for k in Q}
+    for f in _vivi(ledger):
+        q, mot = classifica(f, ledger)
+        g[q].append((f, mot))
+    return g
 
 
 def genera_html(ledger: dict, governor: str = "", titolo: str | None = None, riservato: bool = True) -> str:
@@ -293,14 +403,7 @@ def genera_html(ledger: dict, governor: str = "", titolo: str | None = None, ris
     p.append(f"<h1>Referto Mariana — {_e(nome)}</h1>")
     p.append(f"<div class='meta'>{'RISERVATO · ' if riservato else ''}ledger del {_e(_data(ledger.get('created_at')))} · "
              f"impronta {_e(str(ledger.get('content_digest', ''))[:16])} · regole quadranti {QUADRANTI_V}</div>")
-    p.append(barra_soglia(s))
-    p.append(svg_quadranti(s))
-    p.append("<div class='stato'>" + "".join(f"<div><b>{_e(v)}</b><span>{_e(k)} — {_e(n)}</span></div>"
-                                              for k, v, n in stato) + "</div>")
-    p.append("<div class='nota'>Ogni bolla è un gruppo di rilievi con la stessa dimensione e la stessa gravità; "
-             "l'area è proporzionale al numero. Il colore viene solo dal verdetto del nucleo; la gravità separa il rosso "
-             "dal giallo tra rilievi già condannati. Il verde non è una validazione: il motore non certifica mai "
-             "un documento su basi interne. Regole complete nella nota di metodo.</div>")
+    p.append(prima_pagina(ledger, s, _gruppi(ledger), gov))
     p.append("</section>")
 
     vivi = _vivi(ledger)
