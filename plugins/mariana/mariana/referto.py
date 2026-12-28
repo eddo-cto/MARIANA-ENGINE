@@ -207,18 +207,41 @@ def frase_gruppo(q: dict, k: str) -> str:
             + (f"; {altri} sembrano reggere ma manca una prova" if altri else "") + ".")
 
 
+def icon_array(s: dict) -> str:
+    """Schema in prima pagina (vincitore abvis3 tra le varianti con schema): un quadratino per punto, raggruppati per
+    gruppo nell'ordine verde, giallo, rosso, bianco; legenda con numero ed etichetta (mai colore da solo)."""
+    q = s["quadranti"]; T = s["totale"]
+    per_riga = 20 if T <= 60 else (25 if T <= 150 else 40)
+    lato = 22 if T <= 150 else 12
+    gap = 4 if T <= 150 else 2
+    fill = {k: ("#9a9a9a" if k == "bianco" else Q[k]["fill"]) for k in Q}
+    nome = {"verde": "hanno retto", "giallo": "problemi minori", "rosso": "problemi gravi", "bianco": "da verificare a mano"}
+    out, i = [], 0
+    for k in ("verde", "giallo", "rosso", "bianco"):
+        for _ in range(q[k]["n"]):
+            x = (i % per_riga) * (lato + gap); y = (i // per_riga) * (lato + gap)
+            out.append(f'<rect x="{x}" y="{y}" width="{lato}" height="{lato}" rx="{lato // 5}" fill="{fill[k]}"/>')
+            i += 1
+    W = per_riga * (lato + gap); H = max(1, (T - 1) // per_riga + 1) * (lato + gap)
+    leg = "".join(f"<span style='margin-right:14px;font-size:13px'><span style='display:inline-block;width:12px;height:12px;"
+                  f"border-radius:3px;background:{fill[k]};margin-right:5px;vertical-align:-1px'></span>"
+                  f"<b>{q[k]['n']}</b> {nome[k]}</span>" for k in ("verde", "giallo", "rosso", "bianco"))
+    return (f"<div class='leg'>Ogni quadratino è uno dei {T} punti controllati:</div>"
+            f"<svg viewBox='0 0 {W} {H}' width='{W}' xmlns='http://www.w3.org/2000/svg' role='img' "
+            f"aria-label='{T} punti divisi in quattro gruppi'>{''.join(out)}</svg><div style='margin:6px 0 12px'>{leg}</div>")
+
+
 def prima_pagina(ledger: dict, s: dict, gruppi: dict, gov: str) -> str:
     q = s["quadranti"]; T = s["totale"]
     p = [f"<p class='come'>Come leggere questa pagina: abbiamo controllato <b>{T} punti</b> del documento. Ogni punto "
          f"finisce in uno di quattro gruppi. Le percentuali dicono quanti dei {T} punti sono in ciascun gruppo.</p>",
-         "<div class='kpi'>"]
+         icon_array(s), "<div class='kpi'>"]
     for k in ["verde", "rosso", "giallo", "bianco"]:
         st = Q[k]; bd = "#c2c2c2" if k == "bianco" else st["fill"]
         p.append(f"<div class='k' style='border-color:{bd}'><div class='l'>{st['icona']} {TITOLI[k]}</div>"
                  f"<div class='n'>{q[k]['n']}</div><div class='s'><b>{q[k]['n']} su {T} punti ({q[k]['tasso']:.0%})</b></div>"
                  f"<div class='s' style='text-align:left;margin-top:6px'>{_e(frase_gruppo(q, k))}</div></div>")
     p.append("</div>")
-    p.append(f"<div class='leg'>Come si dividono i {T} punti:</div>{barra_soglia(s)}")
     r = "".join(f"<li>{_e(f.get('element'))}</li>" for f, _ in _top(gruppi, "rosso", 5))
     b = "".join(f"<li>{_e(f.get('element'))}</li>" for f, _ in _top(gruppi, "bianco", 3))
     p.append(f"<h2>Da correggere per primi</h2><ul>{r or '<li>nessun problema grave</li>'}</ul>"
