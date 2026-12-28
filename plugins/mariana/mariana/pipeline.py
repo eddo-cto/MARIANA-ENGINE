@@ -65,11 +65,10 @@ def discipline(payload: dict, *, attested_identity: str | None = None, _probe: b
             _seen_ids.add(f.id)
             ledger.add(f)
     # R3: separazione dei ruoli attestata e fusione dei rilievi identici tra ruoli (prima dell'aggiudicazione).
-    from .attestazione_ruoli import verifica_ruoli, fondi_duplicati
+    from .attestazione_ruoli import verifica_ruoli, gruppi_duplicati, risolvi_duplicati
     ledger.roles_blind, _note_ruoli = verifica_ruoli(ledger.findings, payload.get("role_runs"))
     ledger.flags.extend(_note_ruoli)
-    ledger.findings, _note_dup = fondi_duplicati(ledger.findings, ledger.roles_blind)
-    ledger.flags.extend(_note_dup)
+    _gruppi_dup = gruppi_duplicati(ledger.findings, payload.get("source_text", ""))
     ledger.excluded_cells = dict(payload.get("excluded_cells", {}))
     ledger.evidence_base = list(payload.get("evidence_base", []) or [])
     ledger.domain_regulated = bool(payload.get("domain_regulated", False))
@@ -108,13 +107,17 @@ def discipline(payload: dict, *, attested_identity: str | None = None, _probe: b
     # anti-hallucination: a condemning quote not verbatim in source_text is downgraded.
     src_text = payload.get("source_text", "")
     if src_text:
-        enforce_grounding(ledger.findings, src_text)
+        _gn = enforce_grounding(ledger.findings, src_text)
+        if _gn:
+            ledger.flags.append(f"GROUNDING ({len(_gn)}): " + "; ".join(_gn) + " — motivo dettagliato nel limite dichiarato del rilievo")
         from .grounding import enforce_defense_grounding
         _dg = enforce_defense_grounding(ledger.findings, src_text)
         if _dg:
             ledger.flags.append(f"DIFESE NON ANCORATE ({len(_dg)}): {', '.join(_dg)} — 'regge' solo per una difesa senza "
                                 f"citazione letterale (defense.evidence): instradati a lettura umana.")
         stamp_evidence_spans(ledger.findings, src_text)   # record-only: clickable-citation byte spans (1.13)
+    # duplicati tra ruoli: fusi DOPO tutte le porte di verdetto, con la regola D3 (PREREG dup1, prova reale)
+    ledger.flags.extend(risolvi_duplicati(ledger, _gruppi_dup, ledger.roles_blind))
     # routing sentinel (1.16, record-only): name the findings kept out of condemnation ONLY by a self-declared
     # lever (requires_docs absent from evidence_base, or source_grade>1). The verdict is a pure function of
     # auditor-declared fields; this exposes the lever without judging it (real run asta reale: 0 -> 5

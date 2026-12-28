@@ -1,3 +1,4 @@
+import unittest
 from mariana.pipeline import discipline
 from tests.test_rank_fonti import _payload, SRC
 
@@ -43,3 +44,51 @@ def test_origini_due_livelli():
             {"origin": "Gazzetta", "value": "40", "A": "A2", "testo": "Quaranta per cento."}]
     f = discipline(_payload(corroborations=corr)).ledger.findings[0]
     assert f.corroborazione_copie == {"verificate": 1, "ipotizzate": 1}
+
+
+class TestD2(unittest.TestCase):
+    def test_citazioni_sovrapposte_fuse_solo_tra_ruoli_diversi(self):
+        from types import SimpleNamespace as S
+        from mariana.attestazione_ruoli import fondi_duplicati
+        src = "Il totale dei costi del 2021 è pari a 1.250.000 euro secondo la tabella 4 allegata alla relazione."
+        def F(i, r, ev):
+            return S(id=i, source_role=r, corroborated_by=[], accusation=S(evidence=ev, execution=None))
+        fs = [F("a", "verifier", "Il totale dei costi del 2021 è pari a 1.250.000 euro"),
+              F("b", "propagator", "costi del 2021 è pari a 1.250.000 euro secondo la tabella 4"),
+              F("c", "verifier", "costi del 2021 è pari a 1.250.000 euro secondo la tabella")]
+        tenuti, note = fondi_duplicati(fs, True, src)
+        self.assertEqual([f.id for f in tenuti], ["a", "c"])  # c è dello stesso ruolo di a: non fuso
+        self.assertIn("propagator", tenuti[0].corroborated_by)
+
+
+class TestD3(unittest.TestCase):
+    def _L(self, coppie):
+        from types import SimpleNamespace as S
+        from mariana.schema import Verdict, Posta
+        fs = [S(id=i, source_role=r, verdict=getattr(Verdict, v), posta=getattr(Posta, p.upper()), corroborated_by=[])
+              for i, r, v, p in coppie]
+        return S(findings=list(fs)), fs
+
+    def test_condanna_e_regge_vanno_all_esperto(self):
+        from mariana.attestazione_ruoli import risolvi_duplicati
+        from mariana.schema import Verdict
+        L, fs = self._L([("a", "verifier", "ARTIFACT_HOLDS", "low"), ("b", "propagator", "ARTIFACT_DEFECTIVE", "high")])
+        note = risolvi_duplicati(L, [fs], True)
+        self.assertEqual([f.id for f in L.findings], ["b"]); self.assertEqual(L.findings[0].verdict, Verdict.NEEDS_EXPERT)
+        self.assertIn("DUPLICATI DISCORDI", note[0])
+
+    def test_condanna_vince_su_aperto_e_posta_massima(self):
+        from mariana.attestazione_ruoli import risolvi_duplicati
+        from mariana.schema import Verdict, Posta
+        L, fs = self._L([("a", "verifier", "NEEDS_READING", "high"), ("b", "oracle", "REDUCED", "low"),
+                         ("c", "propagator", "REDUCED", "medium")])
+        risolvi_duplicati(L, [fs], True)
+        self.assertEqual(len(L.findings), 1); f = L.findings[0]
+        self.assertEqual(f.verdict, Verdict.REDUCED); self.assertEqual(f.posta, Posta.MEDIUM)
+
+    def test_aperto_vince_su_regge(self):
+        from mariana.attestazione_ruoli import risolvi_duplicati
+        from mariana.schema import Verdict
+        L, fs = self._L([("a", "verifier", "ARTIFACT_HOLDS", "low"), ("b", "oracle", "NEEDS_READING", "low")])
+        risolvi_duplicati(L, [fs], True)
+        self.assertEqual(L.findings[0].verdict, Verdict.NEEDS_READING)

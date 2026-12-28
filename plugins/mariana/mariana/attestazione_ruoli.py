@@ -57,17 +57,119 @@ def _chiave(f) -> str | None:
     return None
 
 
-def fondi_duplicati(findings: list, roles_blind: bool | None) -> tuple[list, list[str]]:
+def _span(f, src_n: str):
+    """Intervallo della citazione d'accusa nel testo normalizzato (prima occorrenza), o None."""
+    from .grounding import normalize
+    ex = f.accusation.execution or {}
+    q = normalize(f.accusation.evidence or ex.get("contested_quote") or "")
+    if len(q) < 20 or not src_n:
+        return None
+    i = src_n.find(q)
+    return (i, i + len(q)) if i >= 0 else None
+
+
+def _sovrapposti(a, b) -> bool:
+    """Regola D2 (PREREG dup1): sovrapposizione >= 50% dell'intervallo più corto."""
+    if not a or not b:
+        return False
+    ov = min(a[1], b[1]) - max(a[0], b[0])
+    return ov >= 0.5 * min(a[1] - a[0], b[1] - b[0])
+
+
+def fondi_duplicati(findings: list, roles_blind: bool | None, source_text: str = "") -> tuple[list, list[str]]:
+    """Fonde i rilievi di ruoli diversi che descrivono lo stesso difetto: stessa citazione normalizzata, stesso
+    valore contestato, oppure (D2) citazioni che si sovrappongono nel documento per almeno metà della più corta.
+    D2 tarata: stab1 4/4 coppie giuste e 0 fusioni sbagliate; CTU 30/33 giudicate 'stesso' da un giudice cieco."""
+    from .grounding import normalize
+    src_n = normalize(source_text) if source_text else ""
     tenuti, visti, note = [], {}, []
+    spans = []  # (span, rilievo tenuto)
     for f in findings:
         k = _chiave(f)
+        sp = _span(f, src_n)
+        base = None
         if k and k in visti and _n(visti[k].source_role) != _n(f.source_role):
-            base = visti[k]
+            base, regola = visti[k], "stessa citazione"
+        else:
+            for sb, g in spans:
+                if _n(g.source_role) != _n(f.source_role) and _sovrapposti(sp, sb):
+                    base, regola = g, "citazioni sovrapposte"
+                    break
+        if base is not None:
             base.corroborated_by = sorted(set(base.corroborated_by) | {f.source_role or "?"})
-            note.append(f"DUPLICATI FUSI: {f.id} ({f.source_role}) è lo stesso rilievo di {base.id} ({base.source_role})"
-                        + ("" if roles_blind else " — concordanza NON indipendente (ruoli non ciechi)"))
+            note.append(f"DUPLICATI FUSI: {f.id} ({f.source_role}) è lo stesso rilievo di {base.id} ({base.source_role}),"
+                        f" {regola}" + ("" if roles_blind else " — concordanza NON indipendente (ruoli non ciechi)"))
             continue
         if k and k not in visti:
             visti[k] = f
+        if sp:
+            spans.append((sp, f))
         tenuti.append(f)
     return tenuti, note
+
+
+_ORD_POSTA = {"low": 0, "medium": 1, "high": 2}
+
+
+def gruppi_duplicati(findings: list, source_text: str = "") -> list[list]:
+    """Solo identificazione (prima dei verdetti): gruppi di rilievi di ruoli diversi sullo stesso difetto,
+    con le stesse regole di fondi_duplicati. Nessun rilievo viene tolto qui."""
+    from .grounding import normalize
+    src_n = normalize(source_text) if source_text else ""
+    gruppi, visti, spans = [], {}, []
+    for f in findings:
+        k = _chiave(f); sp = _span(f, src_n); g = None
+        if k and k in visti and _n(visti[k][0].source_role) != _n(f.source_role):
+            g = visti[k]
+        else:
+            for sb, gg in spans:
+                if _n(gg[0].source_role) != _n(f.source_role) and _sovrapposti(sp, sb):
+                    g = gg
+                    break
+        if g is not None:
+            g.append(f)
+            continue
+        g = [f]; gruppi.append(g)
+        if k and k not in visti:
+            visti[k] = g
+        if sp:
+            spans.append((sp, g))
+    return [g for g in gruppi if len(g) > 1]
+
+
+def risolvi_duplicati(ledger, gruppi: list, roles_blind) -> list[str]:
+    """Dopo tutte le porte di verdetto: tiene un rilievo per gruppo con la regola D3 (dichiarata, logica, non tarata):
+    condanna + regge -> conteso (i ruoli si contraddicono sul merito); condanna + aperto -> la condanna ancorata
+    (accusa_vince prima di accusa_ridimensionata); aperto + regge -> resta aperto; posta = la più alta tra le copie
+    che condannano. Le copie tolte restano citate nel segnale."""
+    from .schema import Verdict, Posta
+    COND = (Verdict.ARTIFACT_DEFECTIVE, Verdict.REDUCED)
+    APERTI = (Verdict.NEEDS_EXPERT, Verdict.NEEDS_READING, Verdict.PENDING)
+    note, togli = [], set()
+    for g in gruppi:
+        vs = [f.verdict for f in g]
+        cond = [f for f in g if f.verdict in COND]
+        aperti = [f for f in g if f.verdict in APERTI]
+        regge = [f for f in g if f.verdict == Verdict.ARTIFACT_HOLDS]
+        if cond:
+            rap = sorted(cond, key=lambda f: (f.verdict != Verdict.ARTIFACT_DEFECTIVE,))[0]
+            pmax = max(cond, key=lambda f: _ORD_POSTA.get(getattr(f.posta, "value", f.posta), 0)).posta
+            if pmax != rap.posta:
+                rap.posta = pmax
+            if regge:
+                rap.verdict = Verdict.NEEDS_EXPERT
+        elif aperti:
+            rap = sorted(aperti, key=lambda f: (f.verdict != Verdict.NEEDS_EXPERT,))[0]
+        else:
+            rap = g[0]
+        rap.corroborated_by = sorted(set(rap.corroborated_by) | {f.source_role or "?" for f in g if f is not rap})
+        altri = [f for f in g if f is not rap]
+        togli.update(id(f) for f in altri)
+        discordi = len({v for v in vs}) > 1
+        note.append(("DUPLICATI DISCORDI" if discordi else "DUPLICATI FUSI") + f": {rap.id} ({rap.source_role}) tiene "
+                    + ", ".join(f"{f.id} ({f.source_role}, {f.verdict.value})" for f in altri)
+                    + f"; verdetto finale {rap.verdict.value}"
+                    + (" — condanna e 'regge' sullo stesso difetto: all'esperto" if cond and regge else "")
+                    + ("" if roles_blind else " — concordanza NON indipendente (ruoli non ciechi)"))
+    ledger.findings = [f for f in ledger.findings if id(f) not in togli]
+    return note

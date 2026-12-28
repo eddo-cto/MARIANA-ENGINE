@@ -1,5 +1,18 @@
 # Changelog — Mariana
 
+## Correzioni dopo la prova reale
+- GROUNDING nei segnali: i rilievi mandati a lettura dalla porta di ancoraggio ora compaiono nei flag (prima il motivo
+  restava solo nel limite dichiarato del rilievo: 18 casi invisibili nella prova reale).
+- Duplicati tra ruoli (regola D2, preregistrata): stessa citazione, stesso valore contestato o citazioni sovrapposte per
+  almeno metà della più corta. Verifica: stab1 4/4 coppie giuste, 0 sbagliate (campione piccolo); caso reale 30/33 coppie
+  giudicate "stesso" da un giudice cieco (91%, soglia 90%: margine minimo).
+- Fusione DOPO le porte di verdetto (regola D3, logica e dichiarata, non tarata): condanna + regge -> conteso; condanna +
+  aperto -> la condanna ancorata; aperto + regge -> aperto; posta = la più alta tra le copie che condannano. Segnale
+  DUPLICATI DISCORDI. La prima versione fondeva prima dei verdetti e teneva la prima copia: nella prova reale avrebbe
+  spostato due difetti gravi tra i "da verificare".
+- Dichiarato, non corretto: la porta negation_risk è troppo sensibile sul testo giuridico (giudice cieco: in 8 casi su 14
+  la parte omessa non cambia l'affermazione, 3 sì, 3 incerti). Raffinamento da validare su un altro gold.
+
 ## Referto scritto (dopo R3)
 - `mariana/referto.py` + `scripts/referto.py`: referto HTML/PDF deterministico dal ledger. Prima pagina fissa: barra delle quote e
   cartesiano in quattro quadranti (verde verificato e sicuro, giallo rilievi minori, rosso rilievi gravi, bianco non valutabile),
