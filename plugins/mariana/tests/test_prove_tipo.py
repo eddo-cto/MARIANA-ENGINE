@@ -200,3 +200,4 @@ class TestTaraturaDichiarata(unittest.TestCase):
         n = nota_metodo()
         self.assertIn("85%", n)
         self.assertIn("non cambia nessun verdetto", n)
+

@@ -254,6 +254,10 @@ def main(argv: list[str] | None = None) -> int:
                 "procedere dichiarandolo nel manifesto, --consenti-illeggibili.", file=sys.stderr)
         return 3
 
+    if not id_map:
+        print("bundle_sources.py: AVVISO identificativo ricavato dal nome del file: due documenti diversi con lo "
+              "stesso nome (es. 'relazione.pdf') avrebbero lo stesso artifact_id e le corse si confonderebbero. "
+              "Usare --id ente_anno=FILE.", file=sys.stderr)
     bundle, ids = make_bundle(items)
     with open(out_path, "w", encoding="utf-8") as fh:
         fh.write(bundle)

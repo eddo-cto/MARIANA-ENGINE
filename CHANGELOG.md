@@ -1,5 +1,13 @@
 # Changelog — Mariana
 
+## Identità dell'artefatto: impronta del testo nel registro
+- Difetto: l'identificativo ricavato dal nome del file era uguale per documenti diversi ("relazione.pdf" di due enti),
+  e l'avviso di corse ripetute contava come ripetute corse su enti diversi (8 nella sessione SAL P3/P4). Non ha
+  toccato risultati ma rendeva falso l'avviso.
+- Correzione: il registro salva l'impronta del testo; stesso identificativo e testo diverso → "IDENTITÀ IN
+  CONFLITTO", non "corsa ripetuta"; le righe vecchie senza impronta sono dichiarate come non distinguibili.
+  bundle_sources.py avvisa quando l'identificativo viene dal nome del file (usare --id).
+
 ## P3: taratura dichiarata nel referto (P3v4-T5)
 - Ogni controllo automatico eseguito porta accanto al rilievo che cosa ha verificato, quante volte è risultato
   giusto sui rendiconti di enti nuovi (importi 18/20, date 11/13, termini 8/9; stima prudente al 95%), che cosa

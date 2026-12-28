@@ -45,13 +45,24 @@ def run(payload: dict, out_dir: str) -> AuditResult:
     ledger = result.ledger
     # Mariana: corse ripetute sullo stesso artefatto (batteria e consulenza: auditor che usavano il core come banco di
     # prova e ritoccavano le dichiarazioni). Record-only: non impedisce nulla, lo rende visibile.
+    import hashlib as _hl
+    _src = _hl.sha256((payload.get("source_text") or "").encode("utf-8")).hexdigest()
     try:
         _aid = ledger.artifact_id
         _prev = [r for r in reg.load() if _aid and r.get("artifact_id") == _aid]
-        if _prev:
-            ledger.flags.append(f"CORE GIÀ ESEGUITO {len(_prev)} VOLTA/E SU QUESTO ARTEFATTO (stesso artifact_id nel "
+        _stesso = [r for r in _prev if r.get("source_sha256") in (None, "", _src)]
+        _altro = [r for r in _prev if r.get("source_sha256") not in (None, "", _src)]
+        if _stesso:
+            ledger.flags.append(f"CORE GIÀ ESEGUITO {len(_stesso)} VOLTA/E SU QUESTO ARTEFATTO (stesso artifact_id nel "
                                 f"registro): se rilievi o dichiarazioni sono cambiati tra le corse, il referto deve dire "
-                                f"cosa e perché. Una corsa di prova seguita da ritocchi è il ciclo 'corri, correggi, ricorri'.")
+                                f"cosa e perché. Una corsa di prova seguita da ritocchi è il ciclo 'corri, correggi, ricorri'."
+                                + (f" Di queste, {sum(1 for r in _stesso if not r.get('source_sha256'))} sono registrate "
+                                   f"senza impronta del testo: non si può escludere che fossero documenti diversi."
+                                   if any(not r.get("source_sha256") for r in _stesso) else ""))
+        if _altro:
+            ledger.flags.append(f"IDENTITÀ IN CONFLITTO: artifact_id '{_aid}' usato da {len(_altro)} corsa/e su un testo "
+                                f"diverso. Non sono corse ripetute: l'identificativo non distingue i documenti; "
+                                f"assegnarne uno proprio (bundle_sources.py --id).")
     except Exception:
         pass
 
@@ -79,7 +90,9 @@ def run(payload: dict, out_dir: str) -> AuditResult:
     # single longitudinal run registry (round 21): one line, in ONE known place, capturing the
     # independence actually achieved and the vendor of the eye as first-class fields. Best-effort:
     # a registry write NEVER breaks the audit (see run_registry.append). Record-only.
-    reg.append(reg.record_from_ledger(ledger, rec, ledger_path=os.path.abspath(ledger_path)))
+    _rec = reg.record_from_ledger(ledger, rec, ledger_path=os.path.abspath(ledger_path))
+    _rec["source_sha256"] = _src
+    reg.append(_rec)
     return result
 
 
