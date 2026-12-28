@@ -124,7 +124,35 @@ def prova_coerenza(prop: dict, source: str):
     manca = [x for x in (a, b) if not _numero_nel(x, testo)]
     if manca:
         return "non_eseguibile", f"{', '.join(_f(x) for x in manca)} non compare {dove} (forse un valore calcolato)"
-    return "regge", f"{_f(a)} e {_f(b)} compaiono entrambi {dove} e sono diversi"
+    etich = [e for e in (prop.get("etichette") or [])]
+    if len(etich) < 2 or not all(_parole_etichetta(e) for e in etich[:2]):
+        return "non_eseguibile", "etichette mancanti: non si può verificare a quale voce si riferisce ciascun importo"
+    lontani = [f"{_f(x)} («{e}»)" for x, e in ((a, etich[0]), (b, etich[1])) if not _vicino(x, e, testo)]
+    if lontani:
+        return "non_eseguibile", "etichetta non vicina all'importo: " + "; ".join(lontani)
+    return "regge", (f"{_f(a)} («{etich[0]}») e {_f(b)} («{etich[1]}») compaiono {dove}, ciascuno accanto alla sua "
+                     f"etichetta, e sono diversi")
+
+
+_GENERICHE = {"importo", "importi", "valore", "valori", "totale", "totali", "euro", "della", "delle", "degli",
+              "nella", "nelle", "rispetto", "tabella", "pagina", "esercizio", "dato", "dati", "somma"}
+
+
+def _parole_etichetta(e: str) -> set:
+    """v4: parole significative (>= 5 lettere, non generiche) di un'etichetta stampata."""
+    return {w for w in re.findall(r"[a-zà-ù]{5,}", normalize(e or "")) if w not in _GENERICHE}
+
+
+def _vicino(x: float, etichetta: str, testo: str, raggio: int = 2) -> bool:
+    """v4: l'importo compare in una riga con l'etichetta nella stessa riga o entro `raggio` righe."""
+    righe = testo.splitlines()
+    parole = _parole_etichetta(etichetta)
+    for i, riga in enumerate(righe):
+        if round(x, 9) in numeri_testo(riga) or round(abs(x), 9) in numeri_testo(riga):
+            ctx = normalize(" ".join(righe[max(0, i - raggio):i + raggio + 1]))
+            if any(w in ctx for w in parole):
+                return True
+    return False
 
 
 def prova_temporale(prop: dict, source: str):

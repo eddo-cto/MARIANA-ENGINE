@@ -172,7 +172,9 @@ def emit_schema() -> str:
                              "valore_atteso": "<what it should be, or null>", "regola": "<rule or criterion>",
                              "fonte_regola": "<norm/standard, or null>", "luoghi": ["<page or section>"],
                              "conseguenza": "<what it affects, or null>",
-                             "cerca": ["<presenza only: 2-4 terms that would appear if the missing content were there>"]},
+                             "cerca": ["<presenza only: 2-4 terms that would appear if the missing content were there>"],
+                             "etichette": ["<coerenza: row/column label AS PRINTED for valore_affermato>",
+                                           "<... for valore_atteso>"]},
             "action_state": "open",
             "discard_justification": "<REQUIRED when action_state is deliberately_discarded>",
             "rests_on_authority": False,
@@ -197,7 +199,9 @@ def emit_schema() -> str:
             "in questa forma, lascia i valori in parole: non semplificare l'accusa per renderla controllabile. "
             "COMPLETEZZA: ogni importo che citi in accusation.text deve comparire anche nella proposizione "
             "(valore_affermato, valore_atteso, altri_valori o regola); se l'accusa contiene più affermazioni, "
-            "metti nella proposizione quella principale e gli importi delle altre in altri_valori.",
+            "metti nella proposizione quella principale e gli importi delle altre in altri_valori. "
+            "ETICHETTE (coerenza): in etichette scrivi, per valore_affermato e poi per valore_atteso, l'etichetta della "
+            "riga o colonna in cui ciascun importo è stampato, copiata dal documento.",
             "A defence counts only if defense.evidence quotes the source verbatim (same rule as accusations): a finding that "
             "holds on an unquoted defence is routed to human reading (DIFESA NON ANCORATA), never condemned.",
             "base=execution: an executed result is NOT a quote. To make it ground a condemnation, fill accusation.execution: "

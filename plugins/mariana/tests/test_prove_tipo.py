@@ -14,7 +14,8 @@ TESTO = ("[pagina 01]\nLa spesa corrente 2021 è di 300.175.891,63.\nIl risultat
 class TestCoerenza(unittest.TestCase):
     def test_regge_due_valori_nelle_pagine(self):
         e, m = esegui({"tipo": "coerenza", "valore_affermato": "300.175.891,63",
-                       "valore_atteso": "300.175.891,73", "luoghi": ["p.1", "p.2"]}, TESTO)
+                       "valore_atteso": "300.175.891,73", "luoghi": ["p.1", "p.2"],
+                       "etichette": ["spesa corrente 2021", "Spesa corrente 2021"]}, TESTO)
         self.assertEqual(e, "regge")
         self.assertIn("300.175.891,63", m)
 
@@ -34,7 +35,8 @@ class TestCoerenza(unittest.TestCase):
 
     def test_unico_importo_in_frase(self):
         e, _ = esegui({"tipo": "coerenza", "valore_affermato": "€ 300.175.891,63",
-                       "valore_atteso": "riconciliato con 300.175.891,73"}, TESTO)
+                       "valore_atteso": "riconciliato con 300.175.891,73",
+                       "etichette": ["spesa corrente", "spesa corrente"]}, TESTO)
         self.assertEqual(e, "regge")
 
     def test_numeri_piccoli_esclusi(self):
@@ -96,7 +98,8 @@ class TestNelCore(unittest.TestCase):
         self.assertIn("533.771,41", m)
 
     def test_accusa_con_importi_nella_proposizione_eseguita(self):
-        p = {"tipo": "coerenza", "valore_affermato": "300.175.891,63", "valore_atteso": "300.175.891,73"}
+        p = {"tipo": "coerenza", "valore_affermato": "300.175.891,63", "valore_atteso": "300.175.891,73",
+             "etichette": ["spesa corrente", "spesa corrente"]}
         e, _ = esegui(p, TESTO, "Spesa 300.175.891,63 a p.1 contro 300.175.891,73 a p.2.")
         self.assertEqual(e, "regge")
 
@@ -134,3 +137,30 @@ class TestPresenzaCercaV2(unittest.TestCase):
     def test_valida_cerca(self):
         from mariana.proposizione import valida
         self.assertEqual(valida({"tipo": "presenza", "oggetto": "x", "cerca": ["a b", " "]})["cerca"], ["a b"])
+
+
+class TestEtichetteV4(unittest.TestCase):
+    T = ("[pagina 01]\nRecupero evasione IMU 60.630.729,89\n\n\n\n\nAltro testo\n"
+         "Titolo I residui 26.835.686,23\n")
+
+    def test_senza_etichette_non_eseguibile(self):
+        e, m = esegui({"tipo": "coerenza", "valore_affermato": "60.630.729,89", "valore_atteso": "26.835.686,23"},
+                      self.T)
+        self.assertEqual(e, "non_eseguibile")
+        self.assertIn("etichette mancanti", m)
+
+    def test_importo_riferito_ad_altra_voce(self):
+        e, m = esegui({"tipo": "coerenza", "valore_affermato": "60.630.729,89", "valore_atteso": "26.835.686,23",
+                       "etichette": ["Recupero evasione IMU", "Recupero evasione"]}, self.T)
+        self.assertEqual(e, "non_eseguibile")
+        self.assertIn("26.835.686,23", m)
+
+    def test_etichette_giuste_regge(self):
+        e, _ = esegui({"tipo": "coerenza", "valore_affermato": "60.630.729,89", "valore_atteso": "26.835.686,23",
+                       "etichette": ["Recupero evasione IMU", "Titolo I residui"]}, self.T)
+        self.assertEqual(e, "regge")
+
+    def test_etichette_generiche_non_bastano(self):
+        e, _ = esegui({"tipo": "coerenza", "valore_affermato": "60.630.729,89", "valore_atteso": "26.835.686,23",
+                       "etichette": ["totale", "importo"]}, self.T)
+        self.assertEqual(e, "non_eseguibile")

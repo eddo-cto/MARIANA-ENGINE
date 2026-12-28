@@ -1,5 +1,15 @@
 # Changelog — Mariana
 
+## P3 v4: etichette per importo — SAL NON superato al tentativo n. 5 (5 tentativi, 1 superato)
+- Proposizione: campo `etichette` (etichetta di riga o colonna come stampata, una per importo); la coerenza "regge" solo
+  se ciascun importo compare accanto alla sua etichetta. Istruzioni ai ruoli aggiornate.
+- Tentativo n. 4 (v3, Livorno): S1 6/7 distinte, non superato. Tentativo n. 5 (v4, Città metropolitana di Milano +
+  Rivarolo Canavese): copertura 51%, 37/42 "regge" corretti (22/26 distinte = 85% < 90%), proposizioni che impoveriscono
+  12% > 10%: non superato.
+- Stima di affidabilità su enti diversi dal materiale di sviluppo: "regge" corretto in circa 89% dei rilievi (50/56).
+  Limite strutturale: il codice verifica che numeri, date e termini ci sono, non a quale voce o atto si riferiscono.
+- Resta annotazione; nessun verdetto cambia; soglie mai ritoccate.
+
 ## P3 v3: completezza della proposizione — SAL SUPERATO al tentativo n. 3
 - Codice: se l'accusa cita importi assenti dalla proposizione la prova non si esegue ("proposizione parziale");
   affermato = atteso -> "incoerente", segnalato nei flag. P3 non cambia più alcun verdetto.
