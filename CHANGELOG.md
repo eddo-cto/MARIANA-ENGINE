@@ -1,5 +1,11 @@
 # Changelog — Mariana
 
+## Referto: prima pagina scelta con A/B cieco
+- Due giri preregistrati con lettori ciechi (calibrazioni/abvis/ESITI.md). Vince "numeri grandi in linguaggio semplice":
+  quattro riquadri con numero, "N su T punti (P%)", una frase senza gergo per gruppo, barra della divisione, elenchi
+  "Da correggere per primi" e "Da far verificare a una persona", stato del controllo in parole semplici. I dettagli
+  tecnici (indipendenza, ruoli, cause comuni, governor) passano a pagina 2. Tolto il grafico a griglia del primo tentativo.
+
 ## Correzioni dopo la prova reale
 - GROUNDING nei segnali: i rilievi mandati a lettura dalla porta di ancoraggio ora compaiono nei flag (prima il motivo
   restava solo nel limite dichiarato del rilievo: 18 casi invisibili nella prova reale).
