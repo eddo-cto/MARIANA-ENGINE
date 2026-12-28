@@ -115,3 +115,20 @@ def verifica_dichiarazione(testi: dict, a: str, b: str, tau: int = TAU) -> tuple
     k = (a, b) if a < b else (b, a)
     g = gocce(testi)[k]
     return g["somma"] >= tau, g
+
+
+def somma_senza_valori(g: dict) -> int:
+    """Lotto rankI2: la somma delle gocce senza g1 (valori condivisi nello stesso formato), che in rankI ha prodotto
+    55 dei 75 falsi 'stessa origine'. Regola congelata prima del gold rankI2."""
+    return g["somma"] - g["g1"]
+
+
+SOGLIA_COPIA = 1   # rankI2: una coppia è "copia verificata" se somma_senza_valori >= 1
+
+
+def copia_verificata(testi: dict, a: str, b: str) -> tuple[bool, dict]:
+    """Etichetta a due livelli: True = copia verificata (indizi testuali o errore condiviso, esclusi i soli valori);
+    False = origine comune al più ipotizzata."""
+    k = (a, b) if a < b else (b, a)
+    g = gocce(testi)[k]
+    return somma_senza_valori(g) >= SOGLIA_COPIA, g

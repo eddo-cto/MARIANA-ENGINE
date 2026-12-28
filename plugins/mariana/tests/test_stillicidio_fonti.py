@@ -32,3 +32,10 @@ def test_origini_raggruppa():
 
 def test_deterministico():
     assert gocce(T) == gocce(dict(T))
+
+
+def test_copia_verificata_ignora_i_soli_valori():
+    from mariana.stillicidio_fonti import copia_verificata
+    t = {"a": "Il tasso è 40 e il rimborso 10.", "b": "Valori ufficiali: 40 e 10."}
+    assert not copia_verificata(t, "a", "b")[0]
+    assert copia_verificata(T, "gu", "copia")[0]
