@@ -89,7 +89,15 @@ def classifica(f: dict, ledger: dict) -> tuple[str, str]:
 
 
 def _vivi(ledger: dict) -> list[dict]:
-    return [f for f in ledger.get("findings", []) if not f.get("superseded_by")]
+    """Rilievi che descrivono il documento: esclusi i superseded e le ipotesi scartate di proposito dai ruoli
+    (action_state deliberately_discarded). Le scartate servono a misurare i falsi positivi, non sono punti del
+    documento che reggono: contarle nel verde lo gonfierebbe (prova reale rimini1: 5 verdi su 6 erano scartate)."""
+    return [f for f in ledger.get("findings", [])
+            if not f.get("superseded_by") and f.get("action_state") != "deliberately_discarded"]
+
+
+def _scartate(ledger: dict) -> int:
+    return sum(1 for f in ledger.get("findings", []) if f.get("action_state") == "deliberately_discarded")
 
 
 def _base_difesa(f: dict):
@@ -249,6 +257,9 @@ def prima_pagina(ledger: dict, s: dict, gruppi: dict, gov: str) -> str:
     stato = STATO_IT.get(ledger.get("completion_state"), ledger.get("completion_state"))
     esterno = ("Nessun revisore esterno ha ancora controllato questo lavoro." if ledger.get("independence_level") == 1
                else f"Controllo esterno: livello {ledger.get('independence_level')}.")
+    if _scartate(ledger):
+        p.append(f"<div class='nota'>Non contate qui: {_scartate(ledger)} ipotesi che i controllori hanno scartato di proposito "
+                 f"per misurare i propri falsi allarmi (dettaglio a pagina 2).</div>")
     p.append("<h2>Stato del controllo</h2><ul class='stati'>"
              f"<li>{_e(stato)}</li><li>{_e(esterno)}</li>"
              "<li>Il sistema non certifica mai un documento come valido: il giudizio finale spetta a una persona.</li></ul>")
@@ -370,6 +381,15 @@ def genera_html(ledger: dict, governor: str = "", titolo: str | None = None, ris
                      f"<td>{_e(_testo(f.get('accusation'))[:600])}</td><td>{_e(str(extra or '')[:500])}</td></tr>")
         p.append("</table>")
 
+    sc = [f for f in ledger.get("findings", []) if f.get("action_state") == "deliberately_discarded"]
+    if sc:
+        p.append(f"<h2>Ipotesi scartate di proposito ({len(sc)})</h2><p>Ipotesi di difetto che i controllori hanno esaminato e "
+                 "scartato, per misurare i propri falsi allarmi. Non sono contate nei quattro gruppi.</p><table><tr><th>Id</th>"
+                 "<th>Ipotesi</th><th>Perché è stata scartata</th></tr>")
+        for f in sc:
+            p.append(f"<tr><td>{_e(f.get('id'))}</td><td>{_e(f.get('element'))}</td>"
+                     f"<td>{_e(str(f.get('discard_justification') or '')[:400])}</td></tr>")
+        p.append("</table>")
     p.append("<h2>Segnali delle porte (testo del nucleo, invariato)</h2>")
     for fl in ledger.get("flags") or []:
         p.append(f"<div class='flag'>{_e(fl)}</div>")

@@ -48,5 +48,15 @@ class TestReferto(unittest.TestCase):
         self.assertEqual(h, genera_html(L, governor="  reliability verdict: NOT_INTERNALLY_VERIFIABLE"))  # deterministico
 
 
+class TestScartate(unittest.TestCase):
+    def test_ipotesi_scartate_fuori_dai_quadranti(self):
+        L = {"artifact_name": "x", "evidence_base": [], "flags": [], "root_support": [], "defense_holds": [],
+             "findings": [F("A", "artefatto_regge"), F("B", "artefatto_regge", action_state="deliberately_discarded"),
+                          F("C", "accusa_vince", "high")]}
+        s = sintesi(L)
+        self.assertEqual(s["totale"], 2); self.assertEqual(s["quadranti"]["verde"]["n"], 1)
+        self.assertIn("scartato di proposito", genera_html(L))
+
+
 if __name__ == "__main__":
     unittest.main()
