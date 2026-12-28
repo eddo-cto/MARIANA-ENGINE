@@ -103,6 +103,7 @@ def parse_finding(raw: dict, *, role_key: str) -> Finding | None:
         attack=attack,
         cost_to_fix=_enum(CostToFix, raw.get("cost_to_fix"), CostToFix.MEDIUM),
         action=str(raw.get("action", "")),
+        proposizione=_proposizione(raw),            # prima di declared_limit: puo' annotarlo
         declared_limit=raw.get("declared_limit"),
         source_role=role_key,
         sources=list(raw.get("sources", []) or []),
@@ -133,6 +134,20 @@ def parse_finding(raw: dict, *, role_key: str) -> Finding | None:
         norm_version=(str(raw["norm_version"]).strip() if raw.get("norm_version") else None),
         corroborations=[dict(c) for c in (raw.get("corroborations") or []) if isinstance(c, dict)],
     )
+
+
+def _proposizione(raw: dict):
+    """P2: proposizione validata o None. Una proposizione malformata non blocca il rilievo: viene annotata nel
+    limite dichiarato, così l'errore resta visibile e non cambia il verdetto."""
+    p = raw.get("proposizione")
+    if p is None:
+        return None
+    from .proposizione import valida, ProposizioneNonValida
+    try:
+        return valida(p)
+    except ProposizioneNonValida as e:
+        raw["declared_limit"] = ((raw.get("declared_limit") or "") + f" [proposizione scartata: {e}]").strip()
+        return None
 
 
 def _deep_layers_warranted(config, findings) -> bool:

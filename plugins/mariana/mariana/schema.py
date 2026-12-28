@@ -220,6 +220,12 @@ class Finding:
     # is left to the model's judgement: the consequence is deterministic.
     requires_docs: list[str] = field(default_factory=list)
 
+    # ---- P2: proposizione strutturata (record + identificazione dei duplicati) ----
+    # {tipo, oggetto, valore_affermato, valore_atteso, regola, fonte_regola, luoghi, conseguenza}, validata da
+    # mariana.proposizione.valida. Facoltativa. Oggi la usa solo l'identificazione dei duplicati (regola D4);
+    # non decide nessun verdetto. Una proposizione malformata viene scartata con un limite dichiarato.
+    proposizione: Optional[dict] = None
+
     # ---- competence / authority axis (1.14, record-only + gate) -------------
     # The THIRD member of the grounding family (after source_grade for negative
     # claims and verified_at_source for positive reputation claims). It guards a

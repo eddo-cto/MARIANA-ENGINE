@@ -166,6 +166,12 @@ def emit_schema() -> str:
             "verified_at_source": None,
             "requires_docs": ["<document this finding NEEDS to be closable but that may be absent, "
                               "e.g. 'bilancio_2023_comparativo', 'atto_conferimento', 'dichiarazioni_IVA'>"],
+            "proposizione": {"tipo": "calcolo|coerenza|temporale|presenza|norma|valutazione",
+                             "oggetto": "<what quantity/statement, a few words>",
+                             "valore_affermato": "<the value or statement AS WRITTEN in the document, or null>",
+                             "valore_atteso": "<what it should be, or null>", "regola": "<rule or criterion>",
+                             "fonte_regola": "<norm/standard, or null>", "luoghi": ["<page or section>"],
+                             "conseguenza": "<what it affects, or null>"},
             "action_state": "open",
             "discard_justification": "<REQUIRED when action_state is deliberately_discarded>",
             "rests_on_authority": False,

@@ -113,7 +113,9 @@ _ORD_POSTA = {"low": 0, "medium": 1, "high": 2}
 
 def gruppi_duplicati(findings: list, source_text: str = "") -> list[list]:
     """Solo identificazione (prima dei verdetti): gruppi di rilievi di ruoli diversi sullo stesso difetto,
-    con le stesse regole di fondi_duplicati. Nessun rilievo viene tolto qui."""
+    con le stesse regole di fondi_duplicati più, se entrambi i rilievi la hanno, la regola D4 sulla proposizione
+    strutturata (P2: stesso tipo, stesso valore affermato, pagina in comune, oggetto simile). Nessun rilievo viene
+    tolto qui."""
     from .grounding import normalize
     src_n = normalize(source_text) if source_text else ""
     gruppi, visti, spans = [], {}, []
@@ -126,14 +128,25 @@ def gruppi_duplicati(findings: list, source_text: str = "") -> list[list]:
                 if _n(gg[0].source_role) != _n(f.source_role) and _sovrapposti(sp, sb):
                     g = gg
                     break
+        if g is None and getattr(f, "proposizione", None):
+            from .proposizione import stessa
+            for gg in gruppi:
+                if any(_n(x.source_role) != _n(f.source_role) and getattr(x, "proposizione", None)
+                       and stessa(x.proposizione, f.proposizione)[0] for x in gg):
+                    g = gg
+                    break
         if g is not None:
             g.append(f)
-            continue
-        g = [f]; gruppi.append(g)
+        else:
+            g = [f]; gruppi.append(g)
+        # la citazione di OGNI rilievo resta agganciabile, anche se è entrato nel gruppo per D4 (bug SAL P2)
         if k and k not in visti:
             visti[k] = g
         if sp:
             spans.append((sp, g))
+    # NB: nessuna unione transitiva dei gruppi via D4. Provata nel SAL di P2: unisce per catena punti diversi
+    # (1 fusione sbagliata su 4 giudicate), quindi non adottata. Costo noto: due rilievi già in gruppi diversi
+    # per D2 restano separati anche se D4 li dice uguali (1 caso su 60 nel campione di controllo).
     return [g for g in gruppi if len(g) > 1]
 
 

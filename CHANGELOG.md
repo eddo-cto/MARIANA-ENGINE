@@ -1,5 +1,20 @@
 # Changelog — Mariana
 
+## P2: il rilievo come proposizione strutturata (SAL superato al secondo giro)
+- `mariana/proposizione.py` (deterministico): campo facoltativo `proposizione` = {tipo, oggetto, valore_affermato,
+  altri_valori, valore_atteso, regola, fonte_regola, luoghi, conseguenza}. Validato al caricamento; se malformato
+  viene scartato con un limite dichiarato e non cambia il verdetto. Non decide nessun verdetto.
+- Regola D4 nell'identificazione dei duplicati: stessa famiglia di tipo (calcolo e coerenza insieme), stesso valore
+  affermato (numeri uguali; frasi uguali o l'una contenuta nell'altra), pagina in comune, oggetto simile
+  (Jaccard ≥ 0,3; ≥ 0,6 senza valore). Soglie fissate a priori, non tarate.
+- SAL (calibrazioni private, preregistrate): giro 1 NON superato (accordo sul valore tra due estrazioni 78% < 80%),
+  specifica corretta (un solo valore, confini di frase, famiglia numerica) e misurata su rilievi mai visti: tipo
+  95%, valore 89%. Fusioni nuove 2, giuste 2/2 per un giudice cieco (campione minimo). Guardia sul nucleo ok:
+  nessuna condanna persa. Su Rimini 2 scompare il doppione rosso/bianco sul costo di costruzione.
+- Trovati dal SAL: un difetto di aggancio delle citazioni (corretto; D2 identica su 3 casi reali) e l'unione
+  transitiva dei gruppi, provata e scartata perché unisce per catena punti diversi.
+- Limiti: estrattori e giudice dello stesso modello; "pagina in comune" lasca in fascicoli multi-documento.
+
 ## R4.1: la porta di leggibilità sbagliava su testo guasto fatto di lettere
 - Sul primo caso nuovo (relazione dei revisori, Rimini 2022) la porta R4 ha lasciato passare un testo illeggibile:
   il font senza mappa restituiva lettere (À Á Â …) e la quota di lettere restava al 39%. La base di taratura di R4
