@@ -2,14 +2,14 @@
 
 Il codice controlla sul testo ciò che il rilievo afferma nella sua `proposizione` (P2) e annota la prova:
   "regge"          il testo conferma l'affermazione del rilievo;
-  "smentita"       il testo (o la proposizione stessa) la contraddice;
+  "incoerente"     la proposizione contraddice sé stessa (affermato = atteso): forma sbagliata, accusa da leggere;
   "non_eseguibile" la forma non è controllabile in modo deterministico (con il motivo).
 Regole v1, preregistrate (calibrazioni private, PREREG_P3):
   coerenza   due numeri singoli (affermato, atteso): uguali -> smentita; diversi e entrambi nel testo (nelle pagine
              dichiarate, se il testo ha marcatori di pagina) -> regge; altrimenti non_eseguibile.
   temporale  due date o anni: uguali -> smentita; diversi e l'affermato nel testo (pagine dichiarate) -> regge.
   presenza   solo l'alternativa non sciolta "x/y" citata letteralmente -> regge; l'assenza generica non si dimostra.
-Effetto sui verdetti (v1): solo "smentita" porta una condanna a da_leggere. "regge" è un'annotazione.
+Effetto sui verdetti (v3): nessuno. "incoerente" (affermato = atteso) è segnalato nei flag; "regge" prova la premessa, non il difetto.
 Stdlib; nessuna chiamata a modelli."""
 from __future__ import annotations
 
@@ -179,21 +179,45 @@ def prova_presenza(prop: dict, source: str):
 PROVE = {"coerenza": prova_coerenza, "temporale": prova_temporale, "presenza": prova_presenza}
 
 
-def esegui(prop, source: str):
-    """(esito, motivo) per una proposizione valida; None se il tipo non ha prova P3."""
+def _importi_accusa_mancanti(prop: dict, accusa: str) -> list:
+    """v3: importi (decimali o >= 5 cifre) citati nell'accusa che non compaiono in nessun campo della proposizione."""
+    campi = " ".join(P._testo(prop.get(k)) for k in ("oggetto", "valore_affermato", "valore_atteso", "regola",
+                                                     "conseguenza") if prop.get(k) is not None)
+    campi += " " + " ".join(P._testo(x) for x in (prop.get("altri_valori") or []))
+    nella_prop = {P.numero(x) for x in _IMPORTO.findall(campi)} - {None}
+    out = []
+    for tok in _IMPORTO.findall(accusa or ""):
+        n = P.numero(tok)
+        if n is not None and n not in nella_prop and abs(n) not in nella_prop and tok not in out:
+            out.append(tok)
+    return out
+
+
+def esegui(prop, source: str, accusa: str = None):
+    """(esito, motivo) per una proposizione valida; None se il tipo non ha prova P3.
+    v3: con `accusa`, se l'accusa cita importi assenti dalla proposizione la prova non si esegue (proposizione parziale:
+    certificherebbe una premessa vera perdendo il punto dell'accusa). Valori coincidenti -> "incoerente", non smentita."""
     if not isinstance(prop, dict):
         return None
     f = PROVE.get(prop.get("tipo"))
     if f is None:
         return None
+    if accusa is not None:
+        manca = _importi_accusa_mancanti(prop, accusa)
+        if manca:
+            return "non_eseguibile", ("proposizione parziale: l'accusa cita importi assenti dalla proposizione ("
+                                      + ", ".join(manca[:4]) + ("…" if len(manca) > 4 else "") + ")")
     try:
-        return f(prop, source or "")
+        esito, motivo = f(prop, source or "")
     except Exception as e:  # un rilievo malformato non deve far cadere il core
         return "non_eseguibile", f"prova non eseguibile: {type(e).__name__}"
+    if esito == "smentita":
+        return "incoerente", "proposizione incoerente: " + motivo + " (l'accusa può restare valida: leggere)"
+    return esito, motivo
 
 
 def enforce_prove_tipo(findings: list, source_text: str) -> list:
-    """P3 nel core: annota la prova per tipo; una condanna la cui proposizione è smentita dal testo va a da_leggere.
+    """P3 nel core: annota la prova per tipo; segnala (senza cambiare verdetti) le proposizioni incoerenti.
     Aggiunge (solo annotazione) la contraddizione ancorata per i calcoli senza prova strutturata e le norme citate
     estratte dall'oracolo legale (senza fetcher ufficiale: 'non verificata', mai un'asserzione dalla memoria)."""
     from .schema import Verdict
@@ -204,7 +228,7 @@ def enforce_prove_tipo(findings: list, source_text: str) -> list:
     for f in findings:
         prop = getattr(f, "proposizione", None)
         out = {}
-        r = esegui(prop, source_text)
+        r = esegui(prop, source_text, getattr(f.accusation, "text", "") or "")
         if r is not None:
             out["esito"], out["motivo"] = r
         elif isinstance(prop, dict) and prop.get("tipo") == "calcolo" and not getattr(f.accusation, "execution", None):
@@ -219,9 +243,6 @@ def enforce_prove_tipo(findings: list, source_text: str) -> list:
         if not out:
             continue
         f.prova_tipo = out
-        if out.get("esito") == "smentita" and f.verdict in CONDEMNING:
-            f.verdict = Verdict.NEEDS_READING
-            f.declared_limit = ((f.declared_limit + " | ") if f.declared_limit else "") + \
-                "PROVA SMENTITA (P3): " + out["motivo"]
+        if out.get("esito") == "incoerente" and f.verdict in CONDEMNING:   # v3: segnalazione, nessun cambio di verdetto
             notes.append(f.id)
     return notes

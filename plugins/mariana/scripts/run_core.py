@@ -194,7 +194,10 @@ def emit_schema() -> str:
             "pagina di ciascun valore come nei marcatori [pagina NN]; temporale -> una data o un anno ciascuno; "
             "presenza -> se un'alternativa non è sciolta copiala letterale in valore_affermato (es. 'sono/non sono'), "
             "se un contenuto manca metti in cerca 2-4 termini che comparirebbero se ci fosse. Se il rilievo NON entra "
-            "in questa forma, lascia i valori in parole: non semplificare l'accusa per renderla controllabile.",
+            "in questa forma, lascia i valori in parole: non semplificare l'accusa per renderla controllabile. "
+            "COMPLETEZZA: ogni importo che citi in accusation.text deve comparire anche nella proposizione "
+            "(valore_affermato, valore_atteso, altri_valori o regola); se l'accusa contiene più affermazioni, "
+            "metti nella proposizione quella principale e gli importi delle altre in altri_valori.",
             "A defence counts only if defense.evidence quotes the source verbatim (same rule as accusations): a finding that "
             "holds on an unquoted defence is routed to human reading (DIFESA NON ANCORATA), never condemned.",
             "base=execution: an executed result is NOT a quote. To make it ground a condemnation, fill accusation.execution: "

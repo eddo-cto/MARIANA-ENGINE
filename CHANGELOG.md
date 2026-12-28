@@ -1,5 +1,15 @@
 # Changelog — Mariana
 
+## P3 v3: completezza della proposizione — SAL SUPERATO al tentativo n. 3
+- Codice: se l'accusa cita importi assenti dalla proposizione la prova non si esegue ("proposizione parziale");
+  affermato = atteso -> "incoerente", segnalato nei flag. P3 non cambia più alcun verdetto.
+- Istruzioni ai ruoli: regola di COMPLETEZZA (ogni importo dell'accusa anche nella proposizione; affermazioni multiple:
+  la principale nella proposizione, gli importi delle altre in altri_valori).
+- SAL fuori campione (Castelfranco, rendiconto 2024, mai letto), soglie invariate dalla v1: copertura 48%, 19/19 premesse
+  confermate da giudice cieco (13 distinte), 0 premesse false, 0 cambi di verdetto, proposizioni che impoveriscono
+  l'accusa 5% (v1 9%, v2 11%). Superato al terzo tentativo (v1: copertura; v2: fedeltà); ogni tentativo su documento
+  nuovo. Limiti: stesso ente e stesso organo di revisione negli ultimi due documenti, giudice unico, n piccolo.
+
 ## P3 v2: proposizioni in forma eseguibile e ricerca di termini per le assenze — SAL NON superato (fedeltà)
 - Istruzioni ai ruoli nello schema: un importo o una data per parte, con la pagina; per un'assenza il nuovo campo
   `cerca` (2-4 termini). Clausola anti-forzatura. Codice: un'assenza "regge" solo se nessun termine compare; se qualcuno

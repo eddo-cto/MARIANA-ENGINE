@@ -18,9 +18,9 @@ class TestCoerenza(unittest.TestCase):
         self.assertEqual(e, "regge")
         self.assertIn("300.175.891,63", m)
 
-    def test_smentita_valori_uguali(self):
+    def test_valori_uguali_incoerente(self):
         e, _ = esegui({"tipo": "coerenza", "valore_affermato": "1.000,00", "valore_atteso": "1000"}, TESTO)
-        self.assertEqual(e, "smentita")
+        self.assertEqual(e, "incoerente")
 
     def test_valore_calcolato_non_eseguibile(self):
         e, _ = esegui({"tipo": "coerenza", "valore_affermato": "300.175.891,63",
@@ -52,9 +52,9 @@ class TestTemporaleEPresenza(unittest.TestCase):
         e, _ = esegui({"tipo": "temporale", "valore_affermato": "04/05/2023", "valore_atteso": "30/04/2023"}, TESTO)
         self.assertEqual(e, "regge")
 
-    def test_date_uguali_smentita(self):
+    def test_date_uguali_incoerente(self):
         e, _ = esegui({"tipo": "temporale", "valore_affermato": "2021", "valore_atteso": "2021"}, TESTO)
-        self.assertEqual(e, "smentita")
+        self.assertEqual(e, "incoerente")
 
     def test_alternativa_non_sciolta(self):
         e, _ = esegui({"tipo": "presenza", "valore_affermato": "è stato / non è stato"}, TESTO)
@@ -82,12 +82,23 @@ class TestNelCore(unittest.TestCase):
         f.authority_cited, f.verdict = None, getattr(Verdict, verdict)
         return f
 
-    def test_smentita_porta_a_da_leggere(self):
+    def test_incoerente_segnalata_senza_cambio_di_verdetto(self):
         from mariana.schema import Verdict
         f = self._f({"tipo": "coerenza", "valore_affermato": "5,00", "valore_atteso": "5"}, "ARTIFACT_DEFECTIVE")
         self.assertEqual(enforce_prove_tipo([f], TESTO), ["x1"])
-        self.assertEqual(f.verdict, Verdict.NEEDS_READING)
-        self.assertIn("PROVA SMENTITA", f.declared_limit)
+        self.assertEqual(f.verdict, Verdict.ARTIFACT_DEFECTIVE)
+        self.assertEqual(f.prova_tipo["esito"], "incoerente")
+
+    def test_proposizione_parziale_non_eseguita(self):
+        p = {"tipo": "temporale", "valore_affermato": "2019", "valore_atteso": "2021"}
+        e, m = esegui(p, TESTO, "Il calo di 533.771,41 è attribuito alla gestione ordinaria; confronto col 2019.")
+        self.assertEqual(e, "non_eseguibile")
+        self.assertIn("533.771,41", m)
+
+    def test_accusa_con_importi_nella_proposizione_eseguita(self):
+        p = {"tipo": "coerenza", "valore_affermato": "300.175.891,63", "valore_atteso": "300.175.891,73"}
+        e, _ = esegui(p, TESTO, "Spesa 300.175.891,63 a p.1 contro 300.175.891,73 a p.2.")
+        self.assertEqual(e, "regge")
 
     def test_regge_non_cambia_verdetto(self):
         from mariana.schema import Verdict
