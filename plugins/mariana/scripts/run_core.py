@@ -344,7 +344,14 @@ def main(argv: list[str] | None = None) -> int:
     # a valid payload instead of reverse-engineering the core live (the improvisation
     # a real Claude Code run exposed: guessing class names, listing enums by hand).
     if argv and argv[0] == "--schema":
-        _mark_audit_pending(out_dir)   # an audit has started; only a core run clears this
+        # R3: il marcatore resta nella cartella di uscita (predefinita: cwd/mariana_out, che il gancio di arresto di
+        # Claude Code controlla), ma MAI dentro il repository del motore: lì sporcava l'albero e non serve a nessun gancio.
+        _engine = os.path.abspath(os.path.join(_HERE, ".."))
+        if os.path.abspath(out_dir).startswith(_engine + os.sep):
+            print("[mariana] MARIANA_OUT punta dentro il motore: marcatore non scritto; impostare MARIANA_OUT "
+                  "nella cartella della corsa.", file=sys.stderr)
+        else:
+            _mark_audit_pending(out_dir)   # an audit has started; only a core run clears this
         print(emit_schema())
         return 0
 

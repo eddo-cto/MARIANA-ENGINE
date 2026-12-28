@@ -356,7 +356,8 @@ class Orchestrator:
             "execution": {"layers": execution_layers} if execution_layers else None,
             "findings": [_finding_to_payload(f) for f in unique],
         }
-        result = discipline(payload, attested_identity=attested_identity)
+        result = discipline(payload, attested_identity=attested_identity,
+                            trusted_deep_causal=deep_causal_res is not None)
 
         # 8. attach the producer's artefacts (outside the disciplined ledger) for presentation.
         result.triage = triage

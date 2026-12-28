@@ -57,7 +57,8 @@ def verdict_from_ledger(led: dict) -> tuple[str, float, list[str]]:
         v = f.get("verdict", "pending")
         by[v] = by.get(v, 0) + 1
     total = len(findings)
-    defective = by.get("accusa_vince", 0)
+    # R3: allineato a meta_epistemic.py: le condanne ridimensionate sono condanne
+    defective = by.get("accusa_vince", 0) + by.get("accusa_ridimensionata", 0)
     needs_expert = by.get("conteso", 0)
     holds = by.get("artefatto_regge", 0)
     declared_limits = sum(1 for f in findings if f.get("declared_limit"))
@@ -75,7 +76,8 @@ def verdict_from_ledger(led: dict) -> tuple[str, float, list[str]]:
         notes.append("INDEPENDENCE: agents share one model family — NOT real "
                      "independence (shared blind spots invisible).")
         signals += 1
-    clean = total > 0 and defective == 0 and needs_expert == 0
+    # R3: stessa condizione del nucleo (anche nessun rilievo che regge), prima divergente (0,50 contro 0,30)
+    clean = total > 0 and defective == 0 and needs_expert == 0 and holds == 0
     if clean:
         notes.append("APPARENT COHERENCE: result suspiciously clean (no defects "
                      "upheld, no CONTESO) — possible circuit-closure, not quality.")
@@ -89,6 +91,8 @@ def verdict_from_ledger(led: dict) -> tuple[str, float, list[str]]:
     if coverage_flags:
         notes.append(f"COVERAGE: {coverage_flags} dimension(s) uncovered/unjustified.")
         signals += 0.5
+    if led.get("roles_blind") is False:
+        notes.append("ROLES: hostile roles NOT attested blind (RUOLI NON CIECHI) — their agreement is not independent.")
     ac = min(1.0, signals / 5.0)
     verdict = ("NOT_INTERNALLY_VERIFIABLE" if (low_ind or ac >= 0.6)
                else "RELIABLE_WITH_RESERVATIONS")

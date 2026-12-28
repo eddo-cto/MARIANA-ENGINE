@@ -150,7 +150,10 @@ class MetaGovernor:
         led = audit_result.ledger
         m = audit_result.metrics
         holds = m.by_verdict.get(Verdict.ARTIFACT_HOLDS.value, 0)
-        defective = m.by_verdict.get(Verdict.ARTIFACT_DEFECTIVE.value, 0)
+        # R3: dalla 1.20 una condanna ridimensionata è una condanna: conta come difetto confermato, o il governor
+        # dichiara "sospettosamente pulito" un esito con condanne (bug emerso in stab1).
+        defective = (m.by_verdict.get(Verdict.ARTIFACT_DEFECTIVE.value, 0)
+                     + m.by_verdict.get(Verdict.REDUCED.value, 0))
         checks, ac_score = self._structural_checks(
             total_findings=m.total_findings, holds=holds, defective=defective,
             needs_expert=m.needs_expert, declared_limits=m.declared_limits,

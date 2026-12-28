@@ -52,9 +52,13 @@ def _payload(cells, deep_ran=False):
                  "cost_to_fix": "low", "sources": ["s"], "source_grade": 1, "action_state": "open"}
                 for i, c in enumerate(cells)]
     execution = {"layers": {"deep_causal": {"status": "ran", "justification": "x"}}} if deep_ran else None
-    return {"artifact_name": "x", "internal_identity": "anthropic:x", "max_posta": "high",
-            "triage": {"dimensions_present": ["mechanisms"], "deploy_roles": ["verifier", "propagator"]},
-            "execution": execution, "findings": findings}
+    # R3: una dichiarazione "ran" vale solo con radici dichiarate (e il giudice, altrimenti flag)
+    p = {"artifact_name": "x", "internal_identity": "anthropic:x", "max_posta": "high",
+         "triage": {"dimensions_present": ["mechanisms"], "deploy_roles": ["verifier", "propagator"]},
+         "execution": execution, "findings": findings}
+    if deep_ran:
+        p["deep_causal_roots"] = [{"id": "R1", "statement": "radice", "finding_ids": ["propagator-01", "propagator-02"]}]
+    return p
 
 
 class Enforcement(unittest.TestCase):
@@ -66,6 +70,17 @@ class Enforcement(unittest.TestCase):
         led = discipline(_payload(["premises", "inputs", "mechanisms", "outputs", "boundary"],
                                   deep_ran=True)).ledger
         self.assertFalse(any("DEEP-CAUSAL WARRANTED" in f for f in led.flags))
+
+    def test_r3_ran_senza_radici_non_accettato(self):
+        p = _payload(["premises", "inputs", "mechanisms", "outputs", "boundary"], deep_ran=True)
+        p.pop("deep_causal_roots")
+        led = discipline(p).ledger
+        self.assertTrue(any("DEEP-CAUSAL DICHIARATO MA NON VERIFICABILE" in f for f in led.flags))
+        self.assertTrue(any("DEEP-CAUSAL WARRANTED BUT NOT RUN" in f for f in led.flags))
+
+    def test_r3_radici_senza_giudice_segnalate(self):
+        led = discipline(_payload(["premises", "inputs", "mechanisms", "outputs", "boundary"], deep_ran=True)).ledger
+        self.assertTrue(any("DEEP-CAUSAL SENZA GIUDICE" in f for f in led.flags))
 
     def test_not_warranted_no_flag(self):
         led = discipline(_payload(["mechanisms", "inputs", "outputs"])).ledger   # sparse

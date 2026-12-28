@@ -48,10 +48,17 @@ Full spec in `reference/commands/audit.md`; role prompts in `reference/agents/`.
    `source_code` {A,H,V,R} (docs/RANK_FONTI.md): H9 = not read in a document (model memory) → a condemnation on it goes
    to NEEDS_READING; Vx = superseded version → same. Give `norm_version` for every cited norm. The core stamps the
    measured error base of the class (`base_errore`): memory on technical, rarely reported facts was wrong 74% of the time.
+   `source_code` is CHECKED, not trusted: H0-H2 need a verbatim `quote` (or the accusation quote) present in
+   source_text, else H9; A1-A3 on a datum not read in the audited document need a `url` on an institutional domain,
+   else A4 (other domain) or A9 (no url). Do not code all findings alike.
    Code the defence datum too (`defense.source_code`), and list `corroborations` with their root `origin`: copies of the
    same text count once; a contradiction by a better-ranked source sends the finding to NEEDS_READING.
 3. **Hostile roles, blind to each other**: verifier (recompute, execute), propagator (≥2
-   sections), specialists. Every finding: `defense.attempted` and `attack.attempted` + vector; a defense that makes a finding hold needs a verbatim `defense.evidence`, or the core routes it to human reading.
+   sections), specialists. If you can launch sub-agents, run EACH role as a separate sub-agent that sees only the
+   artifact (never another role's findings), and attest it in payload `role_runs`:
+   [{"role","context_id" (the sub-agent id),"input_sha256" (sha256 of the exact prompt+input given),"saw_roles":[]}].
+   Without attestation the core flags RUOLI NON CIECHI and marks agreement between roles as not independent;
+   identical findings from two roles are merged (`corroborated_by`). Every finding: `defense.attempted` and `attack.attempted` + vector; a defense that makes a finding hold needs a verbatim `defense.evidence`, or the core routes it to human reading.
 3b. **Verbalized sampling (record-only).** Up to 8 alternative hypotheses (design errors,
    rival explanations, missed defects) with probability declared before checking (sum ≤ 1),
    the cheap check, and the outcome where run → payload `verbalized_sampling`. Code rules:
@@ -60,7 +67,8 @@ Full spec in `reference/commands/audit.md`; role prompts in `reference/agents/`.
    (`controllata_regge`) becomes a real finding only if it meets the grounding bar.
    Prefer 3 checked to 8 listed. Run the sampling in parallel with the roles when you can
    (a separate sub-agent), never as a substitute for them.
-4. **Deep-causal** when the A1 trigger fires (HIGH posta and ≥5 findings, or ≥2 in one cell,
+4. **Deep-causal** (declaring it `ran` without `deep_causal_roots` is rejected; roots without `root_judgments`
+   are flagged DEEP-CAUSAL SENZA GIUDICE) when the A1 trigger fires (HIGH posta and ≥5 findings, or ≥2 in one cell,
    or a conceptual-novel finding). Roots → `deep_causal_roots`; then
    `python3 $SK/scripts/run_core.py --root-probe findings.json`, hand only that packet to a
    fresh judge with no context, put its raw answers in `root_judgments`. Never guess the key.

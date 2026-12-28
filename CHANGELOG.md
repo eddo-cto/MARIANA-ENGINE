@@ -57,3 +57,14 @@ Prima versione, derivata da Adversarial Audit Engine 1.20.0 (storico in docs/CHA
   facile di rankI (propagatore F1 0,92 contro 0,60): prestazioni assolute non robuste, serve un gold reale.
 - stab1: 5 corse complete identiche su verdetti e stati (8/8 difetti, effetto soffitto); nucleo deterministico. Emersi
   8 difetti strutturali, tra cui 2 bug del governor (calcolo divergente; condanne ridimensionate non contate).
+- Lotto R3 (dai difetti di stab1), con test:
+  1-2. governor: condanne ridimensionate contate come difetti confermati; script allineato al nucleo (stesso indice);
+  3. asse H verificato: H0-H2 richiedono una citazione letterale nella base di prova, altrimenti H9;
+  4. asse A da domini: A1-A3 su dato non letto nel documento richiedono URL di dominio istituzionale (A4/A9 altrimenti);
+  5. role_runs: separazione dei ruoli attestata, altrimenti RUOLI NON CIECHI (roles_blind nel registro);
+  6. rilievi identici di ruoli diversi fusi (corroborated_by), concordanza marcata non indipendente se ruoli non ciechi;
+  7. deep_causal "ran" respinto senza radici; radici senza giudice -> DEEP-CAUSAL SENZA GIUDICE; fiducia solo
+     all'orchestratore che lo esegue in codice;
+  8. origini a due livelli (copie verificate dal testo / ipotizzate dall'origine dichiarata);
+  9. --schema non scrive più il marcatore dentro il repository del motore (il gancio di arresto resta intatto).
+  Un test della vecchia regola sul deep_causal è stato aggiornato: ora la dichiarazione richiede le radici.

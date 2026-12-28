@@ -33,7 +33,8 @@ from .type1_calibration import latest_calibration, cite as cite_type1
 from .layer_policy import deep_causal_warranted
 
 
-def discipline(payload: dict, *, attested_identity: str | None = None, _probe: bool = False) -> AuditResult:
+def discipline(payload: dict, *, attested_identity: str | None = None, _probe: bool = False,
+               trusted_deep_causal: bool = False) -> AuditResult:
     """Enforce the whole discipline on a findings payload and return the AuditResult (no I/O).
 
     `attested_identity`: the identity of an external eye that was ACTUALLY called. Trusted callers
@@ -63,6 +64,12 @@ def discipline(payload: dict, *, attested_identity: str | None = None, _probe: b
                 f.id = f"{base}-{_i:02d}"
             _seen_ids.add(f.id)
             ledger.add(f)
+    # R3: separazione dei ruoli attestata e fusione dei rilievi identici tra ruoli (prima dell'aggiudicazione).
+    from .attestazione_ruoli import verifica_ruoli, fondi_duplicati
+    ledger.roles_blind, _note_ruoli = verifica_ruoli(ledger.findings, payload.get("role_runs"))
+    ledger.flags.extend(_note_ruoli)
+    ledger.findings, _note_dup = fondi_duplicati(ledger.findings, ledger.roles_blind)
+    ledger.flags.extend(_note_dup)
     ledger.excluded_cells = dict(payload.get("excluded_cells", {}))
     ledger.evidence_base = list(payload.get("evidence_base", []) or [])
     ledger.domain_regulated = bool(payload.get("domain_regulated", False))
@@ -83,8 +90,9 @@ def discipline(payload: dict, *, attested_identity: str | None = None, _probe: b
     # rank ancorato (lotto R1): condanna su dato non letto (H9) o su versione superata (Vx) -> NEEDS_READING;
     # riserva VERSIONE sulle norme citate senza versione; base d'errore misurata stampata su ogni rilievo con codice.
     from .rank_fonti import enforce_rank_gate, enforce_rank_gate_r2, rank_coverage
-    ledger.flags.extend(enforce_rank_gate(ledger))
-    ledger.flags.extend(enforce_rank_gate_r2(ledger))
+    _src_rank = payload.get("source_text", "") or ""
+    ledger.flags.extend(enforce_rank_gate(ledger, _src_rank))
+    ledger.flags.extend(enforce_rank_gate_r2(ledger, _src_rank))
     # verified-at-source gate (dual): a reputation/credential claim asserted "verified" but resting on a
     # non-primary source is downgraded to self-declared and flagged (record-only; never touches verdicts).
     ledger.flags.extend(enforce_verified_at_source_gate(ledger))
@@ -254,6 +262,17 @@ def discipline(payload: dict, *, attested_identity: str | None = None, _probe: b
     # it was warranted but the payload did not mark it RAN, record the gap — the product path cannot skip
     # a warranted root-cause pass silently. On a small/sparse run it is not warranted, so no flag.
     _dc_ran = str(((execution.get("layers") or {}).get("deep_causal") or {}).get("status", "")).lower() == "ran"
+    # R3: "ran" dichiarato per deep_causal vale solo con radici E risposte del giudice cieco nel payload; altrimenti la
+    # dichiarazione cade (il livello torna non dichiarato) e il registro lo dice. Emerso in stab1: dichiarato senza sonda.
+    # Fiducia solo a chi ha ESEGUITO il passo in codice (l'orchestratore passa trusted_deep_causal, mai il payload).
+    if _dc_ran and not trusted_deep_causal and not payload.get("deep_causal_roots"):
+        _layers = dict(execution.get("layers") or {}); _layers.pop("deep_causal", None); execution["layers"] = _layers
+        _dc_ran = False
+        ledger.flags.append("DEEP-CAUSAL DICHIARATO MA NON VERIFICABILE: status ran senza deep_causal_roots; "
+                            "la dichiarazione non è accettata.")
+    elif _dc_ran and not trusted_deep_causal and not payload.get("root_judgments"):
+        ledger.flags.append("DEEP-CAUSAL SENZA GIUDICE: radici dichiarate ma nessuna risposta del giudice cieco "
+                            "(root_judgments): le radici restano ipotesi; eseguire --root-probe e il giudice.")
     if deep_causal_warranted(ledger.findings, max_posta) and not _dc_ran:
         ledger.flags.append(
             "DEEP-CAUSAL WARRANTED BUT NOT RUN: high posta with clustering structure (>=5 findings, or "

@@ -256,6 +256,8 @@ class Finding:
     base_errore: str = ""                # assegnata dal nucleo: errore atteso della classe e sua base misurata
     corroborations: list = field(default_factory=list)  # lotto R2: [{"origin","value","A","testo"}]; la prima è la fonte portante
     corroborazione: str = ""             # assegnata dal nucleo: I1 | I2 | I3 | I4 | "" (non dichiarata)
+    corroborazione_copie: dict = field(default_factory=dict)  # R3: {"verificate": n, "ipotizzate": m}
+    corroborated_by: list = field(default_factory=list)  # R3: ruoli i cui rilievi identici sono stati fusi in questo
 
     # ---- state machine -------------------------------------------------
 
@@ -433,6 +435,7 @@ class Ledger:
                                  # which layers RAN / NOT_APPLICABLE / MISSING
     source_grade_coverage: dict = field(default_factory=dict)  # per-grade finding count (round 14)
     rank_coverage: dict = field(default_factory=dict)  # lotto R1: rilievi per codice A·H·V·R
+    roles_blind: Optional[bool] = None  # R3: None = un solo ruolo ostile; False = non attestati ciechi; True = attestati
     verified_at_source_coverage: dict = field(default_factory=dict)  # credential claims by badge state
                                              # (verified/declared/unearned) — round 20 / #88, record-only
     belnap_coverage: dict = field(default_factory=dict)  # 4-valued cell state N/T/F/B (round 19, record-only)
@@ -495,6 +498,7 @@ class Ledger:
             "run_manifest": self.run_manifest,
             "source_grade_coverage": self.source_grade_coverage,
             "rank_coverage": self.rank_coverage,
+            "roles_blind": self.roles_blind,
             "verified_at_source_coverage": self.verified_at_source_coverage,
             "belnap_coverage": self.belnap_coverage,
             "internal_identity": self.internal_identity,
