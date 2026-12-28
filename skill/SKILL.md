@@ -108,3 +108,15 @@ support, Type-I citation, and the record-only notes (BASSA_RESA, VS candidates, 
 METRICA INVALIDA IN ORIGINE). Before a referto ships run
 `python3 $SK/scripts/run_core.py --referto <ledger.json> <manifest.json>`; exit 4 = overstatements to fix.
 Deliver the ledger JSON as a file and hand the residue to a human.
+
+## Written referto (always)
+Every audit ends with the written referto, generated from the ledger — never written by hand:
+```bash
+python3 $SK/scripts/referto.py $MARIANA_OUT/<artifact>.ledger.json -o "Referto Mariana - <name>.html" \
+    --governor <governor output file> --pdf
+```
+Page 1 is always the four-quadrant summary (green verified and safe, yellow minor findings, red serious
+findings, white not assessable), each with its rate; green reliability is shown only when the defenses carry
+a source code with a measured base. The generator refuses to build a referto that fails referto_guard.
+Send the PDF (or HTML) as a file. For a confidential artifact it stays a private file: never publish it or
+put it in a repository.

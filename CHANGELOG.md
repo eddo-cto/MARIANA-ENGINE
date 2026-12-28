@@ -1,5 +1,16 @@
 # Changelog — Mariana
 
+## Referto scritto (dopo R3)
+- `mariana/referto.py` + `scripts/referto.py`: referto HTML/PDF deterministico dal ledger. Prima pagina fissa: barra delle quote e
+  cartesiano in quattro quadranti (verde verificato e sicuro, giallo rilievi minori, rosso rilievi gravi, bianco non valutabile),
+  ogni quadrante con tasso, cluster per dimensione × gravità, affidabilità del verde solo se tarata sul codice fonte.
+  Regole Q1: classe solo dal verdetto del nucleo; la posta separa rosso da giallo tra rilievi già condannati; i "regge" sulla sola
+  difesa dell'auditor o con documento mancante vanno al bianco. Il referto non si genera se il manifesto non passa referto_guard.
+- `--schema`: il modello ora mostra `role_runs` (mancava dopo R3).
+- Prova su caso reale (riservato, solo esiti aggregati qui): ruoli in agenti separati attestati -> roles_blind True; due difetti
+  di R3 emersi: (1) il codice A1 del documento auditato senza URL viene degradato ad A9 e manda a lettura rilievi interni al testo;
+  (2) duplicati tra ruoli con citazioni diverse non vengono fusi, quindi i tassi del referto contano più volte lo stesso difetto.
+
 ## 0.1.0 (27 dicembre 2026)
 Prima versione, derivata da Adversarial Audit Engine 1.20.0 (storico in docs/CHANGELOG_AAE_1.x.md).
 - Pacchetto rinominato `mariana`, variabili d'ambiente `MARIANA_*`, plugin `mariana-engine`.

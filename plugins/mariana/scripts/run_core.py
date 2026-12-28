@@ -113,6 +113,8 @@ def emit_schema() -> str:
                                      {"status": "ran|not_applicable",
                                       "justification": "<required with not_applicable>"}}},
             "domain_regulated": False,
+            "role_runs": [{"role": "<verifier|propagator|oracle|...>", "context_id": "<id of the separate sub-agent>",
+                           "input_sha256": "<sha256 of its prompt + document>", "saw_roles": []}],
             "deep_causal_roots": [{"id": "R1", "statement": "<common cause>", "finding_ids": ["<id>", "<id>"]}],
             "root_judgments": ["<RAW answers of the blind judge to run_core.py --root-probe; never written by you>"],
             "eye_corroborations": 0,
