@@ -53,3 +53,7 @@ Prima versione, derivata da Adversarial Audit Engine 1.20.0 (storico in docs/CHA
 - rankI: propagatore come analista delle perifrasi (F1 0,60, kappa tra corse 0,57); stillicidio_fonti come porta a soglia
   (sperimentale, non collegato al nucleo): da sola F1 0,51, come verifica H2 non raggiunta di poco, stabilità 0,57 -> 0,70.
   Esplorativo: senza la goccia sui valori condivisi diventa un rivelatore di copie ad alta precisione (0,82).
+- rankI2 (gold nuovo): "copia verificata" precisione 1,00 (H5 raggiunta), nessun guadagno come filtro (H6 no); gold più
+  facile di rankI (propagatore F1 0,92 contro 0,60): prestazioni assolute non robuste, serve un gold reale.
+- stab1: 5 corse complete identiche su verdetti e stati (8/8 difetti, effetto soffitto); nucleo deterministico. Emersi
+  8 difetti strutturali, tra cui 2 bug del governor (calcolo divergente; condanne ridimensionate non contate).

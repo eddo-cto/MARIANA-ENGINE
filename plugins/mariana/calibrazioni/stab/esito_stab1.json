@@ -1,0 +1,79 @@
+{
+ "corse": {
+  "1": {
+   "rilievi": 11,
+   "vivi": 10,
+   "trovati": 8,
+   "condannati": 8,
+   "condanne_non_abbinate": 1,
+   "completamento": "EXTERNAL_REVIEW_PENDING",
+   "verdetti": {
+    "accusa_ridimensionata": 9,
+    "artefatto_regge": 2
+   }
+  },
+  "2": {
+   "rilievi": 15,
+   "vivi": 12,
+   "trovati": 8,
+   "condannati": 8,
+   "condanne_non_abbinate": 0,
+   "completamento": "EXTERNAL_REVIEW_PENDING",
+   "verdetti": {
+    "accusa_ridimensionata": 12,
+    "artefatto_regge": 3
+   }
+  },
+  "3": {
+   "rilievi": 13,
+   "vivi": 10,
+   "trovati": 8,
+   "condannati": 8,
+   "condanne_non_abbinate": 2,
+   "completamento": "EXTERNAL_REVIEW_PENDING",
+   "verdetti": {
+    "conteso": 1,
+    "accusa_ridimensionata": 12
+   }
+  },
+  "4": {
+   "rilievi": 11,
+   "vivi": 9,
+   "trovati": 8,
+   "condannati": 8,
+   "condanne_non_abbinate": 1,
+   "completamento": "EXTERNAL_REVIEW_PENDING",
+   "verdetti": {
+    "accusa_ridimensionata": 9,
+    "artefatto_regge": 2
+   }
+  },
+  "5": {
+   "rilievi": 10,
+   "vivi": 9,
+   "trovati": 8,
+   "condannati": 8,
+   "condanne_non_abbinate": 1,
+   "completamento": "EXTERNAL_REVIEW_PENDING",
+   "verdetti": {
+    "accusa_ridimensionata": 9,
+    "artefatto_regge": 1
+   }
+  }
+ },
+ "M2_kappa_trovato": "accordo perfetto (tutti uguali)",
+ "M2_kappa_condannato": "accordo perfetto (tutti uguali)",
+ "per_difetto_trovato_su_5": {
+  "L1-1": 5,
+  "L1-2": 5,
+  "L1-3": 5,
+  "L1-4": 5,
+  "L5-1": 5,
+  "L5-2": 5,
+  "L5-3": 5,
+  "L5-4": 5
+ },
+ "M4_cv_rilievi": 0.11,
+ "M3_completamento_modale": 1.0,
+ "M5_nucleo_deterministico": true
+}

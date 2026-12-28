@@ -1,0 +1,76 @@
+{
+ "n_insiemi": 12,
+ "corse_P": 8,
+ "coppie_vere": 87,
+ "coppie_totali": 330,
+ "B": {
+  "precisione": 1.0,
+  "richiamo": 0.0,
+  "F1": 0.0
+ },
+ "S": {
+  "precisione": 1.0,
+  "richiamo": 0.368,
+  "F1": 0.538
+ },
+ "P": {
+  "precisione": 0.996,
+  "richiamo": 0.855,
+  "F1": 0.918
+ },
+ "P+S": {
+  "precisione": 1.0,
+  "richiamo": 0.514,
+  "F1": 0.679
+ },
+ "P+S'": {
+  "precisione": 1.0,
+  "richiamo": 0.425,
+  "F1": 0.597
+ },
+ "S'": {
+  "precisione": 1.0,
+  "richiamo": 0.31,
+  "F1": 0.474
+ },
+ "H1_F1_P_meno_B": [
+  0.918,
+  [
+   0.857,
+   0.969
+  ]
+ ],
+ "H2_prec_PS_meno_P": [
+  0.004,
+  [
+   0.0,
+   0.011
+  ]
+ ],
+ "H2_rich_P_meno_PS": [
+  0.341,
+  [
+   0.206,
+   0.481
+  ]
+ ],
+ "H3_kappa_P": 0.908,
+ "H3_kappa_PS": 0.97,
+ "H7_kappa_PSp": 0.986,
+ "H5_prec_PSp": [
+  1.0,
+  [
+   1.0,
+   1.0
+  ]
+ ],
+ "H6_prec_PSp_meno_P": [
+  0.004,
+  [
+   0.0,
+   0.01
+  ]
+ ],
+ "S_falsi_stessa_origine": 0,
+ "S_falsi_dovuti_a_g1": 0
+}
