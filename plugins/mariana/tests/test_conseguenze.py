@@ -195,3 +195,43 @@ class Grafo(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestV5RigheFacoltative(unittest.TestCase):
+    """addendum 9: fpv_af in I6, dis_preg nel riepilogo, righe facoltative = 0 se assenti."""
+
+    def _base(self):
+        return {"cassa_31": "100", "ra_tot": "50", "rp_tot": "30", "fpv_c": "5", "fpv_k": "10", "A": "105",
+                "saldo_comp": "40", "saldo_fpv": "-15", "saldo_res": "30", "av_appl": "50"}
+
+    def test_assenti_non_rompono(self):
+        from mariana.conseguenze import verifica
+        r = verifica(self._base())
+        self.assertEqual(r["I6"]["stato"], "regge")
+        self.assertEqual(r["I15"]["stato"], "regge")
+
+    def test_fpv_af_stampato_entra_in_I6(self):
+        from mariana.conseguenze import verifica
+        n = self._base(); n["fpv_af"] = "7"
+        self.assertEqual(verifica(n)["I6"]["stato"], "rotta")
+        n["A"] = "98"; n["saldo_comp"] = "33"
+        self.assertEqual(verifica(n)["I6"]["stato"], "regge")
+
+    def test_dis_preg_chiude_il_riepilogo(self):
+        from mariana.conseguenze import verifica
+        n = self._base(); n["A"] = "5"; n["cassa_31"] = "0"; n["dis_preg"] = "-100"
+        self.assertEqual(verifica(n)["I15"]["stato"], "regge")
+
+    def test_zero_assunto_sbagliato_si_vede(self):
+        # se la riga c'era ed era 20, l'identità risulta rotta: nessuna falsa conferma
+        from mariana.conseguenze import verifica
+        n = self._base(); n["A"] = "85"
+        self.assertEqual(verifica(n)["I6"]["stato"], "rotta")
+
+    def test_refuso_decidibile_con_riga_assente(self):
+        from mariana.conseguenze import analizza
+        n = {"cassa_1_1": "10", "risc_tot": "50", "pag_tot": "20", "cassa_31": "40"}
+        r = analizza(n, "cassa_1_1", "11", "10")
+        self.assertEqual(r["classe"], "refuso_locale")
+        self.assertIn("pag_az_esec", r["righe_assunte_zero"])
+        self.assertNotIn("pag_az_esec", [c["nodo"] for c in r["conseguenze_se_propagato"]])

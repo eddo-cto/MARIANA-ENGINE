@@ -262,3 +262,8 @@ Prima versione, derivata da Adversarial Audit Engine 1.20.0 (storico in docs/CHA
 
 ### P5 — SAL tentativo 4 (28/12/2026): non superato
 Lotto nuovo di 4 rendiconti di enti di tipo diverso (due regioni, una regione a statuto speciale, un ente strumentale provinciale), errori piantati da agenti ciechi al codice, chiavi rivedute da un revisore cieco (25% escluse, al limite). Insieme delle conseguenze esatto 97%, nessuna conseguenza indicata a torto, classe giusta 100% dei decisi, nessuna conseguenza inventata su tabelle integre. Non superato perché i casi non decidibili sono 23% contro una soglia del 15%: refusi su voci presenti solo nelle identità di controllo e un caso senza origine dichiarata. Soglie invariate. Contatore: 4 tentativi, 0 superati.
+
+### P5 v5 (28/12/2026)
+- Nuovi nodi: `fpv_af` (FPV per incremento di attività finanziarie, in I6 e arco verso il saldo delle attività finanziarie) e `dis_preg` (disavanzo pregresso, es. Danc, nel riepilogo I15/I15b).
+- `RIGHE_FACOLTATIVE`: righe che lo schema dell'ente può non avere (azioni esecutive, FPV attività finanziarie, disavanzo pregresso, avanzo non applicato) valgono zero se assenti; un'assunzione sbagliata rompe un'identità e resta visibile. Le righe assunte sono riportate a parte e mai come conseguenze.
+- Da provare nel SAL tentativo 5 su documenti nuovi; soglie invariate.

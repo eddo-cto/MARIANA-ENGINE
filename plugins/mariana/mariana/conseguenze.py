@@ -8,7 +8,7 @@ Dato un rilievo numerico (nodo X, valore stampato p, valore vero t) il modulo di
   - conseguenze: nodi a valle il cui valore stampato differisce da quello ricalcolato con t;
   - esiti di legge che cambiano segno (E disponibile, W1, W2, W3).
 Misura il peso di un vizio, non la sua esistenza (Delphi I15). Non cambia verdetti. Stdlib.
-PREREG_P5 + addendum 1–3 (privati)."""
+PREREG_P5 + addendum 1–9 (privati). v5: fpv_af in I6, dis_preg nel riepilogo (I15/I15b)."""
 from __future__ import annotations
 
 from decimal import Decimal
@@ -21,7 +21,7 @@ IDENTITA = {
     "I3": ("pag_tot", [(1, "pag_res"), (1, "pag_comp")], True),
     "I4": ("ra_tot", [(1, "ra_res"), (1, "ra_comp")], True),
     "I5": ("rp_tot", [(1, "rp_res"), (1, "rp_comp")], True),
-    "I6": ("A", [(1, "cassa_31"), (1, "ra_tot"), (-1, "rp_tot"), (-1, "fpv_c"), (-1, "fpv_k")], True),
+    "I6": ("A", [(1, "cassa_31"), (1, "ra_tot"), (-1, "rp_tot"), (-1, "fpv_c"), (-1, "fpv_k"), (-1, "fpv_af")], True),
     "I7": ("E", [(1, "A"), (-1, "B"), (-1, "C"), (-1, "D")], True),
     "I8": ("O2", [(1, "O1"), (-1, "acc_c"), (-1, "vinc_c")], True),
     "I9": ("O3", [(1, "O2"), (-1, "var_acc_c")], True),
@@ -30,9 +30,10 @@ IDENTITA = {
     "I12": ("W1", [(1, "O1"), (1, "Z1"), (1, "saldo_pf")], True),
     "I13": ("W2", [(1, "W1"), (-1, "acc_tot"), (-1, "vinc_tot")], True),
     "I14": ("W3", [(1, "W2"), (-1, "var_acc")], True),
-    "I15": ("A", [(1, "saldo_comp"), (1, "saldo_fpv"), (1, "saldo_res"), (1, "av_appl"), (1, "av_non_appl")], False),
+    "I15": ("A", [(1, "saldo_comp"), (1, "saldo_fpv"), (1, "saldo_res"), (1, "av_appl"), (1, "av_non_appl"),
+                 (1, "dis_preg")], False),
     "I12b": ("W1", [(1, "O1"), (1, "Z1")], False),   # variante: saldo attività finanziarie già in Z1 (addendum 8)
-    "I15b": ("A", [(1, "saldo_comp"), (1, "saldo_res"), (1, "av_appl"), (1, "av_non_appl")], False),   # riepilogo senza FPV
+    "I15b": ("A", [(1, "saldo_comp"), (1, "saldo_res"), (1, "av_appl"), (1, "av_non_appl"), (1, "dis_preg")], False),   # riepilogo senza FPV
     "I16": ("acc_tot", [(1, "acc_c"), (1, "acc_k")], True),
     "I17": ("vinc_tot", [(1, "vinc_c"), (1, "vinc_k")], True),
     "I18": ("var_acc", [(1, "var_acc_c"), (1, "var_acc_k")], True),
@@ -47,6 +48,7 @@ ETICHETTE = {
     "ra_comp": "residui attivi da competenza", "ra_tot": "residui attivi totali",
     "rp_res": "residui passivi da residui", "rp_comp": "residui passivi da competenza",
     "rp_tot": "residui passivi totali", "fpv_c": "FPV per spese correnti", "fpv_k": "FPV per spese in conto capitale",
+    "fpv_af": "FPV per incremento di attività finanziarie",
     "A": "risultato di amministrazione (A)", "B": "parte accantonata (B)", "C": "parte vincolata (C)",
     "D": "parte destinata agli investimenti (D)", "E": "parte disponibile (E)",
     "O1": "O1 risultato di competenza di parte corrente", "acc_c": "risorse accantonate di parte corrente",
@@ -60,8 +62,20 @@ ETICHETTE = {
     "var_acc": "variazione accantonamenti (totale)", "W3": "W3 equilibrio complessivo",
     "saldo_comp": "saldo gestione competenza", "saldo_fpv": "saldo FPV", "saldo_res": "saldo gestione residui",
     "av_appl": "avanzo esercizi precedenti applicato", "av_non_appl": "avanzo esercizi precedenti non applicato",
+    "dis_preg": "disavanzo pregresso (es. da debito autorizzato e non contratto, segno negativo)",
 }
 NODI = tuple(ETICHETTE)
+# v5 (addendum 9): righe che lo schema dell'ente può non avere (o non stampare quando sono zero).
+# Se assenti valgono zero: un'assunzione sbagliata rompe un'identità (visibile), non ne fa reggere una falsa.
+RIGHE_FACOLTATIVE = ("pag_az_esec", "fpv_af", "dis_preg", "av_non_appl")
+
+
+def _con_facoltative(nodi: dict) -> tuple:
+    v = {k: _D(x) for k, x in nodi.items() if x is not None}
+    assunte = [n for n in RIGHE_FACOLTATIVE if n not in v]
+    for n in assunte:
+        v[n] = Decimal(0)
+    return v, assunte
 
 
 def _D(x):
@@ -77,7 +91,7 @@ def _tol(idn: str) -> Decimal:
 
 def verifica(nodi: dict) -> dict:
     """Per ogni identità: 'regge' | 'rotta' (con differenza) | 'non_valutabile' (nodi mancanti)."""
-    v = {k: _D(x) for k, x in nodi.items() if x is not None}
+    v, _ = _con_facoltative(nodi)
     out = {}
     for idn, (der, termini, _) in IDENTITA.items():
         manca = [n for n in [der] + [t for _, t in termini] if n not in v]
@@ -111,6 +125,7 @@ def chiusura(x: str) -> list:
 ARCHI_LEGGE = {
     "fpv_c": {"_": [(-1, "O1"), (-1, "saldo_fpv")]},
     "fpv_k": {"_": [(-1, "Z1"), (-1, "saldo_fpv")]},
+    "fpv_af": {"_": [(-1, "saldo_pf"), (-1, "saldo_fpv")]},   # v5 (addendum 9): C/1 variazioni attività finanziarie
     "ra_res": {"riaccertamento": [(1, "saldo_res")], "cassa": [(-1, "risc_res")]},
     "rp_res": {"riaccertamento": [(-1, "saldo_res")], "cassa": [(-1, "pag_res")]},
     "risc_res": {"cassa": [(-1, "ra_res")]},
@@ -130,7 +145,7 @@ ARCHI_LEGGE = {
 }
 _PARTE = {"PARTE": ("O1", "Z1"), "PARTE_ACC": ("acc_c", "acc_k"), "PARTE_VAR": ("var_acc_c", "var_acc_k"),
           "PARTE_VINC": ("vinc_c", "vinc_k")}
-ORIGINE_PREDEFINITA = {"fpv_c": "_", "fpv_k": "_", "ra_res": "riaccertamento", "rp_res": "riaccertamento",
+ORIGINE_PREDEFINITA = {"fpv_c": "_", "fpv_k": "_", "fpv_af": "_", "ra_res": "riaccertamento", "rp_res": "riaccertamento",
                        "acc_c": "equilibri", "acc_k": "equilibri", "var_acc_c": "equilibri", "var_acc_k": "equilibri",
                        "vinc_c": "equilibri", "vinc_k": "equilibri",
                        "B": "pregresso", "C": "pregresso"}
@@ -189,7 +204,8 @@ def analizza(nodi: dict, x: str, p, t, origine=None, parte=None) -> dict:
              "esiti_legge": []}
     if x not in ETICHETTE:
         return {**vuoto, "classe": "non_decidibile", "motivo": f"nodo sconosciuto: {x}"}
-    v = {k: _D(y) for k, y in nodi.items() if y is not None}
+    v, assunte = _con_facoltative(nodi)
+    vuoto["righe_assunte_zero"] = assunte
     p, t = _D(p), _D(t)
     v[x] = p
     def _valutabile(i):
@@ -240,7 +256,7 @@ def analizza(nodi: dict, x: str, p, t, origine=None, parte=None) -> dict:
         d = dif.get(n, Decimal(0))
         if n == x or abs(d) < Decimal("0.01"):
             continue
-        if n not in v:
+        if n not in v or n in assunte:
             non_val.append(n); continue
         cons.append({"nodo": n, "etichetta": ETICHETTE[n], "stampato": str(v[n]), "ricalcolato": str(v[n] + d),
                      "delta": str(d)})
