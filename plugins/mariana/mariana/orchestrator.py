@@ -84,6 +84,7 @@ def parse_finding(raw: dict, *, role_key: str) -> Finding | None:
         fact=def_raw.get("fact"),
         evidence=(str(def_raw["evidence"]) if def_raw.get("evidence") else None),
         estimates=estimates,
+        source_code=(dict(def_raw["source_code"]) if isinstance(def_raw.get("source_code"), dict) else None),
     )
     atk_raw = raw.get("attack", {}) or {}
     attack = Attack(
@@ -130,6 +131,7 @@ def parse_finding(raw: dict, *, role_key: str) -> Finding | None:
         superseded_by=raw.get("superseded_by"),
         source_code=(dict(raw["source_code"]) if isinstance(raw.get("source_code"), dict) else None),
         norm_version=(str(raw["norm_version"]).strip() if raw.get("norm_version") else None),
+        corroborations=[dict(c) for c in (raw.get("corroborations") or []) if isinstance(c, dict)],
     )
 
 

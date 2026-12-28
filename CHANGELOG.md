@@ -48,3 +48,5 @@ Prima versione, derivata da Adversarial Audit Engine 1.20.0 (storico in docs/CHA
 - Lotto R1 (nucleo): rank_fonti.py. Nuovi campi source_code {A,H,V,R}, norm_version, base_errore. Porta deterministica:
   condanna su dato non letto (H9) o su versione superata (Vx) -> NEEDS_READING; riserva VERSIONE sulle norme citate senza
   versione; base d'errore misurata (rank1-3) stampata su ogni rilievo con codice; rank_coverage nel registro. 7 test.
+- Lotto R2: difesa su dato non letto (H9) o superato (Vx) -> NEEDS_READING (simmetria con l'accusa); asse I calcolato dalle
+  corroborations (copie contate una volta; I4 -> NEEDS_READING; RIPETIZIONE registrata). 8 test.

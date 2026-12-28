@@ -150,6 +150,7 @@ class Defense:
     present: bool = False              # a real verifiable fact was found
     fact: Optional[str] = None         # must be verifiable, not plausibility
     evidence: Optional[str] = None     # Mariana lotto 3 (D1): citazione LETTERALE del testo su cui poggia la difesa
+    source_code: Optional[dict] = None  # lotto R2: codice A·H·V·R del dato su cui poggia la difesa
     estimates: list = field(default_factory=list)   # record-only calibrated sub-claim probs (1.12); never alters a verdict
 
 
@@ -253,6 +254,8 @@ class Finding:
     source_code: Optional[dict] = None   # {"A":"A1..A9","H":"H0..H9","V":"Vok|V?|Vx","R":"R1..R9"} del dato portante
     norm_version: Optional[str] = None   # versione della norma citata (originale / consolidata al ... / data)
     base_errore: str = ""                # assegnata dal nucleo: errore atteso della classe e sua base misurata
+    corroborations: list = field(default_factory=list)  # lotto R2: [{"origin","value","A","testo"}]; la prima è la fonte portante
+    corroborazione: str = ""             # assegnata dal nucleo: I1 | I2 | I3 | I4 | "" (non dichiarata)
 
     # ---- state machine -------------------------------------------------
 

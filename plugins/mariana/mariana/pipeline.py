@@ -82,8 +82,9 @@ def discipline(payload: dict, *, attested_identity: str | None = None, _probe: b
     ledger.flags.extend(enforce_source_grade_gate(ledger, primary_reachable=primary_reachable))
     # rank ancorato (lotto R1): condanna su dato non letto (H9) o su versione superata (Vx) -> NEEDS_READING;
     # riserva VERSIONE sulle norme citate senza versione; base d'errore misurata stampata su ogni rilievo con codice.
-    from .rank_fonti import enforce_rank_gate, rank_coverage
+    from .rank_fonti import enforce_rank_gate, enforce_rank_gate_r2, rank_coverage
     ledger.flags.extend(enforce_rank_gate(ledger))
+    ledger.flags.extend(enforce_rank_gate_r2(ledger))
     # verified-at-source gate (dual): a reputation/credential claim asserted "verified" but resting on a
     # non-primary source is downgraded to self-declared and flagged (record-only; never touches verdicts).
     ledger.flags.extend(enforce_verified_at_source_gate(ledger))

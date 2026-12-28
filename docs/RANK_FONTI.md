@@ -153,5 +153,8 @@ Conseguenze per il nucleo:
 
 ## 11. Nel nucleo (lotto R1) e limiti
 Implementato in mariana/rank_fonti.py. Limiti: le basi di memoria sono misurate su Haiku come oracolo e valgono per quel
-modello; un altro modello va rimisurato. La porta agisce sulle condanne: un rilievo che REGGE grazie a un dato H9 non è
-ancora toccato (resta da coprire con la leva di difesa). L'asse I (corroborazione indipendente) non è ancora nel codice.
+modello; un altro modello va rimisurato.
+Lotto R2: la porta copre anche la difesa (un rilievo che regge su un dato H9 o Vx scende a NEEDS_READING) e calcola l'asse I
+dalle corroborazioni dichiarate (copie = una origine; I4 contraddizione da fonte migliore -> NEEDS_READING). Limite: le
+origini sono dichiarate da chi cerca; il nucleo riconosce come copia solo la stessa origine o lo stesso testo normalizzato,
+non una parafrasi della stessa fonte. Le soglie I non sono ancora calibrate su un gold.

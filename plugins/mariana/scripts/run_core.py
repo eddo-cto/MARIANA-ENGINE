@@ -159,6 +159,7 @@ def emit_schema() -> str:
             "source_grade": 1,
             "source_code": {"A": "A1..A5|A9", "H": "H0|H1|H2|H9", "V": "Vok|V?|Vx", "R": "R1|R2|R3|R9"},
             "norm_version": "<for a cited norm: originale | consolidata al <data> | <data>>",
+            "corroborations": [{"origin": "<root issuer of the text, e.g. Gazzetta Ufficiale>", "value": "<value given>", "A": "A1..A5", "testo": "<quote>"}],
             "credential_claim": False,
             "verified_at_source": None,
             "requires_docs": ["<document this finding NEEDS to be closable but that may be absent, "
@@ -203,7 +204,9 @@ def emit_schema() -> str:
             "in a document (model answer or unknown origin): a condemnation on H9 or on a superseded version (Vx) is "
             "downgraded to NEEDS_READING. R = type of fact (R1 known and widely reported before the model cut-off, R2 "
             "before but rarely reported, R3 after the cut-off). Each coded finding gets base_errore, the measured error "
-            "rate of its class. A cited norm without norm_version carries the VERSIONE reservation.",
+            "rate of its class. A cited norm without norm_version carries the VERSIONE reservation. defense.source_code: a finding that "
+            "holds on a defence datum coded H9 or Vx goes to NEEDS_READING. corroborations: the first entry is the load-bearing source; "
+            "copies (same origin or same text) count once; a contradiction by a better-ranked source (I4) sends the finding to NEEDS_READING.",
             "credential_claim/verified_at_source (reputation & credential claims — partner status, "
             "rating, review count, award): set credential_claim=true and verified_at_source=true ONLY "
             "if the claim was read on the PRIMARY authoritative source (the official directory / the "

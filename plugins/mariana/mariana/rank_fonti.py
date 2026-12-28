@@ -16,6 +16,15 @@ Regole deterministiche (nel nucleo, dopo la porta sul grado della fonte):
   3. un rilievo normativo con norma citata ma senza versione dichiarata (`norm_version`) porta la riserva VERSIONE
      (solo registrata: la condanna resta, ma il referto deve dire che la versione non è dichiarata);
   4. ogni rilievo con codice riceve `base_errore`: la frequenza d'errore della sua classe e la base da cui viene.
+Lotto R2:
+  5. un rilievo che REGGE grazie a una difesa su un dato H9 o Vx (`defense.source_code`) scende a NEEDS_READING:
+     una difesa non letta non assolve più di quanto un'accusa non letta condanni (simmetria);
+  6. asse I calcolato dal nucleo dalle `corroborations` (la prima è la fonte portante): le voci con la stessa origine
+     dichiarata o lo stesso testo normalizzato contano come UNA origine (contro la ripetizione).
+       I1 almeno 2 origini indipendenti concordi · I2 una sola origine · I3 un'altra origine discorda, con A pari o
+       peggiore · I4 un'origine con A migliore discorda.
+     I4 su una condanna o su un rilievo che regge -> NEEDS_READING (conflitto: si legge la fonte migliore, non si vota);
+     RIPETIZIONE registrata quando le voci sono più delle origini.
 Valori fuori vocabolario: segnalati come RANK e trattati come non dichiarati (H9, R9), mai come migliori.
 
 Le basi sono MISURATE da Mariana (gold rank1-rank3, 27-28/12/2026), con intervallo di Wilson al 95%.
@@ -112,3 +121,63 @@ def rank_coverage(ledger: Ledger) -> dict:
         k = "non_dichiarato" if raw is None else "·".join(normalizza(raw)[0][a] for a in ("A", "H", "V", "R"))
         out[k] = out.get(k, 0) + 1
     return out
+
+
+def _norm_txt(x) -> str:
+    return " ".join(str(x or "").lower().split())
+
+
+def _rango_a(a) -> int:
+    a = str(a or "A9")
+    return int(a[1]) if a in AMMESSI["A"] else 9
+
+
+def corroborazione(corr: list) -> tuple[str, int, int]:
+    """(classe I, voci, origini indipendenti). Deterministica."""
+    if not corr:
+        return "", 0, 0
+    gruppi: list[dict] = []
+    for c in corr:
+        o, t = _norm_txt(c.get("origin")), _norm_txt(c.get("testo"))
+        g = next((g for g in gruppi if (o and o == g["o"]) or (t and t == g["t"])), None)
+        if g is None:
+            gruppi.append({"o": o, "t": t, "v": _norm_txt(c.get("value")), "a": _rango_a(c.get("A"))})
+        else:
+            g["a"] = min(g["a"], _rango_a(c.get("A")))
+    portante, altri = gruppi[0], gruppi[1:]
+    discordi = [g for g in altri if g["v"] and portante["v"] and g["v"] != portante["v"]]
+    if any(g["a"] < portante["a"] for g in discordi):
+        return "I4", len(corr), len(gruppi)
+    if discordi:
+        return "I3", len(corr), len(gruppi)
+    if any(g["v"] == portante["v"] for g in altri):
+        return "I1", len(corr), len(gruppi)
+    return "I2", len(corr), len(gruppi)
+
+
+def enforce_rank_gate_r2(ledger: Ledger) -> list[str]:
+    notes: list[str] = []
+    for f in ledger.findings:
+        dc = getattr(f.defense, "source_code", None)
+        if dc is not None:
+            code, respinti = normalizza(dc)
+            for r in respinti:
+                notes.append(f"RANK: {f.id} (difesa): {r}")
+            if f.verdict == Verdict.ARTIFACT_HOLDS and (code["H"] == "H9" or code["V"] == "Vx"):
+                f.verdict = Verdict.NEEDS_READING
+                notes.append(f"RANK: {f.id}: regge su una difesa non letta ({code['H']}) o superata ({code['V']}) — "
+                             f"scende a NEEDS_READING. {base_errore(code)}")
+        corr = getattr(f, "corroborations", None) or []
+        if not corr:
+            continue
+        cls, voci, origini = corroborazione(corr)
+        f.corroborazione = cls
+        if voci > origini:
+            notes.append(f"RIPETIZIONE: {f.id}: {voci} fonti ma {origini} origini indipendenti (copie contate una volta).")
+        if cls == "I4" and f.verdict in (Verdict.ARTIFACT_DEFECTIVE, Verdict.REDUCED, Verdict.ARTIFACT_HOLDS):
+            f.verdict = Verdict.NEEDS_READING
+            notes.append(f"RANK: {f.id}: la fonte portante è contraddetta da una fonte di rango migliore (I4) — "
+                         f"scende a NEEDS_READING: si legge la fonte migliore, non si vota.")
+        elif cls == "I3":
+            notes.append(f"RANK: {f.id}: conflitto tra origini di rango pari o inferiore (I3), registrato.")
+    return notes
