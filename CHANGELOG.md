@@ -1,5 +1,12 @@
 # Changelog — Mariana
 
+## P4 — SAL su Verona e Castelfranco Veneto: T3 NON superato
+- Catalogo P4-v3 (fissato prima delle estrazioni): per P1–P8, se manca la tabella dei parametri, si usa il Piano
+  degli indicatori con la corrispondenza del DM 4/8/2023 tab. A1 (1.1, 2.8, 3.2, 10.3, 12.4, 13.1, 13.2+13.3,
+  riscossione complessiva). Soglie invariate.
+- Esiti (dettaglio in `calibrazioni/casi/p4_verona_castelfranco.md`): T1, T2, T4 passano; T3 no (copertura piena
+  2/6 < 50%; guadagno +1,0 al limite). P4 resta in sezione separata e non tocca verdetti.
+
 ## P4: modello atteso con indicatori sull'ente (costruito; SAL IN ATTESA di casi nuovi)
 - `mariana/modello_atteso.py` + `mariana/catalogo/rendiconto_comuni_2022.json` + `scripts/modello_atteso.py`:
   separa la domanda "il documento è corretto?" (ruoli e quadranti) da "che cosa dice il documento sull'ente?".
