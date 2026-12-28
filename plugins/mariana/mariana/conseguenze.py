@@ -104,69 +104,126 @@ def chiusura(x: str) -> list:
     return ordine
 
 
-def _ricalcola(v: dict, x: str, t: Decimal) -> tuple:
-    """Valori a valle di x ricalcolati con x=t; tolleranza accumulata per nodo."""
-    w = dict(v); w[x] = t
-    tol = {x: Decimal(0)}
-    ordine = chiusura(x)
-    for _ in range(len(ordine) + 1):   # punto fisso: un derivato può dipendere da più rami
+# v2: archi di legge tra prospetti (dipendenze con coefficiente noto, non identità tra cifre stampate).
+# nodo -> {origine: [(coefficiente, bersaglio)]}; "PARTE" = O1 se parte corrente, Z1 se capitale.
+ARCHI_LEGGE = {
+    "fpv_c": {"_": [(-1, "O1"), (-1, "saldo_fpv")]},
+    "fpv_k": {"_": [(-1, "Z1"), (-1, "saldo_fpv")]},
+    "ra_res": {"riaccertamento": [(1, "saldo_res")], "cassa": [(-1, "risc_res")]},
+    "rp_res": {"riaccertamento": [(-1, "saldo_res")], "cassa": [(-1, "pag_res")]},
+    "risc_res": {"cassa": [(-1, "ra_res")]},
+    "pag_res": {"cassa": [(-1, "rp_res")]},
+    "risc_comp": {"cassa": [(-1, "ra_comp")], "competenza": [(1, "saldo_comp"), (1, "PARTE")]},
+    "pag_comp": {"cassa": [(-1, "rp_comp")], "competenza": [(-1, "saldo_comp"), (-1, "PARTE")]},
+    "ra_comp": {"cassa": [(-1, "risc_comp")], "competenza": [(1, "saldo_comp"), (1, "PARTE")]},
+    "rp_comp": {"cassa": [(-1, "pag_comp")], "competenza": [(-1, "saldo_comp"), (-1, "PARTE")]},
+}
+ORIGINE_PREDEFINITA = {"fpv_c": "_", "fpv_k": "_", "ra_res": "riaccertamento", "rp_res": "riaccertamento"}
+_DERIVATO = {d: i for i, (d, _, pr) in IDENTITA.items() if pr}
+
+
+def _archi(x: str, origine, parte):
+    """Bersagli degli archi di legge per il rilievo; None se servono origine/parte non dichiarate."""
+    sc = ARCHI_LEGGE.get(x)
+    if not sc:
+        return []
+    o = origine or ORIGINE_PREDEFINITA.get(x)
+    if o not in sc:
+        return None
+    out = []
+    for c, b in sc[o]:
+        if b == "PARTE":
+            if parte not in ("corrente", "capitale"):
+                return None
+            b = "O1" if parte == "corrente" else "Z1"
+        out.append((c, b))
+    return out
+
+
+def _ricalcola_tutto(v: dict, fissi: set) -> dict:
+    """Ricalcola i derivati dai termini (punto fisso); i nodi in `fissi` e quelli con termini mancanti restano."""
+    w = dict(v)
+    for _ in range(len(_DERIVATO) + 1):
         cambiato = False
-        for d in ordine:
-            idn = next(i for i, (der, _, pr) in IDENTITA.items() if pr and der == d)
+        for d, idn in _DERIVATO.items():
+            if d in fissi:
+                continue
             termini = IDENTITA[idn][1]
             if any(n not in w for _, n in termini):
                 continue
             nuovo = sum(c * w[n] for c, n in termini)
-            tt = _tol(idn) + sum(tol.get(n, Decimal(0)) for _, n in termini)
-            if w.get(d) != nuovo or tol.get(d) != tt:
-                w[d], tol[d], cambiato = nuovo, tt, True
+            if w.get(d) != nuovo:
+                w[d] = nuovo; cambiato = True
         if not cambiato:
             break
-    return w, tol
+    return w
 
 
-def _reggono(v: dict, ids: list) -> bool | None:
-    ok = []
+def _adattamento(v: dict, ids: list) -> Decimal:
+    tot = Decimal(0)
     for idn in ids:
         der, termini, _ = IDENTITA[idn]
-        if der not in v or any(n not in v for _, n in termini):
-            continue
-        ok.append(abs(v[der] - sum(c * v[n] for c, n in termini)) <= _tol(idn))
-    return all(ok) if ok else None
+        tot += abs(v[der] - sum(c * v[n] for c, n in termini))
+    return tot
 
 
-def analizza(nodi: dict, x: str, p, t) -> dict:
-    """Rilievo: nodo x stampato p, vero t. Ritorna classe, conseguenze, esiti di legge, motivazione."""
+def analizza(nodi: dict, x: str, p, t, origine=None, parte=None) -> dict:
+    """Rilievo: nodo x stampato p, vero t (v2, PREREG_P5 addendum 6).
+    origine: 'cassa' | 'competenza' | 'riaccertamento' per flussi e residui; parte: 'corrente' | 'capitale'."""
+    vuoto = {"nodo": x, "conseguenze": [], "conseguenze_se_propagato": [], "a_valle_non_stampati": [],
+             "esiti_legge": []}
     if x not in ETICHETTE:
-        return {"classe": "non_decidibile", "motivo": f"nodo sconosciuto: {x}", "conseguenze": [], "esiti_legge": []}
+        return {**vuoto, "classe": "non_decidibile", "motivo": f"nodo sconosciuto: {x}"}
     v = {k: _D(y) for k, y in nodi.items() if y is not None}
     p, t = _D(p), _D(t)
     v[x] = p
-    valle = _a_valle(x)
-    con_p = _reggono(v, valle)
-    vt = dict(v); vt[x] = t
-    con_t = _reggono(vt, valle)
-    if con_p is None:
-        classe, motivo = "non_decidibile", "nessuna identità a valle valutabile (nodi mancanti o nodo terminale)"
-    elif con_t and not con_p:
-        classe, motivo = "refuso_locale", "le identità a valle tornano con il valore vero, non con quello stampato"
-    elif con_p and not con_t:
-        classe, motivo = "errore_propagato", "le cifre a valle sono coerenti con il valore stampato"
+    def _valutabile(i):
+        der, termini, _ = IDENTITA[i]
+        return der in v and all(n in v for _, n in termini)
+    ids = [i for i, (der, termini, _) in IDENTITA.items()        # identità in cui x è termine (addendum 6b)
+           if der != x and any(n == x for _, n in termini) and _valutabile(i)]
+    if not ids:                                                  # nodo terminale: l'identità che lo definisce
+        ids = [i for i, (der, _, _) in IDENTITA.items() if der == x and _valutabile(i)]
+    if not ids:
+        classe, motivo = "non_decidibile", "nessuna identità valutabile contiene la voce"
     else:
-        classe, motivo = "non_decidibile", f"identità a valle: con stampato {con_p}, con vero {con_t}"
-    w, tol = _ricalcola(v, x, t)
+        vt = dict(v); vt[x] = t
+        fp, ft = _adattamento(v, ids), _adattamento(vt, ids)
+        tol = sum(_tol(i) for i in ids)
+        if ft + tol < fp:
+            classe, motivo = "refuso_locale", "le identità che contengono la voce tornano meglio con il valore vero"
+        elif fp + tol < ft:
+            classe, motivo = "errore_propagato", "le cifre collegate sono coerenti con il valore stampato"
+        else:
+            classe, motivo = "non_decidibile", "valore stampato e vero si adattano allo stesso modo"
+    archi = _archi(x, origine, parte)
+    if archi is None:
+        return {**vuoto, "classe": classe if classe == "refuso_locale" else "non_decidibile",
+                "motivo": motivo + "; per questa voce serve l'origine dell'errore (cassa/competenza) e la parte"}
+    delta = t - p
+    fissi = {x} | {b for _, b in archi}
+    rec_p = _ricalcola_tutto(v, fissi)
+    vt = dict(v); vt[x] = t
+    for c, b in archi:
+        if b in vt:
+            vt[b] = vt[b] + c * delta
+    vero = _ricalcola_tutto(vt, fissi)
     cons, non_val = [], []
-    for d in chiusura(x):
-        if d not in v:
-            if d in w and d != x:
-                non_val.append(d)
+    for n in NODI:
+        if n == x or n not in vero or n not in rec_p:
             continue
-        if d in w and abs(w[d] - v[d]) > tol.get(d, Decimal("0.01")):
-            cons.append({"nodo": d, "etichetta": ETICHETTE[d], "stampato": str(v[d]), "ricalcolato": str(w[d]),
-                         "delta": str(w[d] - v[d])})
-    esiti = []
-    for e in ESITI_LEGGE:
-        if e in v and e in w and (v[e] < 0) != (w[e] < 0):
-            esiti.append({"nodo": e, "etichetta": ETICHETTE[e], "stampato": str(v[e]), "ricalcolato": str(w[e])})
-    return {"nodo": x, "classe": classe, "motivo": motivo, "conseguenze": cons,
-            "a_valle_non_stampati": non_val, "esiti_legge": esiti}
+        d = vero[n] - rec_p[n]
+        if abs(d) < Decimal("0.01"):
+            continue
+        if n not in nodi or nodi.get(n) is None:
+            non_val.append(n); continue
+        cons.append({"nodo": n, "etichetta": ETICHETTE[n], "stampato": str(v[n]), "ricalcolato": str(v[n] + d),
+                     "delta": str(d)})
+    esiti = [{"nodo": c["nodo"], "etichetta": c["etichetta"], "stampato": c["stampato"], "ricalcolato": c["ricalcolato"]}
+             for c in cons if c["nodo"] in ESITI_LEGGE and (Decimal(c["stampato"]) < 0) != (Decimal(c["ricalcolato"]) < 0)]
+    out = {**vuoto, "classe": classe, "motivo": motivo, "a_valle_non_stampati": non_val}
+    if classe == "errore_propagato":
+        out["conseguenze"], out["esiti_legge"] = cons, esiti
+    else:
+        out["conseguenze_se_propagato"] = cons
+    return out

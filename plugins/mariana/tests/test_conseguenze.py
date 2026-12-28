@@ -42,11 +42,11 @@ class Grafo(unittest.TestCase):
 
     def test_errore_propagato_residui(self):
         n = base(); vero = n["ra_res"]; d = D("90.00")
-        for k in ("ra_res", "ra_tot", "A", "E"):
+        for k in ("ra_res", "ra_tot", "A", "E", "saldo_res"):   # v2: riaccertamento -> saldo gestione residui
             n[k] += d
         r = analizza(n, "ra_res", n["ra_res"], vero)
         self.assertEqual(r["classe"], "errore_propagato")
-        self.assertEqual({c["nodo"] for c in r["conseguenze"]}, {"ra_tot", "A", "E"})
+        self.assertEqual({c["nodo"] for c in r["conseguenze"]}, {"ra_tot", "A", "E", "saldo_res"})
         self.assertNotIn("av_non_appl", {c["nodo"] for c in r["conseguenze"]})   # I15 non propaga
 
     def test_accantonata_propaga_solo_su_E(self):
@@ -76,9 +76,65 @@ class Grafo(unittest.TestCase):
         r = analizza(n, "var_acc_k", n["var_acc_k"], vero)
         self.assertEqual({c["nodo"] for c in r["conseguenze"]}, {"Z3", "var_acc", "W3"})
 
-    def test_nodo_terminale_non_decidibile(self):
+    def test_refuso_su_nodo_terminale(self):            # v2 (c): si vede dall'identità a monte
         n = base(); vero = n["W3"]; n["W3"] += D("5.00")
-        self.assertEqual(analizza(n, "W3", n["W3"], vero)["classe"], "non_decidibile")
+        self.assertEqual(analizza(n, "W3", n["W3"], vero)["classe"], "refuso_locale")
+
+    def test_refuso_su_conciliazione(self):              # v2 (c): I15 di controllo serve alla classe
+        n = base(); vero = n["av_appl"]; n["av_appl"] += D("12.00")
+        r = analizza(n, "av_appl", n["av_appl"], vero)
+        self.assertEqual(r["classe"], "refuso_locale"); self.assertEqual(r["conseguenze"], [])
+
+    def test_fpv_corrente_entra_negli_equilibri(self):   # v2 (b)
+        n = base(); vero = n["fpv_c"]; d = D("25.00")
+        n["fpv_c"] += d
+        for k in ("A", "E", "O1", "O2", "O3", "W1", "W2", "W3", "saldo_fpv"):
+            n[k] -= d
+        n["av_non_appl"] = n["A"] - n["saldo_comp"] - n["saldo_fpv"] - n["saldo_res"] - n["av_appl"]
+        r = analizza(n, "fpv_c", n["fpv_c"], vero)
+        self.assertEqual(r["classe"], "errore_propagato")
+        self.assertEqual({c["nodo"] for c in r["conseguenze"]}, {"A", "E", "O1", "O2", "O3", "W1", "W2", "W3", "saldo_fpv"})
+
+    def test_pagamento_cassa_non_cambia_il_risultato(self):   # v2 (b), origine cassa
+        n = base(); vero = n["pag_comp"]; d = D("30.00")
+        n["pag_comp"] += d; n["pag_tot"] += d; n["cassa_31"] -= d; n["rp_comp"] -= d; n["rp_tot"] -= d
+        r = analizza(n, "pag_comp", n["pag_comp"], vero, origine="cassa")
+        self.assertEqual(r["classe"], "errore_propagato")
+        self.assertEqual({c["nodo"] for c in r["conseguenze"]}, {"pag_tot", "cassa_31", "rp_comp", "rp_tot"})
+
+    def test_pagamento_competenza_capitale(self):        # v2 (b), origine competenza
+        n = base(); vero = n["pag_comp"]; d = D("30.00")
+        for k in ("pag_comp", "pag_tot"): n[k] += d
+        for k in ("cassa_31", "A", "E", "saldo_comp", "Z1", "Z2", "Z3", "W1", "W2", "W3"): n[k] -= d
+        r = analizza(n, "pag_comp", n["pag_comp"], vero, origine="competenza", parte="capitale")
+        self.assertEqual(r["classe"], "errore_propagato")
+        self.assertEqual({c["nodo"] for c in r["conseguenze"]},
+                         {"pag_tot", "cassa_31", "A", "E", "saldo_comp", "Z1", "Z2", "Z3", "W1", "W2", "W3"})
+
+    def test_flusso_senza_origine_non_decide_le_conseguenze(self):
+        n = base(); vero = n["pag_comp"]; n["pag_comp"] += D("30.00"); n["pag_tot"] += D("30.00")
+        r = analizza(n, "pag_comp", n["pag_comp"], vero)
+        self.assertEqual(r["conseguenze"], []); self.assertIn("origine", r["motivo"])
+
+    def test_incoerenza_preesistente_non_e_conseguenza(self):   # v2 (a)
+        n = base(); n["A"] += D("20.00")                 # il documento ha già 20 € di scarto su A
+        vero = n["ra_res"]; n["ra_res"] += D("500.00")   # refuso
+        r = analizza(n, "ra_res", n["ra_res"], vero)
+        self.assertEqual(r["classe"], "refuso_locale"); self.assertEqual(r["conseguenze"], [])
+
+    def test_errore_propagato_su_un_totale(self):        # addendum 6b
+        n = base(); n["A"] += D("20.00"); n["E"] += D("20.00")   # documento con scarto preesistente
+        vero = n["ra_tot"]; d = D("700.00")
+        for k in ("ra_tot", "A", "E"): n[k] += d               # il totale è sbagliato e propagato
+        r = analizza(n, "ra_tot", n["ra_tot"], vero)
+        self.assertEqual(r["classe"], "errore_propagato")
+        self.assertEqual({c["nodo"] for c in r["conseguenze"]}, {"A", "E"})
+
+    def test_rilievo_neutro_nessuna_conseguenza(self):   # E6
+        n = base(); n["A"] += D("20.00")
+        for k, v in list(n.items()):
+            r = analizza(n, k, v, v, origine="cassa", parte="corrente")
+            self.assertEqual(r["conseguenze"] + r["conseguenze_se_propagato"], [], k)
 
     def test_nodo_mancante(self):
         n = base(); vero = n["B"]; n["B"] += D("5.00"); del n["E"]

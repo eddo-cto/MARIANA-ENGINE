@@ -1,5 +1,16 @@
 # Changelog — Mariana
 
+## P5 v2: tentativo n. 1 non superato; correzioni dichiarate prima del tentativo n. 2
+- Tentativo n. 1 (4 rendiconti mai visti, 32 errori piantati da agenti che non conoscevano il grafo): estrazione
+  177/177, classe giusta quando decide 25/25, ma cifre a valle giuste 69%, non decisi 22%, cambi di segno 3/5,
+  conseguenze inventate su documenti integri 40. Non superato.
+- v2: conseguenze misurate rispetto al ricalcolo con il valore stampato (le incoerenze già presenti nel documento non
+  diventano conseguenze); archi di legge tra prospetti (FPV di spesa negli equilibri e nella conciliazione, residui da
+  residui nel saldo della gestione residui; per riscossioni e pagamenti l'origine dell'errore, cassa o competenza,
+  decide le conseguenze e va dichiarata, altrimenti P5 non decide); classe per adattamento delle identità in cui la voce
+  è termine, comprese quelle di controllo.
+- Il tentativo n. 2 usa 4 documenti diversi, sigillati dal sorteggio iniziale.
+
 ## P5: grafo deterministico delle conseguenze (codice; SAL in corso)
 - `mariana/conseguenze.py`: 18 identità dagli schemi di legge del rendiconto (prospetto del risultato di
   amministrazione, composizione, verifica degli equilibri, conciliazione), ciascuna con un solo nodo derivato.
