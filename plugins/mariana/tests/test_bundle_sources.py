@@ -99,6 +99,18 @@ class TestLeggibilita(unittest.TestCase):
     PROSA = "Il dirigente determina di aggiornare i valori unitari delle aree. " * 10
     TABELLA = "\n".join(f"Zona {c} | € 2.{i}50,00 | 1,3 | € 3.{i}00,00" for i, c in enumerate("BCDER"))
 
+    GUASTO_LETTERE = ("ÀÁÂ ÃÄÅÆ ÇÈÉÊ ËÌÍÎÏ ÐÑÒÓ ÔÕÖ ×ØÙÚ ÛÜÝÞ ßàá âãäå æçèé êëìí îïðñ "
+                      "rstuvwxysv z{|}~u qrstu vwxyz {|}~ ") * 20                 # caso Corte dei conti, R4.1
+
+    def test_testo_guasto_fatto_di_lettere_illeggibile(self):
+        stato, motivo = bs.leggibilita(self.GUASTO_LETTERE)
+        self.assertEqual(stato, "illeggibile")
+        self.assertIn("funzionali", motivo)
+
+    def test_alfabeto_non_latino_solo_sospetto(self):
+        greco = "Ο διευθυντής αποφασίζει να ενημερώσει τις τιμές των περιοχών για το έτος. " * 10
+        self.assertEqual(bs.leggibilita(greco)[0], "sospetto")
+
     def test_testo_guasto_illeggibile(self):
         self.assertEqual(bs.leggibilita(self.GUASTO)[0], "illeggibile")
 

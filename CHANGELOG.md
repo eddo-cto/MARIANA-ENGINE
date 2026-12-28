@@ -1,5 +1,15 @@
 # Changelog — Mariana
 
+## R4.1: la porta di leggibilità sbagliava su testo guasto fatto di lettere
+- Sul primo caso nuovo (relazione dei revisori, Rimini 2022) la porta R4 ha lasciato passare un testo illeggibile:
+  il font senza mappa restituiva lettere (À Á Â …) e la quota di lettere restava al 39%. La base di taratura di R4
+  (29 testi) conteneva solo guasti fatti di simboli.
+- Due indicatori sulle parole, solo per testo in alfabeto latino (classificazione Unicode): parole funzionali
+  (di, il, the, de, der …; guasto 1,1%, leggibili ≥ 7,6%) e parole pronunciabili (guasto 51%, leggibili 100%).
+  Soglie 3% e 80%. Alfabeto non latino: stato 'sospetto', la porta non giudica.
+- SAL su 1.138 testi locali (18 guasti, di 3 tipi: simboli, lettere, scansioni vuote): 0 falsi allarmi, 0 guasti
+  mancati. Limite: pochi tipi di guasto e testi leggibili in gran parte prodotti in questa sessione.
+
 ## R4: porta di leggibilità nel fascicolo
 - `bundle_sources.leggibilita`: un testo estratto è ILLEGGIBILE se è quasi assente (meno di 20 caratteri e meno di 4
   lettere: scansione) o se ha meno del 15% di lettere e meno del 50% di cifre (font senza mappa Unicode). Il CLI non

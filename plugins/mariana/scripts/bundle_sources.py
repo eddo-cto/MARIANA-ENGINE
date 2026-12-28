@@ -35,6 +35,7 @@ from __future__ import annotations
 import hashlib
 import os
 import re
+import unicodedata
 import subprocess
 import sys
 
@@ -86,6 +87,32 @@ SOGLIA_LETTERE = 0.15
 SOGLIA_CIFRE = 0.50
 _LEGATURA = re.compile(r"[a-zà-ù][17][a-zà-ù]")
 
+# R4.1 (2026-12-28, caso Corte dei conti): un PDF con font senza mappa puo' restituire LETTERE (À Á Â ...), non simboli:
+# la quota di lettere resta alta e la prima regola non scatta. Due indicatori sulle parole (>= 2 lettere):
+#   parole funzionali (di, il, the, de, der ...)  testo guasto 0,011  -  leggibili >= 0,076 (tabelle comprese)
+#   parole pronunciabili (>= 4 lettere, con vocale e senza 5 consonanti di fila)  guasto 0,51  -  leggibili 1,00
+# Valgono solo per testo in alfabeto latino con almeno MIN_PAROLE parole; per altri alfabeti lo stato e' 'sospetto'.
+MIN_PAROLE = 30
+SOGLIA_FUNZIONALI = 0.03
+SOGLIA_PRONUNCIABILI = 0.80
+_FUNZIONALI = frozenset("""di da in con su per tra fra il lo la gli le un una uno ma che non del della dei delle al alla ai alle
+dal dalla nel nella sul sulla sono come anche più si the of and to for on with by is are that this be as at from or not an
+de les des et en du une est pour que dans sur par der die das und zu den von mit ist im nicht ein eine el los las por para
+es""".split())
+_VOCALI = set("aeiouyàèéìòùáíóúâêîôûäëïöü")
+_CONSONANTI5 = re.compile(r"[^aeiouyàèéìòùáíóúâêîôûäëïöü]{5,}")
+
+
+def indici_parole(text: str) -> dict:
+    """Indicatori deterministici sulle parole: n, quota funzionali, quota pronunciabili, quota lettere latine."""
+    lettere = [c for c in text if c.isalpha()]
+    latine = sum(1 for c in lettere if c.isascii() or "LATIN" in unicodedata.name(c, "")) / max(1, len(lettere))
+    parole = [w for w in re.findall(r"[^\W\d_]+", text.lower()) if len(w) >= 2]
+    lunghe = [w for w in parole if len(w) >= 4]
+    funz = sum(w in _FUNZIONALI for w in parole) / max(1, len(parole))
+    pron = sum(1 for w in lunghe if (set(w) & _VOCALI) and not _CONSONANTI5.search(w)) / max(1, len(lunghe))
+    return {"n": len(parole), "funzionali": funz, "pronunciabili": pron, "latine": latine}
+
 
 def leggibilita(text: str) -> tuple[str, str]:
     """Stato del testo estratto: ('ok'|'sospetto'|'illeggibile', motivo). Puro e deterministico.
@@ -101,6 +128,14 @@ def leggibilita(text: str) -> tuple[str, str]:
     if lettere < SOGLIA_LETTERE and cifre < SOGLIA_CIFRE:
         return "illeggibile", (f"lettere {lettere:.0%}, cifre {cifre:.0%} dei caratteri: testo "
                                "non decodificabile (font senza mappa), serve OCR o trascrizione")
+    ip = indici_parole(text)
+    if ip["n"] >= MIN_PAROLE:
+        if ip["latine"] < 0.9:
+            return "sospetto", (f"alfabeto non latino ({ip['latine']:.0%} lettere latine): la porta non sa giudicare "
+                                "la leggibilita', verificare a vista")
+        if ip["funzionali"] < SOGLIA_FUNZIONALI or ip["pronunciabili"] < SOGLIA_PRONUNCIABILI:
+            return "illeggibile", (f"parole funzionali {ip['funzionali']:.1%}, pronunciabili {ip['pronunciabili']:.0%}: "
+                                   "testo non decodificabile anche se fatto di lettere (font senza mappa), serve OCR")
     leg = _LEGATURA.findall(text)
     if leg:
         return "sospetto", (f"{len(leg)} possibili artefatti di legatura (es. '{leg[0]}'): "
