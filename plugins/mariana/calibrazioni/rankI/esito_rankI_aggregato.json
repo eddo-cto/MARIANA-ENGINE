@@ -1,0 +1,51 @@
+{
+ "n_insiemi": 12,
+ "corse_P": 8,
+ "coppie_vere": 97,
+ "coppie_totali": 298,
+ "B": {
+  "precisione": 1.0,
+  "richiamo": 0.0,
+  "F1": 0.0
+ },
+ "S": {
+  "precisione": 0.44,
+  "richiamo": 0.608,
+  "F1": 0.511
+ },
+ "P": {
+  "precisione": 0.54,
+  "richiamo": 0.697,
+  "F1": 0.603
+ },
+ "P+S": {
+  "precisione": 0.587,
+  "richiamo": 0.591,
+  "F1": 0.586
+ },
+ "H1_F1_P_meno_B": [
+  0.603,
+  [
+   0.535,
+   0.688
+  ]
+ ],
+ "H2_prec_PS_meno_P": [
+  0.047,
+  [
+   0.001,
+   0.09
+  ]
+ ],
+ "H2_rich_P_meno_PS": [
+  0.106,
+  [
+   0.038,
+   0.203
+  ]
+ ],
+ "H3_kappa_P": 0.574,
+ "H3_kappa_PS": 0.7,
+ "S_falsi_stessa_origine": 75,
+ "S_falsi_dovuti_a_g1": 55
+}

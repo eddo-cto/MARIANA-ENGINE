@@ -50,3 +50,6 @@ Prima versione, derivata da Adversarial Audit Engine 1.20.0 (storico in docs/CHA
   versione; base d'errore misurata (rank1-3) stampata su ogni rilievo con codice; rank_coverage nel registro. 7 test.
 - Lotto R2: difesa su dato non letto (H9) o superato (Vx) -> NEEDS_READING (simmetria con l'accusa); asse I calcolato dalle
   corroborations (copie contate una volta; I4 -> NEEDS_READING; RIPETIZIONE registrata). 8 test.
+- rankI: propagatore come analista delle perifrasi (F1 0,60, kappa tra corse 0,57); stillicidio_fonti come porta a soglia
+  (sperimentale, non collegato al nucleo): da sola F1 0,51, come verifica H2 non raggiunta di poco, stabilità 0,57 -> 0,70.
+  Esplorativo: senza la goccia sui valori condivisi diventa un rivelatore di copie ad alta precisione (0,82).
