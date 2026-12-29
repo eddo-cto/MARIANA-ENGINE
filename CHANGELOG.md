@@ -267,3 +267,6 @@ Lotto nuovo di 4 rendiconti di enti di tipo diverso (due regioni, una regione a 
 - Nuovi nodi: `fpv_af` (FPV per incremento di attività finanziarie, in I6 e arco verso il saldo delle attività finanziarie) e `dis_preg` (disavanzo pregresso, es. Danc, nel riepilogo I15/I15b).
 - `RIGHE_FACOLTATIVE`: righe che lo schema dell'ente può non avere (azioni esecutive, FPV attività finanziarie, disavanzo pregresso, avanzo non applicato) valgono zero se assenti; un'assunzione sbagliata rompe un'identità e resta visibile. Le righe assunte sono riportate a parte e mai come conseguenze.
 - Da provare nel SAL tentativo 5 su documenti nuovi; soglie invariate.
+
+### P5 — SAL tentativo 5 (29/12/2026): non superato per un solo caso
+Quattro documenti nuovi (Regione Marche, Intercent-ER, Conferenza interregionale dell'Area dello Stretto, Assemblea legislativa dell'Emilia-Romagna). Estrazione 174/174 concorde; insieme delle conseguenze esatto 97%, nessuna conseguenza a torto; classe giusta 100% dei decisi; non decidibili 5% (sotto la soglia del 15%); nessuna conseguenza inventata su tabelle integre. Non superato per E4: 3 cambi di segno colti su 4. Il caso mancato è un errore sulla parte accantonata dichiarato senza la parte (corrente/capitale): P5 lo dichiara non decidibile e non riporta l'esito che cambia segno. Soglie invariate. Contatore: 5 tentativi, 0 superati.
