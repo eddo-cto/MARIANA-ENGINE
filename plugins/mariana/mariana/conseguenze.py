@@ -8,7 +8,7 @@ Dato un rilievo numerico (nodo X, valore stampato p, valore vero t) il modulo di
   - conseguenze: nodi a valle il cui valore stampato differisce da quello ricalcolato con t;
   - esiti di legge che cambiano segno (E disponibile, W1, W2, W3).
 Misura il peso di un vizio, non la sua esistenza (Delphi I15). Non cambia verdetti. Stdlib.
-PREREG_P5 + addendum 1–9 (privati). v5: fpv_af in I6, dis_preg nel riepilogo (I15/I15b)."""
+PREREG_P5 + addendum 1–10 (privati). v6: esiti_legge_possibili per i non decidibili. v5: fpv_af in I6, dis_preg nel riepilogo (I15/I15b)."""
 from __future__ import annotations
 
 from decimal import Decimal
@@ -201,7 +201,7 @@ def analizza(nodi: dict, x: str, p, t, origine=None, parte=None) -> dict:
     """Rilievo: nodo x stampato p, vero t (v2, PREREG_P5 addendum 6).
     origine: 'cassa' | 'competenza' | 'riaccertamento' per flussi e residui; parte: 'corrente' | 'capitale'."""
     vuoto = {"nodo": x, "conseguenze": [], "conseguenze_se_propagato": [], "a_valle_non_stampati": [],
-             "esiti_legge": []}
+             "esiti_legge": [], "esiti_legge_possibili": []}
     if x not in ETICHETTE:
         return {**vuoto, "classe": "non_decidibile", "motivo": f"nodo sconosciuto: {x}"}
     v, assunte = _con_facoltative(nodi)
@@ -234,23 +234,12 @@ def analizza(nodi: dict, x: str, p, t, origine=None, parte=None) -> dict:
             classe, motivo = "non_decidibile", "valore stampato e vero si adattano allo stesso modo"
     archi = _archi(x, origine, parte)
     if archi is None:
-        return {**vuoto, "classe": classe if classe == "refuso_locale" else "non_decidibile",
-                "motivo": motivo + "; per questa voce serve l'origine dell'errore (cassa/competenza) e la parte"}
-    delta = t - p
-    dif = {x: delta}                                   # addendum 7 (i): propagazione per differenze
-    for c, b in archi:
-        dif[b] = dif.get(b, Decimal(0)) + c * delta
-    fissi = set(dif)
-    for _ in range(len(_DERIVATO) + 1):
-        cambiato = False
-        for d, idn in _DERIVATO.items():
-            if d in fissi:
-                continue
-            nuovo = sum(c * dif.get(n, Decimal(0)) for c, n in IDENTITA[idn][1])
-            if nuovo != dif.get(d, Decimal(0)):
-                dif[d] = nuovo; cambiato = True
-        if not cambiato:
-            break
+        out = {**vuoto, "classe": classe if classe == "refuso_locale" else "non_decidibile",
+               "motivo": motivo + "; per questa voce serve l'origine dell'errore (cassa/competenza) e la parte"}
+        if out["classe"] == "non_decidibile":                 # v6 (addendum 10): nessuna astensione silenziosa
+            out["esiti_legge_possibili"] = _esiti_possibili(v, x, p, t, origine, parte)
+        return out
+    dif = _propaga(x, t - p, archi)
     cons, non_val = [], []
     for n in NODI:
         d = dif.get(n, Decimal(0))
@@ -270,4 +259,60 @@ def analizza(nodi: dict, x: str, p, t, origine=None, parte=None) -> dict:
     else:
         out["conseguenze_se_propagato"] = cons
         out["esiti_legge"] = esito_x
+        if classe == "non_decidibile":                        # v6 (addendum 10)
+            gia = {e["nodo"] for e in esito_x}
+            out["esiti_legge_possibili"] = [e for e in _esiti_possibili(v, x, p, t, origine, parte)
+                                            if e["nodo"] not in gia]
     return out
+
+
+def _propaga(x: str, delta, archi) -> dict:
+    """Differenze propagate (addendum 7 (i)): archi di legge, poi punto fisso sui derivati."""
+    dif = {x: delta}
+    for c, b in archi:
+        dif[b] = dif.get(b, Decimal(0)) + c * delta
+    fissi = set(dif)
+    for _ in range(len(_DERIVATO) + 1):
+        cambiato = False
+        for d, idn in _DERIVATO.items():
+            if d in fissi:
+                continue
+            nuovo = sum(c * dif.get(n, Decimal(0)) for c, n in IDENTITA[idn][1])
+            if nuovo != dif.get(d, Decimal(0)):
+                dif[d] = nuovo; cambiato = True
+        if not cambiato:
+            break
+    return dif
+
+
+def _varianti(x: str, origine, parte) -> list:
+    """Combinazioni (origine, parte) ammesse per la voce, ristrette a quelle dichiarate."""
+    sc = ARCHI_LEGGE.get(x)
+    if not sc:
+        return [(None, None)]
+    origini = [origine] if origine in sc else list(sc)
+    out = []
+    for o in origini:
+        serve_parte = any(b in _PARTE for _, b in sc[o])
+        parti = ([parte] if parte in ("corrente", "capitale") else ["corrente", "capitale"]) if serve_parte else [None]
+        out += [(o, q) for q in parti]
+    return out
+
+
+def _esiti_possibili(v: dict, x: str, p, t, origine, parte) -> list:
+    """Esiti di legge che cambiano segno in almeno una variante ammissibile (solo per i non decidibili)."""
+    trovati = {}
+    for o, q in _varianti(x, origine, parte):
+        archi = _archi(x, o, q)
+        if archi is None:
+            continue
+        dif = _propaga(x, t - p, archi)
+        for n in ESITI_LEGGE:
+            if n == x or n not in v:
+                continue
+            d = dif.get(n, Decimal(0))
+            if abs(d) >= Decimal("0.01") and (v[n] < 0) != (v[n] + d < 0):
+                trovati.setdefault(n, {"nodo": n, "etichetta": ETICHETTE[n], "stampato": str(v[n]),
+                                       "ricalcolato": str(v[n] + d), "varianti": []})["varianti"].append(
+                                           {"origine": o, "parte": q})
+    return list(trovati.values())

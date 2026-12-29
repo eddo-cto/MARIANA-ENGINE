@@ -235,3 +235,42 @@ class TestV5RigheFacoltative(unittest.TestCase):
         self.assertEqual(r["classe"], "refuso_locale")
         self.assertIn("pag_az_esec", r["righe_assunte_zero"])
         self.assertNotIn("pag_az_esec", [c["nodo"] for c in r["conseguenze_se_propagato"]])
+
+
+class TestV6EsitiPossibili(unittest.TestCase):
+    """addendum 10: un non decidibile non nasconde un esito di legge che può cambiare segno."""
+
+    def _tab(self):
+        # composizione e equilibri minimi: A=100, B=60, C=D=0, E=40; W3 = 30
+        return {"A": "100", "B": "60", "C": "0", "D": "0", "E": "40",
+                "O1": "100", "acc_c": "0", "vinc_c": "0", "O2": "100", "var_acc_c": "70", "O3": "30",
+                "Z1": "0", "acc_k": "0", "vinc_k": "0", "Z2": "0", "var_acc_k": "0", "Z3": "0",
+                "saldo_pf": "0", "W1": "100", "acc_tot": "0", "vinc_tot": "0", "W2": "100", "var_acc": "70", "W3": "30"}
+
+    def test_parte_mancante_esito_possibile(self):
+        from mariana.conseguenze import analizza
+        r = analizza(self._tab(), "B", "60", "110", origine="rendiconto")    # parte non dichiarata
+        self.assertEqual(r["classe"], "non_decidibile")
+        self.assertEqual(r["esiti_legge"], [])
+        poss = {e["nodo"]: e for e in r["esiti_legge_possibili"]}
+        self.assertIn("W3", poss)                                            # B +50 => var_acc +50: W3 30 -> -20
+        self.assertIn("E", poss)                                             # E 40 -> -10
+        self.assertEqual({v["parte"] for v in poss["W3"]["varianti"]}, {"corrente", "capitale"})
+
+    def test_parte_dichiarata_nessun_campo_possibile(self):
+        from mariana.conseguenze import analizza
+        r = analizza(self._tab(), "B", "60", "110", origine="rendiconto", parte="corrente")
+        if r["classe"] != "non_decidibile":
+            self.assertEqual(r["esiti_legge_possibili"], [])
+
+    def test_decisi_mai_possibili(self):
+        from mariana.conseguenze import analizza
+        n = {"cassa_1_1": "10", "risc_tot": "50", "pag_tot": "20", "cassa_31": "40"}
+        r = analizza(n, "cassa_1_1", "11", "10")
+        self.assertEqual(r["classe"], "refuso_locale")
+        self.assertEqual(r["esiti_legge_possibili"], [])
+
+    def test_nessun_cambio_nessun_allarme(self):
+        from mariana.conseguenze import analizza
+        r = analizza(self._tab(), "B", "60", "59", origine="rendiconto")
+        self.assertEqual(r["esiti_legge_possibili"], [])

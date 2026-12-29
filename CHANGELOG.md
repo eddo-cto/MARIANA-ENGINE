@@ -270,3 +270,7 @@ Lotto nuovo di 4 rendiconti di enti di tipo diverso (due regioni, una regione a 
 
 ### P5 — SAL tentativo 5 (29/12/2026): non superato per un solo caso
 Quattro documenti nuovi (Regione Marche, Intercent-ER, Conferenza interregionale dell'Area dello Stretto, Assemblea legislativa dell'Emilia-Romagna). Estrazione 174/174 concorde; insieme delle conseguenze esatto 97%, nessuna conseguenza a torto; classe giusta 100% dei decisi; non decidibili 5% (sotto la soglia del 15%); nessuna conseguenza inventata su tabelle integre. Non superato per E4: 3 cambi di segno colti su 4. Il caso mancato è un errore sulla parte accantonata dichiarato senza la parte (corrente/capitale): P5 lo dichiara non decidibile e non riporta l'esito che cambia segno. Soglie invariate. Contatore: 5 tentativi, 0 superati.
+
+### P5 v6 (29/12/2026)
+- Nessuna astensione silenziosa: per i rilievi non decidibili P5 calcola le conseguenze in tutte le varianti ammesse (origine e parte non dichiarate) e riporta in `esiti_legge_possibili`, separato da `esiti_legge`, gli esiti di legge (E, W1, W2, W3) che cambiano segno in almeno una variante, con le varianti che lo producono. Classi, conseguenze ed esiti certi invariati.
+- Il punteggio del SAL aggiunge un criterio sui falsi allarmi degli esiti di legge (≤5%), fissato prima del tentativo 6.
