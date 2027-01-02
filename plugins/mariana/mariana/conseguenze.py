@@ -142,6 +142,10 @@ ARCHI_LEGGE = {
     "vinc_c": {"equilibri": [], "composizione": [(1, "C")]}, "vinc_k": {"equilibri": [], "composizione": [(1, "C")]},
     "B": {"pregresso": [], "bilancio": [(1, "PARTE_ACC")], "rendiconto": [(1, "PARTE_VAR")]},
     "C": {"pregresso": [], "bilancio": [(1, "PARTE_VINC")]},
+    # v7 (addendum 11): avanzo applicato. Errore solo nella stampa del riepilogo -> nessun arco; errore nell'importo
+    # applicato -> utilizzo del risultato negli equilibri (O1 se parte corrente, Z1 se capitale) e avanzo non applicato
+    # ridotto della stessa cifra (residuo del risultato precedente). Nessuna origine predefinita.
+    "av_appl": {"riepilogo": [], "rendiconto": [(1, "PARTE"), (-1, "av_non_appl")]},
 }
 _PARTE = {"PARTE": ("O1", "Z1"), "PARTE_ACC": ("acc_c", "acc_k"), "PARTE_VAR": ("var_acc_c", "var_acc_k"),
           "PARTE_VINC": ("vinc_c", "vinc_k")}

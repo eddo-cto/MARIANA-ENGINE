@@ -274,3 +274,44 @@ class TestV6EsitiPossibili(unittest.TestCase):
         from mariana.conseguenze import analizza
         r = analizza(self._tab(), "B", "60", "59", origine="rendiconto")
         self.assertEqual(r["esiti_legge_possibili"], [])
+
+
+class TestV7AvanzoApplicato(unittest.TestCase):
+    """addendum 11: l'importo applicato entra negli equilibri e riduce l'avanzo non applicato."""
+
+    def _tab(self):
+        # conciliazione: A = 20 + 0 + 10 + 50 + 20 = 100; equilibri con utilizzo avanzo già in O1 = 10
+        return {"A": "100", "saldo_comp": "20", "saldo_fpv": "0", "saldo_res": "10", "av_appl": "50",
+                "av_non_appl": "20", "O1": "10", "acc_c": "0", "vinc_c": "0", "O2": "10", "var_acc_c": "0",
+                "O3": "10", "Z1": "0", "acc_k": "0", "vinc_k": "0", "Z2": "0", "var_acc_k": "0", "Z3": "0",
+                "saldo_pf": "0", "W1": "10", "acc_tot": "0", "vinc_tot": "0", "W2": "10", "var_acc": "0", "W3": "10"}
+
+    def test_rendiconto_corrente(self):
+        from mariana.conseguenze import analizza
+        r = analizza(self._tab(), "av_appl", "50", "20", origine="rendiconto", parte="corrente")
+        self.assertEqual(r["classe"], "errore_propagato")
+        cons = {c["nodo"]: c["ricalcolato"] for c in r["conseguenze"]}
+        self.assertEqual(cons["O1"], "-20")
+        self.assertEqual(cons["av_non_appl"], "50")
+        self.assertNotIn("A", cons)                                   # il risultato non cambia
+        self.assertEqual({e["nodo"] for e in r["esiti_legge"]}, {"W1", "W2", "W3"})
+
+    def test_rendiconto_capitale(self):
+        from mariana.conseguenze import analizza
+        r = analizza(self._tab(), "av_appl", "50", "20", origine="rendiconto", parte="capitale")
+        cons = {c["nodo"] for c in r["conseguenze"]}
+        self.assertIn("Z1", cons); self.assertNotIn("O1", cons)
+
+    def test_solo_riepilogo_nessun_arco(self):
+        from mariana.conseguenze import analizza
+        r = analizza(self._tab(), "av_appl", "50", "20", origine="riepilogo")
+        self.assertEqual({c["nodo"] for c in r["conseguenze"]} & {"O1", "Z1", "W1", "W3", "av_non_appl"}, set())
+
+    def test_origine_mancante_non_decide_ma_segnala(self):
+        from mariana.conseguenze import analizza
+        r = analizza(self._tab(), "av_appl", "50", "20")
+        self.assertEqual(r["classe"], "non_decidibile")
+        poss = {e["nodo"]: e for e in r["esiti_legge_possibili"]}
+        self.assertIn("W3", poss)
+        self.assertEqual({(v["origine"], v["parte"]) for v in poss["W3"]["varianti"]},
+                         {("rendiconto", "corrente"), ("rendiconto", "capitale")})

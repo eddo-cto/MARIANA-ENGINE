@@ -1,5 +1,15 @@
 # Changelog — Mariana
 
+## P5 v7: avanzo applicato verso gli equilibri (prima del tentativo 8)
+- Se è sbagliato l'importo di avanzo applicato, l'errore entra negli equilibri (risultato di competenza di parte
+  corrente o in conto capitale) e riduce della stessa cifra l'avanzo non applicato; il risultato non cambia. Se
+  l'errore è solo nella cifra stampata nel riepilogo, nessuna conseguenza fuori dalla conciliazione. Senza origine
+  dichiarata P5 non decide e segnala i cambi di segno possibili.
+- Controllo sui lotti già usati (non conta): nessun peggioramento; il caso escluso del tentativo 6 ora segnala 2/2
+  cambi di segno possibili.
+- Tentativo 8: 4 documenti nuovi con avanzo applicato, almeno 2 alterazioni su di esso per documento; nuovo criterio:
+  tutti i propagati sull'avanzo applicato giusti (nessun caso = tentativo nullo).
+
 ## P5 — SAL tentativo 7 di conferma (02/01/2027): superato a codice congelato
 - Codice v6 invariato (hash verificato), soglie e punteggio invariati; 4 documenti nuovi di enti regionali (agenzie,
   aziende, un consiglio regionale). Limite dichiarato prima: 3 documenti dallo stesso ufficio e formato.
