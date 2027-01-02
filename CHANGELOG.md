@@ -274,3 +274,6 @@ Quattro documenti nuovi (Regione Marche, Intercent-ER, Conferenza interregionale
 ### P5 v6 (29/12/2026)
 - Nessuna astensione silenziosa: per i rilievi non decidibili P5 calcola le conseguenze in tutte le varianti ammesse (origine e parte non dichiarate) e riporta in `esiti_legge_possibili`, separato da `esiti_legge`, gli esiti di legge (E, W1, W2, W3) che cambiano segno in almeno una variante, con le varianti che lo producono. Classi, conseguenze ed esiti certi invariati.
 - Il punteggio del SAL aggiunge un criterio sui falsi allarmi degli esiti di legge (≤5%), fissato prima del tentativo 6.
+
+### P5 — SAL tentativo 6 (02/01/2027): superato
+Quattro documenti nuovi (Regione Sardegna, Parco naturale regionale delle Serre, Ente Parchi Marini Regionali della Calabria, Ente Parco dei Castelli romani). Estrazione 161/162 concorde; insieme delle conseguenze esatto 39/39; nessuna conseguenza a torto; classe giusta 35/35 dei decisi; non decidibili 10% (soglia 15%); cambi di segno colti 4/4, nessun falso allarme; nessuna conseguenza inventata su tabelle integre. Soglie invariate. Contatore: 6 tentativi, 1 superato. Cautele: campione piccolo (IC95 dei non decidibili fino a circa 24%); un'alterazione esclusa dal revisore mostra che manca l'arco di legge dall'avanzo applicato agli equilibri. Serve un tentativo di conferma a codice congelato.
