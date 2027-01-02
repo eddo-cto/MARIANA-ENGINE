@@ -305,3 +305,10 @@ Quattro documenti nuovi (Regione Marche, Intercent-ER, Conferenza interregionale
 
 ### P5 — SAL tentativo 6 (02/01/2027): superato
 Quattro documenti nuovi (Regione Sardegna, Parco naturale regionale delle Serre, Ente Parchi Marini Regionali della Calabria, Ente Parco dei Castelli romani). Estrazione 161/162 concorde; insieme delle conseguenze esatto 39/39; nessuna conseguenza a torto; classe giusta 35/35 dei decisi; non decidibili 10% (soglia 15%); cambi di segno colti 4/4, nessun falso allarme; nessuna conseguenza inventata su tabelle integre. Soglie invariate. Contatore: 6 tentativi, 1 superato. Cautele: campione piccolo (IC95 dei non decidibili fino a circa 24%); un'alterazione esclusa dal revisore mostra che manca l'arco di legge dall'avanzo applicato agli equilibri. Serve un tentativo di conferma a codice congelato.
+
+## P5 banco B fuori campione e confronto a tre bracci (02/01/2027)
+8 documenti nuovi (3 non comunali, 2 ostili all'estrazione), 4 strati, 83 alterazioni valide. P5 v7 congelata:
+D superato; A e B non superati per eccesso di astensione (zero errori silenziosi); C (errori che non rompono i
+totali) errore silenzioso 60%. Un LLM (Opus) con lo stesso schema, con o senza codice, pareggia o supera P5 in
+tutti gli strati; nessun caso in cui P5 prenda cio' che l'LLM sbaglia. Limite: stessa famiglia di modelli per
+piantatori e bracci. Script e prompt in research/p5_banco/bancoB (senza chiavi ne' pacchetti ciechi).
