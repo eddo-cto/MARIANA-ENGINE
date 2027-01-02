@@ -1,5 +1,14 @@
 # Changelog — Mariana
 
+## P5 — SAL tentativo 7 di conferma (02/01/2027): superato a codice congelato
+- Codice v6 invariato (hash verificato), soglie e punteggio invariati; 4 documenti nuovi di enti regionali (agenzie,
+  aziende, un consiglio regionale). Limite dichiarato prima: 3 documenti dallo stesso ufficio e formato.
+- Estrazione 152/152; revisione cieca 40/40 valide; cifre a valle 40/40, indicate a torto 0%; classe 40/40, non decisi
+  0%; cambi di segno 3/3; falsi allarmi 0%; conseguenze inventate su documenti integri 0.
+- Contatore: 7 tentativi, 2 superati. Restano: pochi cambi di segno (7 in tutto su 6+7), lacuna nota sull'avanzo
+  applicato verso gli equilibri non esercitata da questo lotto (da correggere nella v7), piantatori della stessa
+  famiglia di modelli dell'autore del codice.
+
 ## P5 v4: tentativo n. 3 non superato (88%, un criterio); correzioni prima del n. 4
 - Tentativo n. 3 (unione di comuni, due regioni, un'agenzia; piantatore di modello diverso): cifre a valle giuste 88%
   (soglia 90%); classe 100%, indicate a torto 0%, cambi di segno 2/2, conseguenze inventate 0. Non superato.
