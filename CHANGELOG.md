@@ -1,5 +1,14 @@
 # Changelog — Mariana
 
+## P5 — SAL tentativo 8 (v7, 02/01/2027): superato
+- 4 relazioni di revisori di comuni nuovi (Toscana, Sicilia, due lombardi), con avanzo applicato; almeno 2 errori
+  piantati sull'avanzo applicato per documento.
+- Estrazione 172/172; revisione cieca 31/40 valide (22%, sotto la soglia di nullità del 25%); cifre a valle 30/31,
+  indicate a torto 0%; classe 27/27, non decisi 13%; cambi di segno 1/1; falsi allarmi 0%; conseguenze inventate 0;
+  propagati sull'avanzo applicato 3/3 (4/4 contando l'escluso).
+- Contatore: 8 tentativi, 3 superati. Cautele: un solo cambio di segno nel lotto, tre propagati sull'avanzo
+  applicato, esclusioni e non decisi vicini alle soglie; deviazioni dichiarate nel registro privato.
+
 ## P5 v7: avanzo applicato verso gli equilibri (prima del tentativo 8)
 - Se è sbagliato l'importo di avanzo applicato, l'errore entra negli equilibri (risultato di competenza di parte
   corrente o in conto capitale) e riduce della stessa cifra l'avanzo non applicato; il risultato non cambia. Se
