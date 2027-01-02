@@ -1,0 +1,441 @@
+{
+ "schema_completo": {
+  "singole": [
+   "risc_tot",
+   "pag_tot",
+   "cassa_31",
+   "ra_tot",
+   "rp_tot",
+   "A",
+   "O1",
+   "acc_c",
+   "vinc_c",
+   "O2",
+   "var_acc_c",
+   "O3",
+   "Z1",
+   "acc_k",
+   "vinc_k",
+   "Z2",
+   "var_acc_k",
+   "Z3",
+   "saldo_pf",
+   "W1",
+   "acc_tot",
+   "vinc_tot",
+   "W2",
+   "var_acc",
+   "W3"
+  ],
+  "gruppi": [
+   [
+    "cassa_1_1",
+    "pag_az_esec"
+   ],
+   [
+    "risc_res",
+    "risc_comp"
+   ],
+   [
+    "pag_res",
+    "pag_comp"
+   ],
+   [
+    "ra_res",
+    "ra_comp"
+   ],
+   [
+    "rp_res",
+    "rp_comp"
+   ],
+   [
+    "fpv_c",
+    "fpv_k",
+    "fpv_af"
+   ],
+   [
+    "B",
+    "C",
+    "D",
+    "E"
+   ],
+   [
+    "saldo_comp",
+    "saldo_fpv",
+    "saldo_res",
+    "av_appl",
+    "av_non_appl",
+    "dis_preg"
+   ]
+  ],
+  "invisibili": []
+ },
+ "schema_varianti": {
+  "singole": [
+   "risc_tot",
+   "pag_tot",
+   "cassa_31",
+   "ra_tot",
+   "rp_tot",
+   "A",
+   "O1",
+   "acc_c",
+   "vinc_c",
+   "O2",
+   "var_acc_c",
+   "O3",
+   "Z1",
+   "acc_k",
+   "vinc_k",
+   "Z2",
+   "var_acc_k",
+   "Z3",
+   "W1",
+   "acc_tot",
+   "vinc_tot",
+   "W2",
+   "var_acc",
+   "W3"
+  ],
+  "gruppi": [
+   [
+    "cassa_1_1",
+    "pag_az_esec"
+   ],
+   [
+    "risc_res",
+    "risc_comp"
+   ],
+   [
+    "pag_res",
+    "pag_comp"
+   ],
+   [
+    "ra_res",
+    "ra_comp"
+   ],
+   [
+    "rp_res",
+    "rp_comp"
+   ],
+   [
+    "fpv_c",
+    "fpv_k",
+    "fpv_af"
+   ],
+   [
+    "B",
+    "C",
+    "D",
+    "E"
+   ],
+   [
+    "saldo_comp",
+    "saldo_res",
+    "av_appl",
+    "av_non_appl",
+    "dis_preg"
+   ]
+  ],
+  "invisibili": [
+   "saldo_pf",
+   "saldo_fpv"
+  ]
+ },
+ "senza_controllo": {
+  "singole": [
+   "risc_tot",
+   "pag_tot",
+   "cassa_31",
+   "ra_tot",
+   "rp_tot",
+   "A",
+   "O1",
+   "acc_c",
+   "vinc_c",
+   "O2",
+   "var_acc_c",
+   "O3",
+   "Z1",
+   "acc_k",
+   "vinc_k",
+   "Z2",
+   "var_acc_k",
+   "Z3",
+   "saldo_pf",
+   "W1",
+   "acc_tot",
+   "vinc_tot",
+   "W2",
+   "var_acc",
+   "W3"
+  ],
+  "gruppi": [
+   [
+    "cassa_1_1",
+    "pag_az_esec"
+   ],
+   [
+    "risc_res",
+    "risc_comp"
+   ],
+   [
+    "pag_res",
+    "pag_comp"
+   ],
+   [
+    "ra_res",
+    "ra_comp"
+   ],
+   [
+    "rp_res",
+    "rp_comp"
+   ],
+   [
+    "fpv_c",
+    "fpv_k",
+    "fpv_af"
+   ],
+   [
+    "B",
+    "C",
+    "D",
+    "E"
+   ]
+  ],
+  "invisibili": [
+   "saldo_comp",
+   "saldo_fpv",
+   "saldo_res",
+   "av_appl",
+   "av_non_appl",
+   "dis_preg"
+  ]
+ },
+ "documenti": {
+  "08ebfbe4": {
+   "I12": {
+    "voci": 39,
+    "identita": 15,
+    "singole": 22,
+    "invisibili": 2
+   },
+   "I12b": {
+    "voci": 39,
+    "identita": 15,
+    "singole": 21,
+    "invisibili": 4
+   }
+  },
+  "817a30c5": {
+   "I12": {
+    "voci": 43,
+    "identita": 17,
+    "singole": 25,
+    "invisibili": 0
+   },
+   "I12b": {
+    "voci": 43,
+    "identita": 18,
+    "singole": 25,
+    "invisibili": 1
+   }
+  },
+  "9586443c": {
+   "I12": {
+    "voci": 44,
+    "identita": 18,
+    "singole": 26,
+    "invisibili": 0
+   },
+   "I12b": {
+    "voci": 44,
+    "identita": 18,
+    "singole": 25,
+    "invisibili": 2
+   }
+  },
+  "be0ba6fe": {
+   "I12": {
+    "voci": 44,
+    "identita": 18,
+    "singole": 26,
+    "invisibili": 0
+   },
+   "I12b": {
+    "voci": 44,
+    "identita": 18,
+    "singole": 25,
+    "invisibili": 2
+   }
+  },
+  "1f1f891a": {
+   "I12": {
+    "voci": 44,
+    "identita": 18,
+    "singole": 26,
+    "invisibili": 0
+   },
+   "I12b": {
+    "voci": 44,
+    "identita": 18,
+    "singole": 25,
+    "invisibili": 2
+   }
+  },
+  "5982e4d5": {
+   "I12": {
+    "voci": 44,
+    "identita": 18,
+    "singole": 26,
+    "invisibili": 0
+   },
+   "I12b": {
+    "voci": 44,
+    "identita": 18,
+    "singole": 25,
+    "invisibili": 2
+   }
+  },
+  "6a88d72b": {
+   "I12": {
+    "voci": 44,
+    "identita": 18,
+    "singole": 26,
+    "invisibili": 0
+   },
+   "I12b": {
+    "voci": 44,
+    "identita": 18,
+    "singole": 25,
+    "invisibili": 2
+   }
+  },
+  "d77eb481": {
+   "I12": {
+    "voci": 37,
+    "identita": 14,
+    "singole": 21,
+    "invisibili": 1
+   },
+   "I12b": {
+    "voci": 37,
+    "identita": 15,
+    "singole": 21,
+    "invisibili": 2
+   }
+  },
+  "52ac484b": {
+   "I12": {
+    "voci": 36,
+    "identita": 9,
+    "singole": 7,
+    "invisibili": 8
+   },
+   "I12b": {
+    "voci": 36,
+    "identita": 10,
+    "singole": 7,
+    "invisibili": 6
+   }
+  },
+  "7527be6c": {
+   "I12": {
+    "voci": 39,
+    "identita": 15,
+    "singole": 22,
+    "invisibili": 2
+   },
+   "I12b": {
+    "voci": 39,
+    "identita": 15,
+    "singole": 21,
+    "invisibili": 4
+   }
+  },
+  "ac46f730": {
+   "I12": {
+    "voci": 23,
+    "identita": 7,
+    "singole": 7,
+    "invisibili": 2
+   },
+   "I12b": {
+    "voci": 23,
+    "identita": 7,
+    "singole": 7,
+    "invisibili": 2
+   }
+  },
+  "c43bf9b3": {
+   "I12": {
+    "voci": 38,
+    "identita": 12,
+    "singole": 11,
+    "invisibili": 3
+   },
+   "I12b": {
+    "voci": 38,
+    "identita": 12,
+    "singole": 12,
+    "invisibili": 4
+   }
+  },
+  "11f7ec66": {
+   "I12": {
+    "voci": 40,
+    "identita": 13,
+    "singole": 14,
+    "invisibili": 3
+   },
+   "I12b": {
+    "voci": 40,
+    "identita": 13,
+    "singole": 15,
+    "invisibili": 4
+   }
+  },
+  "5c2257c6": {
+   "I12": {
+    "voci": 17,
+    "identita": 3,
+    "singole": 2,
+    "invisibili": 4
+   },
+   "I12b": {
+    "voci": 17,
+    "identita": 3,
+    "singole": 2,
+    "invisibili": 4
+   }
+  },
+  "b55b741c": {
+   "I12": {
+    "voci": 42,
+    "identita": 15,
+    "singole": 20,
+    "invisibili": 4
+   },
+   "I12b": {
+    "voci": 42,
+    "identita": 16,
+    "singole": 19,
+    "invisibili": 2
+   }
+  },
+  "e0b49993": {
+   "I12": {
+    "voci": 43,
+    "identita": 17,
+    "singole": 26,
+    "invisibili": 3
+   },
+   "I12b": {
+    "voci": 43,
+    "identita": 17,
+    "singole": 25,
+    "invisibili": 5
+   }
+  }
+ }
+}
