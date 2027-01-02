@@ -1,6 +1,6 @@
 {
   "name": "mariana-engine",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Mariana: adversarial audit engine for documents and technical artifacts. Blind adversarial roles try to falsify the artifact; a dependency-free Python core enforces the discipline (verbatim grounding gate with calibrated minimum length, calibrated Type-I citation, verdict gates). Adds an anti-Goodhart probe, a verbalized-sampling routine and a causal-net (cogenza) module, all record-only. Never reports 'validated' on internal grounds.",
   "author": {
     "name": "Edoardo Gazzoni",

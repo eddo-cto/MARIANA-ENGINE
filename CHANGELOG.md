@@ -312,3 +312,8 @@ D superato; A e B non superati per eccesso di astensione (zero errori silenziosi
 totali) errore silenzioso 60%. Un LLM (Opus) con lo stesso schema, con o senza codice, pareggia o supera P5 in
 tutti gli strati; nessun caso in cui P5 prenda cio' che l'LLM sbaglia. Limite: stessa famiglia di modelli per
 piantatori e bracci. Script e prompt in research/p5_banco/bancoB (senza chiavi ne' pacchetti ciechi).
+
+## 0.2.0 — skill allineata al repository (02/01/2027)
+La skill per claude.ai era ferma alla 0.1.0 senza P2–P5. Ora il pacchetto (skill/build_skill.sh) contiene tema,
+P2 proposizione, P3 prove per tipo, P4 modello atteso con catalogo, P5 propagatore e il nuovo scripts/conseguenze.py
+(CLI sottile, nessun cambio al motore). SKILL.md sezione 11 con la taratura dichiarata di ciascun pezzo.

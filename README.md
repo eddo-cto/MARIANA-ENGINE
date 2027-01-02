@@ -11,7 +11,7 @@
 1.20.0 and made independent. It adds calibrated thresholds, an anti-Goodhart probe, a verbalized-sampling routine and a
 causal-net ("cogenza") measurement module, all record-only: none of them can change a verdict.*
 
-**Stato: sperimentale (Status: experimental (v0.1.0)).** Il nucleo ereditato è stabile e coperto da test; le parti nuove sono marcate con il loro
+**Stato: sperimentale (Status: experimental (v0.2.0)).** Il nucleo ereditato è stabile e coperto da test; le parti nuove sono marcate con il loro
 stato di taratura.
 
 ## Che cosa aggiunge rispetto al motore di origine

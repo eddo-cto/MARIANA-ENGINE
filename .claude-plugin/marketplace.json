@@ -1,13 +1,13 @@
 {
   "name": "mariana",
   "owner": { "name": "Edoardo Gazzoni", "url": "https://github.com/eddo-cto" },
-  "metadata": { "description": "Mariana: adversarial audit engine with calibrated thresholds, anti-Goodhart probe and causal-net measurement.", "version": "0.1.0" },
+  "metadata": { "description": "Mariana: adversarial audit engine with calibrated thresholds, anti-Goodhart probe and causal-net measurement.", "version": "0.2.0" },
   "plugins": [
     {
       "name": "mariana-engine",
       "source": "./plugins/mariana",
       "description": "Adversarial audit engine (stdlib-only core) derived from Adversarial Audit Engine 1.20.0: blind hostile roles, verbatim grounding gate, calibrated Type-I citation, anti-Goodhart probe, verbalized-sampling routine and causal-net (cogenza) measurement. Never reports 'validated' on internal grounds.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "keywords": ["audit", "verification", "adversarial", "goodhart", "calibration", "causal", "epistemic", "llm-as-a-judge"]
     }
   ]

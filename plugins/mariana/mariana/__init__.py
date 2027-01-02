@@ -51,7 +51,7 @@ from .run_metrics import Panel, GroundTruth, bias_audit
 from .independence_ledger import build_independence_ledger, IndependenceLedger
 from .adjudication_guard import assess_adjudication, BiasResistanceReport
 
-__version__ = "0.1.0"   # Mariana; derivato da AAE 1.20.0
+__version__ = "0.2.0"   # Mariana; derivato da AAE 1.20.0
 
 from . import goodhart_probe, verbalized_sampling, cogenza, soglie  # moduli Mariana (solo registro)
 

@@ -1,9 +1,9 @@
 ---
 name: mariana-engine
-description: Adversarial audit of any artifact (code, spec, paper, model, contract, dossier, experimental design) with the Mariana engine 0.1.0: blind hostile roles, deterministic core with calibrated thresholds, anti-Goodhart probe, verbalized-sampling routine and causal-net (cogenza) measurement; never reports validated on internal grounds.
+description: Adversarial audit of any artifact (code, spec, paper, model, contract, dossier, experimental design) with the Mariana engine 0.2.0: blind hostile roles, deterministic core with calibrated thresholds, anti-Goodhart probe, verbalized-sampling routine and causal-net (cogenza) measurement; never reports validated on internal grounds.
 ---
 
-# Mariana (0.1.0)
+# Mariana (0.2.0)
 
 Derived from Adversarial Audit Engine 1.20.0 by the same author and made independent
 (repo: https://github.com/eddo-cto/MARIANA-ENGINE). The LLM finds defects; the package
@@ -103,6 +103,24 @@ gives minimal sufficient sets (exact up to 16 candidates), overdetermination, cl
 random-order estimator, obstruction across contexts. Frozen random outcomes measure
 reachability on a sample, not full intervention; cross-level minimality inflates "depth"
 overdetermination (pass `depth_of`). It never feeds verdicts and makes no substantive prediction.
+
+## 11. Deterministic pieces for public-sector accounts (P2–P5)
+All record-only unless stated; none decides a verdict. Declared calibration in CHANGELOG.md.
+- **Tema (specchio di sintesi)**: payload `tema` (oggetto, ente, tipo, data, periodo), each with a verbatim quote;
+  the core anchors it to the text, unanchored items are shown as "declared". See `--schema`.
+- **P2 proposizione**: optional `proposizione` on a finding {tipo, oggetto, valore_affermato, valore_atteso, regola,
+  fonte_regola, luoghi, conseguenza}; used to merge duplicates (rule D4, untuned thresholds).
+- **P3 prove per tipo** (coerenza, temporale, presenza): annotation only; its SAL did not pass (mariana/taratura_p3.py).
+- **P4 modello atteso** (rendiconto dei comuni): `python3 $SK/scripts/modello_atteso.py rendiconto_comuni_2022 --prompt`
+  gives the inputs to extract; two independent extractions, then
+  `modello_atteso.py rendiconto_comuni_2022 A.json B.json fascicolo.md -o esiti.json`; pass `--indicatori esiti.json`
+  to referto.py. Says what the document reveals about the entity, not defects of the document.
+- **P5 consequence propagator** (d.lgs. 118/2011 result, equilibri, cassa, residui): tabella = values agreed by two
+  blind transcriptions, then `python3 $SK/scripts/conseguenze.py tabella.json X printed true [--origine O --parte P]`
+  (or `--verifica`). Out-of-sample (banco B, 02/01/2027): no silent error when it decides on errors that break
+  identities; blind to compensating errors (60% silent errors there); often abstains without `origine`. An LLM
+  given the same schema matched or beat it: use P5 as a verifiable check on a finding, never as the judgement,
+  and report its abstentions as such.
 
 ## Closure guards and report
 Report verbatim: completion state, independence level, verdict counts, grounding,
